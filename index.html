@@ -1494,11 +1494,11 @@
           <div class="lm-pillar-grid" style="margin-bottom:18px;">
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#0d9488"></span>1. ~৭৫% Cache ও Local Traffic কোর ছাড়াই চলবে</div>
-              <p><code>CPE1</code> থেকে <strong>Meta FNA (<code>10.91.0.1</code>)</strong> বা <strong>Google GGC (<code>10.92.0.1</code>)</strong> পিং করলে ট্রাফিক <code>CORE1/2</code>-এ ঢুকবেই না—সরাসরি <code>BNG1 → CACHE-IX-SW1 (Metric 10) → CDN1/2</code> হয়ে যাবে। এতে কোর পোর্ট স্যাচুরেশন ও ল্যাটেন্সি শূন্য থাকে।</p>
+              <p><code>CPE1</code> থেকে <strong>Meta FNA (<code>10.91.0.1</code>)</strong> বা <strong>Google GGC (<code>10.92.0.1</code>)</strong> পিং করলে ট্রাফিক <code>CORE1/2</code>-এ ঢুকবেই না—সরাসরি <code>BNG1 → OFFLOAD-SW1 (Metric 10) → CDN1/2</code> হয়ে যাবে। এতে কোর পোর্ট স্যাচুরেশন ও ল্যাটেন্সি শূন্য থাকে।</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#1d4ed8"></span>2. BGP-Free MPLS Core + &lt;300ms Failover</div>
-              <p><code>CORE1/2</code>-এ একটিও ইন্টারনেট BGP প্রিফিক্স থাকবে না—শুধু IS-IS L2 + MPLS LDP + BFD। <code>CORE1 ↔ AGGR1</code> ক্যাবল কাটলে <code>BFD</code> ৩০০ms-এর কম সময়ে <code>CORE2</code>-এ ট্রাফিক ঘুরিয়ে দেবে, আর <code>CACHE-IX-SW1</code> ডাউন হলে <code>Metric 200</code> দিয়ে কোর-ব্যাকআপ চলবে।</p>
+              <p><code>CORE1/2</code>-এ একটিও ইন্টারনেট BGP প্রিফিক্স থাকবে না—শুধু IS-IS L2 + MPLS LDP + BFD। <code>CORE1 ↔ AGGR1</code> ক্যাবল কাটলে <code>BFD</code> ৩০০ms-এর কম সময়ে <code>CORE2</code>-এ ট্রাফিক ঘুরিয়ে দেবে, আর <code>OFFLOAD-SW1</code> ডাউন হলে <code>Metric 200</code> দিয়ে কোর-ব্যাকআপ চলবে।</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#dc2626"></span>3. Submarine (SMW) ↔ Terrestrial (ITC) Auto-Failover</div>
@@ -1556,28 +1556,28 @@
                 <td><code>FNA-SP-ROSv6</code> (AS91)</td>
                 <td><code>10.91.0.0/22</code><br><em>(Ping ANY IP: .0.1, .2.45)</em></td>
                 <td><code>2001:db8:91::1</code></td>
-                <td><code>BNG/POP → CACHE-IX-SW1/2 (M:10) → CDN1-FNA → FNA-SP</code> (<strong>LP 300, Zero Core Hit!</strong>)</td>
+                <td><code>BNG/POP → OFFLOAD-SW1/2 (M:10) → CDN1-FNA → FNA-SP</code> (<strong>LP 300, Zero Core Hit!</strong>)</td>
               </tr>
               <tr>
                 <td><strong>Google / YT GGC Cache</strong></td>
                 <td><code>GGC-SP-ROSv6</code> (AS92)</td>
                 <td><code>10.92.0.0/22</code><br><em>(Ping ANY IP: .0.1, .1.88)</em></td>
                 <td><code>2001:db8:92::1</code></td>
-                <td><code>BNG/POP → CACHE-IX-SW1/2 (M:10) → CDN2-GGC → GGC-SP</code> (<strong>LP 300, Zero Core Hit!</strong>)</td>
+                <td><code>BNG/POP → OFFLOAD-SW1/2 (M:10) → CDN2-GGC → GGC-SP</code> (<strong>LP 300, Zero Core Hit!</strong>)</td>
               </tr>
               <tr>
                 <td><strong>Meta / Cloudflare PNI</strong></td>
                 <td><code>META / CF PNI</code> (AS93)</td>
                 <td><code>10.93.0.0/22</code><br><em>(Ping ANY IP: .0.1, .3.10)</em></td>
                 <td><code>2001:db8:93::1</code></td>
-                <td><code>BNG/POP → CACHE-IX-SW1/2 (M:10) → PNI-RT1 → META/CF</code> (<strong>LP 250</strong>)</td>
+                <td><code>BNG/POP → OFFLOAD-SW1/2 (M:10) → PNI-RT1 → META/CF</code> (<strong>LP 250</strong>)</td>
               </tr>
               <tr>
                 <td><strong>Internal IX Content</strong></td>
                 <td><code>INTERNAL-IX</code> (AS94)</td>
                 <td><code>10.94.0.0/22</code><br><em>(Ping ANY IP: .0.1, .2.20)</em></td>
                 <td><code>2001:db8:94::1</code></td>
-                <td><code>BNG/POP → CACHE-IX-SW1/2 (M:10) → PNI-RT2 → INTERNAL-IX</code> (<strong>LP 220</strong>)</td>
+                <td><code>BNG/POP → OFFLOAD-SW1/2 (M:10) → PNI-RT2 → INTERNAL-IX</code> (<strong>LP 220</strong>)</td>
               </tr>
               <tr>
                 <td><strong>Local BD ISP2 (Multi-Path)</strong></td>
@@ -1690,8 +1690,8 @@
               </div>
               <div class="step-why">Why Third: BGP chalano-r age AS10-er bhitore shob router-er Loopback reachability ebong MPLS label-switched path (LSP) 100% up thakte hobe।</div>
               <ul class="lm-cov-list">
-                <li><strong>3.1 IS-IS Level-2 Instance:</strong> Shob 20 AS10 router-e (<code>IIG-GW1/2</code>, <code>CORE1/2</code>, <code>RR1/2</code>, <code>AGGR1/2</code>, <code>CACHE-IX-SW1/2</code>, <code>CDN1/2</code>, <code>PNI-RT1/2</code>, <code>IX-RT1/2</code>, <code>POP1/2</code>, <code>BNG1/2</code>, <code>OFFICE-RT</code>) area <code>49.0001</code> Level-2 চালু করা।</li>
-                <li><strong>3.2 Metric Engineering &amp; BFD:</strong> <code>lo0</code> passive রাখা; Plane B (<code>CACHE-IX-SW1/2</code>) লিংকে <strong>Metric 10</strong>, Plane A (<code>CORE1/2</code>) লিংকে <strong>Metric 100</strong>, ar <code>CORE2 ↔ CACHE-IX-SW2</code> failover লিংকে <strong>Metric 200</strong> + সব P2P লিংকে <code>BFD (100ms × 3)</code>।</li>
+                <li><strong>3.1 IS-IS Level-2 Instance:</strong> Shob 20 AS10 router-e (<code>IIG-GW1/2</code>, <code>CORE1/2</code>, <code>RR1/2</code>, <code>AGGR1/2</code>, <code>OFFLOAD-SW1/2</code>, <code>CDN1/2</code>, <code>PNI-RT1/2</code>, <code>IX-RT1/2</code>, <code>POP1/2</code>, <code>BNG1/2</code>, <code>OFFICE-RT</code>) area <code>49.0001</code> Level-2 চালু করা।</li>
+                <li><strong>3.2 Metric Engineering &amp; BFD:</strong> <code>lo0</code> passive রাখা; Plane B (<code>OFFLOAD-SW1/2</code>) লিংকে <strong>Metric 10</strong>, Plane A (<code>CORE1/2</code>) লিংকে <strong>Metric 100</strong>, ar <code>CORE2 ↔ OFFLOAD-SW2</code> failover লিংকে <strong>Metric 200</strong> + সব P2P লিংকে <code>BFD (100ms × 3)</code>।</li>
                 <li><strong>3.3 MPLS LDP:</strong> <code>CORE1/2</code> ও সব PE router-e <code>MPLS LDP</code> চালু করা (<code>lsr-id=lo0</code>, <code>transport-address=lo0</code>)।</li>
               </ul>
               <div class="step-cli">/routing isis instance add name=isis-core areas=49.0001 system-id=0000.0000.0003
@@ -1748,7 +1748,7 @@
               </div>
               <div class="step-why">Why Sixth: BNG সাবস্ক্রাইবার চালু করার আগে FreeRADIUS AAA, DNS/NTP, RPKI Routinator এবং Syslog/IPFIX সার্ভার লাইভ থাকতে হবে।</div>
               <ul class="lm-cov-list">
-                <li><strong>6.1 Isolated DMZ OSPF:</strong> <code>DMZ-FW</code> ↔ <code>AGGR1/2</code> লিংকে ডেডিকেটেড L3 <code>OSPF Area 0</code> চালু করা (<code>CACHE-IX-SW1/2</code> থেকে সম্পূর্ণ আলাদা, কোনো IS-IS redistribution নেই)।</li>
+                <li><strong>6.1 Isolated DMZ OSPF:</strong> <code>DMZ-FW</code> ↔ <code>AGGR1/2</code> লিংকে ডেডিকেটেড L3 <code>OSPF Area 0</code> চালু করা (<code>OFFLOAD-SW1/2</code> থেকে সম্পূর্ণ আলাদা, কোনো IS-IS redistribution নেই)।</li>
                 <li><strong>6.2 DMZ VMs (<code>10.10.0.64/26</code>):</strong> <code>LG-VM (.66)</code> (No Cloud0!), <code>DNS-NTP-VM (.67)</code> (Unbound/BIND9 + Chrony NTP), এবং <code>AAA-RADIUS-VM (.68)</code> (FreeRADIUS + CoA <code>3799</code>) চালু করা।</li>
                 <li><strong>6.3 NOC VMs (<code>OFFICE-RT</code>-এর পেছনে):</strong> <code>OPS-VM (.250)</code>-এ <code>Routinator</code> (RPKI TCP <code>3323</code>), <code>bgpq4</code>, <code>ExaBGP</code> এবং <code>MONITORING (.251)</code>-এ <code>Syslog (514)</code>, <code>IPFIX (2055)</code>, <code>Zabbix</code> চালু করা।</li>
               </ul>
@@ -1825,7 +1825,7 @@
                 <span class="ver-title">Verify 2: IS-IS Level-2, BFD &amp; Metric Path Selection</span>
                 <span class="ver-pass">Phase 2 &amp; 3 Check</span>
               </div>
-              <div class="ver-expect">Expected: ২০টি AS10 রাউটারের সব লুপব্যাক রিচেবল, BFD <code>up</code>, এবং <code>BNG1</code> থেকে <code>CDN1/IX-RT1</code>-এর পাথ <code>CACHE-IX-SW1 (Metric 10)</code> দিয়ে যাবে।</div>
+              <div class="ver-expect">Expected: ২০টি AS10 রাউটারের সব লুপব্যাক রিচেবল, BFD <code>up</code>, এবং <code>BNG1</code> থেকে <code>CDN1/IX-RT1</code>-এর পাথ <code>OFFLOAD-SW1 (Metric 10)</code> দিয়ে যাবে।</div>
               <div class="step-cli">/routing isis neighbor print
 /routing bfd session print
 /mpls ldp neighbor print
@@ -1889,7 +1889,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
 /routing rpki print
 # 2. Chaos 1 (Submarine Cut): Disable IIG1 -> traceroute from CPE1 shifts cleanly to IIG2/IIG3 (ITC)
 # 3. Chaos 2 (Core Cut): Disable CORE1 ether4 -> BFD triggers <300ms failover via CORE2
-# 4. Chaos 3 (Cache/IX Offload Cut): Disable CACHE-IX-SW1 -> BNG/POP shift to SW2 (M:10); only if ALL offload links fail does traffic use Metric 200 Core path (v23: CORE1-SW1 + CORE2-SW2)
+# 4. Chaos 3 (Cache/IX Offload Cut): Disable OFFLOAD-SW1 -> BNG/POP shift to SW2 (M:10); only if ALL offload links fail does traffic use Metric 200 Core path (v23: CORE1-SW1 + CORE2-SW2)
 # 5. Chaos 4 (All-Edge RTBH): Add /32 blackhole on OFFICE-RT -> verify drop on IIG1-3, IXP1/2-RS (65535:666), PNI & CDN
 # 6. Chaos 5 (OLT Rogue RA): Send rogue IPv6 RA from CPE1 -> verify OLT1 RA Guard drops it & Syslog alerts</div>
             </div>
@@ -1923,7 +1923,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#0d9488"></span>2. Cache, IX &amp; PNI Offload Fabric (~75% Traffic)</div>
-              <p><code>CACHE-IX-SW1/2</code> (<code>IS-IS Metric 10</code>) directly interconnects On-Net Caches (<code>FNA</code>, <code>GGC</code>), <code>BDIX</code>, <code>NIX</code>, and <code>Direct PNI</code> to <code>BNG1/2</code> and <code>POP1/2</code>—preventing core port saturation while keeping automatic <code>Metric 200</code> failover through <code>CORE2</code>.</p>
+              <p><code>OFFLOAD-SW1/2</code> (<code>IS-IS Metric 10</code>) directly interconnects On-Net Caches (<code>FNA</code>, <code>GGC</code>), <code>BDIX</code>, <code>NIX</code>, and <code>Direct PNI</code> to <code>BNG1/2</code> and <code>POP1/2</code>—preventing core port saturation while keeping automatic <code>Metric 200</code> failover through <code>CORE2</code>.</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#dc2626"></span>3. Bangladesh Multi-IIG &amp; Peering Ecosystem</div>
@@ -1939,7 +1939,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#ea580c"></span>6. Isolated DMZ, Telemetry &amp; Dual-Stack OOB</div>
-              <p>Stateful <code>DMZ-FW</code> connects directly to <code>AGGR1/2</code> (<code>OSPF Area 0</code>, bypassing <code>CACHE-IX-SW1/2</code>). Centralized IPFIX, Syslog, and Zabbix monitor all planes, while <code>vrf-mgmt</code> (<code>10.100.100.0/24</code> &amp; <code>2001:db8:100::/64</code>) isolates WinBox/SSH.</p>
+              <p>Stateful <code>DMZ-FW</code> connects directly to <code>AGGR1/2</code> (<code>OSPF Area 0</code>, bypassing <code>OFFLOAD-SW1/2</code>). Centralized IPFIX, Syslog, and Zabbix monitor all planes, while <code>vrf-mgmt</code> (<code>10.100.100.0/24</code> &amp; <code>2001:db8:100::/64</code>) isolates WinBox/SSH.</p>
             </div>
           </div>
         </div>
@@ -1961,9 +1961,9 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
             <div class="lm-cov-card">
               <div class="lm-cov-title"><span>B. Cache, IX &amp; PNI Offload + Traffic Engineering</span><span class="lm-cov-count">5 Points</span></div>
               <ul class="lm-cov-list">
-                <li>Dedicated <strong>Cache, IX &amp; PNI Offload Fabric</strong> (<code>CACHE-IX-SW1/2</code>) using <code>IS-IS Metric 10</code> to keep ~75% domestic/cache traffic off the core.</li>
+                <li>Dedicated <strong>Cache, IX &amp; PNI Offload Fabric</strong> (<code>OFFLOAD-SW1/2</code>) using <code>IS-IS Metric 10</code> to keep ~75% domestic/cache traffic off the core.</li>
                 <li>Direct offload of <strong>Meta FNA</strong> (<code>CDN1</code>), <strong>Google GGC</strong> (<code>CDN2</code>), <strong>BDIX</strong>, <strong>NIX</strong>, and <strong>Direct PNI</strong> to BNG/POP.</li>
-                <li>Automatic <strong>Core Failover (<code>IS-IS Metric 200</code>)</strong> between <code>CORE2</code> and <code>CACHE-IX-SW2</code> if Cache/IX offload links fail.</li>
+                <li>Automatic <strong>Core Failover (<code>IS-IS Metric 200</code>)</strong> between <code>CORE2</code> and <code>OFFLOAD-SW2</code> if Cache/IX offload links fail.</li>
                 <li>Submarine (<code>SMW</code> — <code>TRANSIT1</code>) vs. Terrestrial (<code>ITC</code> — <code>TRANSIT2</code>) multi-IIG path redundancy across <code>IIG1–3</code>.</li>
                 <li>Deterministic outbound <strong>Local-Preference hierarchy</strong>: <code>Cache (300) &gt; PNI (250) &gt; Int-IX (220) &gt; BDIX (200) &gt; NIX (180) &gt; IIG (100)</code>.</li>
               </ul>
@@ -2014,7 +2014,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
                 <td><code>CORE1/2</code> BGP-Free IS-IS (<code>M:100</code>)+LDP+BFD; <code>RR1/2</code> VPNv4/v6+FlowSpec; <code>IIG-GW1/2</code> RPKI/IRR/uRPF/NHS.</td>
               </tr>
               <tr>
-                <td><strong><code>AGGR1/2</code> &amp; <code>CACHE-IX-SW1/2</code></strong></td>
+                <td><strong><code>AGGR1/2</code> &amp; <code>OFFLOAD-SW1/2</code></strong></td>
                 <td>Aggregation &amp; Plane B Offload Fabric</td>
                 <td>IS-IS (<code>M:10</code> Offload, <code>M:200</code> Core Failover)+LDP+BFD; <code>AGGR1/2</code> DMZ OSPF, NOC uplinks &amp; IPFIX export.</td>
               </tr>
@@ -2426,8 +2426,8 @@ const NODES = [
   { id:"aggr2", x:1130, y:528, w:210, h:54, title:"AGGR2-ROSv7", sub:"MPLS Aggr + DMZ OSPF + NOC", cat:"AGGREGATION", os:"RouterOS v7 CHR", desc:"Redundant Aggregation Router with Direct L3 OSPF to DMZ-FW & NOC Uplink to OFFICE-RT", fill:"#0d9488", stroke:"#115e59", text:"#fff", groups:["core","isis","bypass","dmz","rtbh","mgt"], asn:"AS10", lo:"10.99.99.8/32", lo6:"2001:db8:99::8/128", mgtIp:"10.100.100.108/24", mgtIp6:"2001:db8:100::108/64", mgtCloud:"MGT-CLOUD1", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.108/24 interface=ether12\n/ipv6 address add address=2001:db8:100::108/64 interface=ether12 advertise=no\n/routing ospf instance add name=ospf-dmz router-id=10.99.99.8" },
 
   // Plane B: L3 Offload / P2P Fabric (16-port CHR)
-  { id:"sw1", x:805, y:670, w:250, h:60, title:"CACHE-IX-SW1", sub:"Cache, IX & PNI Offload (/30 M:10)", cat:"CACHE & IX OFFLOAD", os:"RouterOS v7 CHR (16-Port)", desc:"Primary Cache, IX & PNI Offload Switch (/30 IS-IS M:10 + MPLS) — carries ~75% Cache/BDIX/NIX/PNI traffic & RTBH underlay", fill:"#fef08a", stroke:"#ca8a04", text:"#0f172a", groups:["isis","bypass","mgt","rtbh"], asn:"AS10", lo:"10.99.99.9/32", lo6:"2001:db8:99::9/128", mgtIp:"10.100.100.109/24", mgtIp6:"2001:db8:100::109/64", mgtCloud:"MGT-CLOUD2", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.109/24 interface=ether12\n/ipv6 address add address=2001:db8:100::109/64 interface=ether12 advertise=no\n/routing isis interface-template add interfaces=all levels=l2 point-to-point=yes metric=10" },
-  { id:"sw2", x:1125, y:670, w:250, h:60, title:"CACHE-IX-SW2", sub:"Cache, IX & PNI Offload (/30 M:10)", cat:"CACHE & IX OFFLOAD", os:"RouterOS v7 CHR (16-Port)", desc:"Redundant Cache, IX & PNI Offload Switch (/30 IS-IS M:10 + MPLS) — carries ~75% Cache/BDIX/NIX/PNI traffic & RTBH underlay", fill:"#fef08a", stroke:"#ca8a04", text:"#0f172a", groups:["isis","bypass","mgt","rtbh"], asn:"AS10", lo:"10.99.99.10/32", lo6:"2001:db8:99::10/128", mgtIp:"10.100.100.110/24", mgtIp6:"2001:db8:100::110/64", mgtCloud:"MGT-CLOUD4", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.110/24 interface=ether12\n/ipv6 address add address=2001:db8:100::110/64 interface=ether12 advertise=no\n/routing isis interface-template add interfaces=ether15 levels=l2 point-to-point=yes metric=200" },
+  { id:"sw1", x:805, y:670, w:250, h:60, title:"OFFLOAD-SW1", sub:"Cache, IX & PNI Offload (/30 M:10)", cat:"CACHE & IX OFFLOAD", os:"RouterOS v7 CHR (16-Port)", desc:"Primary Cache, IX & PNI Offload Switch (/30 IS-IS M:10 + MPLS) — carries ~75% Cache/BDIX/NIX/PNI traffic & RTBH underlay", fill:"#fef08a", stroke:"#ca8a04", text:"#0f172a", groups:["isis","bypass","mgt","rtbh"], asn:"AS10", lo:"10.99.99.9/32", lo6:"2001:db8:99::9/128", mgtIp:"10.100.100.109/24", mgtIp6:"2001:db8:100::109/64", mgtCloud:"MGT-CLOUD2", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.109/24 interface=ether12\n/ipv6 address add address=2001:db8:100::109/64 interface=ether12 advertise=no\n/routing isis interface-template add interfaces=all levels=l2 point-to-point=yes metric=10" },
+  { id:"sw2", x:1125, y:670, w:250, h:60, title:"OFFLOAD-SW2", sub:"Cache, IX & PNI Offload (/30 M:10)", cat:"CACHE & IX OFFLOAD", os:"RouterOS v7 CHR (16-Port)", desc:"Redundant Cache, IX & PNI Offload Switch (/30 IS-IS M:10 + MPLS) — carries ~75% Cache/BDIX/NIX/PNI traffic & RTBH underlay", fill:"#fef08a", stroke:"#ca8a04", text:"#0f172a", groups:["isis","bypass","mgt","rtbh"], asn:"AS10", lo:"10.99.99.10/32", lo6:"2001:db8:99::10/128", mgtIp:"10.100.100.110/24", mgtIp6:"2001:db8:100::110/64", mgtCloud:"MGT-CLOUD4", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.110/24 interface=ether12\n/ipv6 address add address=2001:db8:100::110/64 interface=ether12 advertise=no\n/routing isis interface-template add interfaces=ether15 levels=l2 point-to-point=yes metric=200" },
 
   // Left Border & External
   { id:"cdn1", x:440, y:335, w:178, h:54, title:"CDN1-FNA-ROSv7", sub:"LP 300 | 10:450 | NHS", cat:"CACHE BORDER PE", os:"RouterOS v7 CHR", desc:"Meta FNA Cache Border PE — receives iBGP RTBH (10:666) & FlowSpec from RR1/2 to drop floods at cache edge", fill:"#0284c7", stroke:"#075985", text:"#fff", groups:["isis","bypass","mgt","rtbh"], asn:"AS10", lo:"10.99.99.11/32", lo6:"2001:db8:99::11/128", mgtIp:"10.100.100.111/24", mgtIp6:"2001:db8:100::111/64", mgtCloud:"MGT-CLOUD2", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.111/24 interface=ether12\n/ipv6 address add address=2001:db8:100::111/64 interface=ether12 advertise=no\n/routing filter rule add chain=fna-in rule=\"set bgp-local-pref 300; append bgp-communities 10:450; accept\"" },
@@ -2448,7 +2448,7 @@ const NODES = [
 
   { id:"ggc_sp", x:1975, y:335, w:158, h:52, title:"GGC-SP-ROSv6", sub:"AS92 (On-Net Cache)", cat:"ON-NET CACHE", os:"RouterOS v6 / Linux", desc:"Simulated Google Global Cache (GGC) Embedded YouTube/Google Cache Server", fill:"#15803d", stroke:"#166534", text:"#fff", groups:["bypass","mgt"], asn:"AS92", lo:"10.99.99.92/32", lo6:"2001:db8:99::92/128", mgtIp:"10.100.100.92/24", mgtIp6:"2001:db8:100::92/64", mgtCloud:"MGT-CLOUD4", mgtPort:"eth12", codeTitle:"ROUTEROS V6 WINBOX MGMT", code:"/ip address add address=10.100.100.92/24 interface=ether12\n/ipv6 address add address=2001:db8:100::92/64 interface=ether12 advertise=no\n/routing bgp peer add name=to-cdn2 remote-as=10" },
   { id:"int_ix", x:1975, y:475, w:158, h:52, title:"INTERNAL-IX", sub:"AS94 (LP 220 | 10:250)", cat:"PNI / IXP PEER", os:"RouterOS v6 / Linux", desc:"Simulated Internal IX / Domestic Content Exchange (LP 220, Community 10:250)", fill:"#15803d", stroke:"#166534", text:"#fff", groups:["bypass","mgt"], asn:"AS94", lo:"10.99.99.94/32", lo6:"2001:db8:99::94/128", mgtIp:"10.100.100.94/24", mgtIp6:"2001:db8:100::94/64", mgtCloud:"MGT-CLOUD4", mgtPort:"eth12", codeTitle:"ROUTEROS V6 WINBOX MGMT", code:"/ip address add address=10.100.100.94/24 interface=ether12\n/ipv6 address add address=2001:db8:100::94/64 interface=ether12 advertise=no\n/routing bgp peer add name=to-pni2 remote-as=10" },
-  { id:"mgt4", x:1815, y:400, w:125, h:56, title:"MGT-CLOUD4", sub:"Cloud0 (9 Nodes)", cat:"OOB MGMT CLOUD", os:"EVE-NG pnet0 Bridge", desc:"Management Cloud0 bridge connecting eth12 of all 9 Right-zone routers, IXP2-SW & CACHE-IX-SW2", type:"cloud", groups:["mgt"], asn:"OOB", lo:"pnet0 Bridge", lo6:"2001:db8:100::/64", mgtIp:"10.100.100.0/24", mgtIp6:"2001:db8:100::/64", mgtCloud:"Cloud0 (Right)", codeTitle:"EVE-NG CLOUD0 SETTINGS", code:"Network Type: Management(Cloud0)\nHost Bridge: pnet0 (10.100.100.0/24 | 2001:db8:100::/64)\nConnected: 9 Right/NIX/GGC Nodes" },
+  { id:"mgt4", x:1815, y:400, w:125, h:56, title:"MGT-CLOUD4", sub:"Cloud0 (9 Nodes)", cat:"OOB MGMT CLOUD", os:"EVE-NG pnet0 Bridge", desc:"Management Cloud0 bridge connecting eth12 of all 9 Right-zone routers, IXP2-SW & OFFLOAD-SW2", type:"cloud", groups:["mgt"], asn:"OOB", lo:"pnet0 Bridge", lo6:"2001:db8:100::/64", mgtIp:"10.100.100.0/24", mgtIp6:"2001:db8:100::/64", mgtCloud:"Cloud0 (Right)", codeTitle:"EVE-NG CLOUD0 SETTINGS", code:"Network Type: Management(Cloud0)\nHost Bridge: pnet0 (10.100.100.0/24 | 2001:db8:100::/64)\nConnected: 9 Right/NIX/GGC Nodes" },
   { id:"ixp2_sw", x:1805, y:625, w:145, h:54, title:"IXP2-SW (NIX)", sub:"Managed L2 IXP LAN", cat:"IXP L2 SWITCH", os:"RouterOS v7 / IOL L2", desc:"Managed Shared L2 NIX Peering Switch — forwards NIX blackhole-routed traffic to member null0", fill:"#fde047", stroke:"#a16207", text:"#0f172a", groups:["bypass","mgt","rtbh"], asn:"L2 IXP", lo:"10.80.0.0/24", lo6:"2001:db8:80::/64", mgtIp:"10.100.100.81/24", mgtIp6:"2001:db8:100::81/64", mgtCloud:"MGT-CLOUD4", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.81/24 interface=ether12\n/ipv6 address add address=2001:db8:100::81/64 interface=ether12 advertise=no\n/ip service set winbox,ssh vrf=vrf-mgmt" },
   { id:"ixp2_rs", x:1980, y:595, w:162, h:54, title:"IXP2-RS (BIRD2)", sub:"AS80 Transparent RS", cat:"IXP ROUTE SERVER", os:"Ubuntu 24.04 / BIRD2", desc:"Transparent Other NIX Route Server (BIRD2) — reflects IXP Blackhole (65535:666) to stop NIX floods", fill:"#7c3aed", stroke:"#4c1d95", text:"#fff", groups:["bypass","mgt","rtbh"], asn:"AS80", lo:"10.80.0.254/24", lo6:"2001:db8:80::254/64", mgtIp:"10.100.100.80/24", mgtIp6:"2001:db8:100::80/64", mgtCloud:"MGT-CLOUD4", mgtPort:"eth1", codeTitle:"BIRD2 TRANSPARENT RS CONFIG", code:"protocol bgp nix_as10 {\n  local 10.80.0.254 as 80;\n  neighbor 10.80.0.10 as 10;\n  rs client;\n}" },
   { id:"isp3", x:1965, y:765, w:165, h:54, title:"ISP3-ROSv6", sub:"AS30 (Local BD ISP)", cat:"PNI / IXP PEER", os:"RouterOS v6 CHR", desc:"Local BD Peer ISP — honors PNI/NIX blackhole community (65535:666 / 10:666) to drop local DDoS", fill:"#15803d", stroke:"#166534", text:"#fff", groups:["bypass","mgt","rtbh"], asn:"AS30", lo:"10.99.99.30/32", lo6:"2001:db8:99::30/128", mgtIp:"10.100.100.30/24", mgtIp6:"2001:db8:100::30/64", mgtCloud:"MGT-CLOUD4", mgtPort:"eth12", codeTitle:"ROUTEROS V6 WINBOX MGMT", code:"/ip address add address=10.100.100.30/24 interface=ether12\n/ipv6 address add address=2001:db8:100::30/64 interface=ether12 advertise=no\n/routing bgp instance set default as=30" },
@@ -2532,11 +2532,11 @@ const DATA_EDGES = [
   { s:"aggr2", t:"sw2", sp:"eth6", tp:"eth2", color:"#0d9488", w:2.6, label:"IS-IS M:10", desc:"L3 Offload Trunk (/30 IS-IS Metric 10 + MPLS + BFD)", groups:["isis","bypass","rtbh"] },
   { s:"sw1", t:"sw2", sp:"eth3", tp:"eth3", color:"#0d9488", w:2.8, label:"IS-IS /30 + BFD", desc:"Inter-Offload P2P Trunk (/30 IS-IS M:10 + BUM Guard)", groups:["isis","bypass"] },
 
-  // CORE2 -> CACHE-IX-SW2 Failover (Metric 200)
+  // CORE2 -> OFFLOAD-SW2 Failover (Metric 200)
   { s:"core2", t:"sw2", sp:"eth7", tp:"eth15", color:"#6366f1", w:2.2, dash:"6 4", label:"Failover M:200", desc:"Emergency Cache/IX-to-Core Failover Path (IS-IS Metric 200)", pts:[[1300,492],[1524,492],[1524,700]], groups:["isis"] },
   { s:"core1", t:"sw1", sp:"eth7", tp:"eth15", color:"#6366f1", w:2.2, dash:"6 4", label:"Failover M:200", desc:"v23: Emergency Cache/IX-to-Core Failover Path for SW1 (IS-IS Metric 200) - removes single failover SPOF", pts:[[880,492],[780,492],[780,700]], groups:["isis"] },
 
-  // Left & Right Borders <-> CACHE-IX-SW1/2 (16-port CHR: eth1..eth11, eth13..eth15; eth12 reserved for MGMT!)
+  // Left & Right Borders <-> OFFLOAD-SW1/2 (16-port CHR: eth1..eth11, eth13..eth15; eth12 reserved for MGMT!)
   { s:"cdn1", t:"sw1", sp:"eth2", tp:"eth4", color:"#0d9488", w:2.4, label:"IS-IS M:10", desc:"Primary FNA Cache Offload (/30 IS-IS Metric 10)", groups:["isis","bypass","rtbh"] },
   { s:"cdn1", t:"sw2", sp:"eth3", tp:"eth4", color:"#0d9488", w:1.7, desc:"Redundant FNA Cache Offload (/30 IS-IS Metric 10)", pts:[[632,362],[632,658],[1190,658]], groups:["isis","bypass","rtbh"] },
   { s:"pni1", t:"sw1", sp:"eth3", tp:"eth5", color:"#0d9488", w:2.4, label:"IS-IS M:10", desc:"Primary PNI-1 Offload (/30 IS-IS Metric 10)", groups:["isis","bypass","rtbh"] },
@@ -2552,7 +2552,7 @@ const DATA_EDGES = [
   { s:"ix2", t:"sw1", sp:"eth3", tp:"eth9", color:"#0d9488", w:1.7, desc:"Redundant NIX Offload (/30 IS-IS Metric 10)", pts:[[1548,744],[990,744]], groups:["isis","bypass","rtbh"] },
 
   // DMZ-FW Direct L3 OSPF Area 0 to AGGR1 & AGGR2
-  { s:"aggr1", t:"dmz_fw", sp:"eth7", tp:"eth1", color:"#ea580c", w:2.6, label:"OSPF Area 0 (Direct L3)", desc:"Direct Routed L3 OSPF Area 0 (Bypassing CACHE-IX-SW1/2)", pts:[[676,555],[676,812],[532,812]], groups:["dmz"] },
+  { s:"aggr1", t:"dmz_fw", sp:"eth7", tp:"eth1", color:"#ea580c", w:2.6, label:"OSPF Area 0 (Direct L3)", desc:"Direct Routed L3 OSPF Area 0 (Bypassing OFFLOAD-SW1/2)", pts:[[676,555],[676,812],[532,812]], groups:["dmz"] },
   { s:"aggr2", t:"dmz_fw", sp:"eth7", tp:"eth2", color:"#ea580c", w:2.4, desc:"Redundant Direct L3 OSPF Area 0 to DMZ-FW", pts:[[1235,598],[690,598],[690,826],[565,826]], groups:["dmz"] },
 
   // Dual-Homed Physical NOC/RTBH Uplinks: OFFICE-RT <-> AGGR1 (Primary) & AGGR2 (Redundant)
