@@ -2584,8 +2584,8 @@ const NODES = [
   // NOC / OFFICE ROUTER + MONITORING + HOST
   { id:"office_rt", x:1642, y:1096, w:320, h:56, title:"OFFICE-RT-ROSv7", sub:"NOC RTBH (10:666) Trigger | Monitoring GW", cat:"NOC / RTBH ROUTER", os:"RouterOS v7 CHR", desc:"NOC Router: triggers /32 & /128 RTBH (10:666) & FlowSpec via AGGR1/2 → CORE1/2 → RR1/2 to ALL Borders (IIG, BDIX, NIX, PNI, CDN)", fill:"#4f46e5", stroke:"#312e81", text:"#fff", groups:["rtbh","mgt"], asn:"AS10", lo:"10.99.99.22/32", lo6:"2001:db8:99::22/128", mgtIp:"10.100.100.124/24", mgtIp6:"2001:db8:100::124/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth12", codeTitle:"OFFICE-RT RTBH TRIGGER & VRF-MGMT", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.124/24 interface=ether12\n/ipv6 address add address=2001:db8:100::124/64 interface=ether12 advertise=no\n# Dual-homed uplinks: eth1->AGGR1, eth4->AGGR2 | iBGP RTBH to RR1 & RR2\n/routing bgp connection add name=ibgp-rr1 remote.address=10.99.99.5 output.filter-chain=rtbh-out\n/routing bgp connection add name=ibgp-rr2 remote.address=10.99.99.6 output.filter-chain=rtbh-out\n/ip route add dst-address=10.10.1.99/32 blackhole comment=\"RTBH-TRIGGER\"\n/routing filter rule add chain=rtbh-out rule=\"if (dst-len==32) { append bgp-communities 10:666; accept }\"" },
   { id:"host_pc", x:1976, y:1096, w:162, h:56, title:"Host PC (WinBox)", sub:"pnet0 Bridge (Admin)", cat:"NOC / TELEMETRY VM", os:"Windows / Linux Host", desc:"Admin Workstation with direct WinBox/SSH access to all 49 managed nodes over Cloud0 (vrf-mgmt)", fill:"#e0f2fe", stroke:"#0284c7", text:"#0f172a", groups:["mgt"], asn:"Admin", lo:"10.100.100.1/24", lo6:"2001:db8:100::1/64", mgtIp:"10.100.100.1/24", mgtIp6:"2001:db8:100::1/64", mgtCloud:"MGT-CLOUD3", mgtPort:"pnet0", codeTitle:"WINBOX ACCESS RANGE", code:"Core/Borders: 10.100.100.101 - .124\nIIG/Peers:    10.100.100.11  - .94\nOPS/Monitor:  10.100.100.250 - .251\nIPv6 OOB:     2001:db8:100::101 - ::251/64" },
-  { id:"ops_vm", x:1642, y:1168, w:242, h:54, title:"OPS-VM (.250)", sub:"Routinator RPKI | bgpq4 | ExaBGP", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Security & Automation VM behind OFFICE-RT running Routinator RPKI RTR (v4/v6), bgpq4 IRR & ExaBGP", fill:"#7c3aed", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.250/24", lo6:"2001:db8:100::250/64", mgtIp:"10.100.100.250/24", mgtIp6:"2001:db8:100::250/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth0", codeTitle:"DOCKER COMPOSE STACK", code:"docker compose up -d routinator bgpq4 exabgp\nip -6 addr add 2001:db8:100::250/64 dev eth0\n# RPKI RTR Port: TCP 3323 -> IIG-GW1/2 & IX-RT1/2" },
-  { id:"obs_vm", x:1896, y:1168, w:242, h:54, title:"MONITORING STACK (.251)", sub:"Syslog | NetFlow/IPFIX | Zabbix", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Centralized Observability behind OFFICE-RT collecting CGNAT/BGP Syslog, IPFIX/sFlow & Zabbix alerts", fill:"#6d28d9", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.251/24", lo6:"2001:db8:100::251/64", mgtIp:"10.100.100.251/24", mgtIp6:"2001:db8:100::251/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth0", codeTitle:"SYSLOG & IPFIX COLLECTOR", code:"ip -6 addr add 2001:db8:100::251/64 dev eth0\n/system logging action set remote remote=10.100.100.251\n/ip traffic-flow target add dst-address=10.100.100.251 port=2055 version=ipfix" }
+  { id:"ops_vm", x:1642, y:1168, w:242, h:54, title:"OPS-VM (.250)", sub:"RPKI | ExaBGP | NetBox | Oxidized", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Security & Automation VM behind OFFICE-RT running Routinator RPKI RTR (v4/v6), bgpq4 IRR, ExaBGP, NetBox IPAM & Oxidized Backup", fill:"#7c3aed", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.250/24", lo6:"2001:db8:100::250/64", mgtIp:"10.100.100.250/24", mgtIp6:"2001:db8:100::250/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth0", codeTitle:"DOCKER COMPOSE STACK", code:"docker compose up -d routinator bgpq4 exabgp netbox oxidized\nip -6 addr add 2001:db8:100::250/64 dev eth0\n# RPKI RTR: TCP 3323 | NetBox UI: :8000 | Oxidized -> Git" },
+  { id:"obs_vm", x:1896, y:1168, w:242, h:54, title:"MONITORING STACK (.251)", sub:"FastNetMon | Grafana | Smokeping", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Centralized Observability & Auto-DDoS Detection behind OFFICE-RT running FastNetMon (→ ExaBGP), Prometheus/Grafana, Smokeping, Syslog & Zabbix", fill:"#6d28d9", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.251/24", lo6:"2001:db8:100::251/64", mgtIp:"10.100.100.251/24", mgtIp6:"2001:db8:100::251/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth0", codeTitle:"TELEMETRY & FASTNETMON STACK", code:"ip -6 addr add 2001:db8:100::251/64 dev eth0\ndocker compose up -d fastnetmon prometheus grafana smokeping rsyslog zabbix\n# IPFIX/NetFlow UDP 2055 -> FastNetMon -> ExaBGP (.250) RTBH/FS" }
 ];
 
 // Every physical link has 100% collision-free sp (source port), tp (target port), and rich desc!
@@ -2661,8 +2661,8 @@ const DATA_EDGES = [
   // Dual-Homed Physical NOC/RTBH Uplinks: OFFICE-RT <-> AGGR1 (Primary) & AGGR2 (Redundant)
   { s:"office_rt", t:"aggr1", sp:"eth1", tp:"eth8", color:"#4f46e5", w:2.3, label:"NOC Uplink (Primary)", desc:"Primary L3 NOC Uplink to AGGR1 (RTBH iBGP & Monitoring)", pts:[[1726,1096],[1726,760],[1090,760],[1090,594],[980,594]], groups:["rtbh"] },
   { s:"office_rt", t:"aggr2", sp:"eth4", tp:"eth8", color:"#4f46e5", w:2.2, label:"NOC Uplink (Backup)", desc:"Redundant L3 NOC Uplink to AGGR2 (RTBH iBGP & Monitoring)", pts:[[1746,1096],[1746,774],[1488,774],[1488,568]], groups:["rtbh"] },
-  { s:"office_rt", t:"ops_vm", sp:"eth2", tp:"eth1", color:"#4f46e5", w:2, desc:"NOC Security LAN (Routinator RPKI, bgpq4, ExaBGP)", groups:["rtbh","mgt"] },
-  { s:"office_rt", t:"obs_vm", sp:"eth3", tp:"eth1", color:"#4f46e5", w:2, label:"Telemetry/DDoS Feed", desc:"NOC Telemetry LAN (Syslog, NetFlow/IPFIX, Zabbix)", pts:[[2017,1124]], groups:["rtbh","mgt"] },
+  { s:"office_rt", t:"ops_vm", sp:"eth2", tp:"eth1", color:"#4f46e5", w:2, desc:"NOC Security & Automation LAN (RPKI, bgpq4, ExaBGP, NetBox, Oxidized)", groups:["rtbh","mgt"] },
+  { s:"office_rt", t:"obs_vm", sp:"eth3", tp:"eth1", color:"#4f46e5", w:2, label:"Telemetry/DDoS Feed", desc:"NOC Telemetry & DDoS LAN (FastNetMon, Prometheus/Grafana, Smokeping, Syslog, Zabbix)", pts:[[2017,1124]], groups:["rtbh","mgt"] },
 
   // OFFLOAD-SW -> POP1/2 & BNG1/2 (skip eth12 on SW1/SW2 — reserved for MGMT!)
   { s:"sw1", t:"pop1", sp:"eth10", tp:"eth1", color:"#0d9488", w:2.4, label:"IS-IS /30", desc:"Primary Corp PE Uplink (/30 IS-IS M:10 + MPLS LDP)", groups:["isis","bypass"] },
@@ -3460,11 +3460,13 @@ function getDeviceWhyItems(n) {
     );
   } else if (id === "ops_vm") {
     items.push(
-      { t: "RPKI (Routinator) + IRR (bgpq4) + ExaBGP", d: "Serves RPKI RTR on TCP 3323 for BGP validation, builds IRR prefix-lists, and injects FlowSpec rules." }
+      { t: "RPKI (Routinator) + IRR (bgpq4) + ExaBGP", d: "Serves RPKI RTR on TCP 3323 for BGP validation, builds IRR prefix-lists, and injects automated RTBH/FlowSpec rules via ExaBGP." },
+      { t: "NetBox (IPAM/DCIM) + Oxidized (Auto Config Backup)", d: "Maintains a single Source of Truth for all IPs, VLANs, and ASNs in NetBox, while Oxidized pulls daily RouterOS backups into Git over vrf-mgmt." }
     );
   } else if (id === "obs_vm") {
     items.push(
-      { t: "CGNAT Syslog + IPFIX + Zabbix", d: "Collects BNG CGNAT logs, AGGR NetFlow/IPFIX telemetry, and monitors all lab nodes." }
+      { t: "FastNetMon → ExaBGP Auto-Mitigation", d: "Analyzes NetFlow/IPFIX from AGGR1/2 in real time and triggers ExaBGP (.250) to push RTBH (10:666) or FlowSpec during DDoS floods." },
+      { t: "Prometheus/Grafana + Smokeping + Syslog/Zabbix", d: "Graphs port traffic and upstream/IXP latency/packet-loss (Smokeping) alongside CGNAT Syslog compliance and Zabbix alerts." }
     );
   } else if (id === "ixp1_rs" || id === "ixp2_rs") {
     items.push(
@@ -3787,7 +3789,7 @@ systemctl restart freeradius
   }
 
   if (n.id === "ops_vm") {
-    return `# === OPS-VM (.250 — Routinator RPKI RTR TCP 3323 + bgpq4 IRR + ExaBGP) ===
+    return `# === OPS-VM (.250 — Routinator RPKI + bgpq4 + ExaBGP + NetBox + Oxidized) ===
 # Pingable Service IP: 10.100.100.250 (OOB) | 10.10.53.2 (NOC LAN)
 ip addr add 10.100.100.250/24 dev eth0
 ip -6 addr add 2001:db8:100::250/64 dev eth0
@@ -3796,11 +3798,12 @@ ip -6 addr add 2001:db8:10:53::2/126 dev eth1
 ip link set eth0 up && ip link set eth1 up
 ip route add 10.99.99.0/24 via 10.10.53.1
 ip route add 10.10.0.0/22 via 10.10.53.1
-docker compose up -d routinator bgpq4 exabgp`;
+docker compose up -d routinator bgpq4 exabgp netbox oxidized
+# RPKI RTR: TCP 3323 | ExaBGP -> RR1/2 | NetBox IPAM: :8000 | Oxidized -> Git`;
   }
 
   if (n.id === "obs_vm") {
-    return `# === MONITORING STACK (.251 — Syslog UDP 514 + IPFIX UDP 2055 + Zabbix) ===
+    return `# === MONITORING STACK (.251 — FastNetMon + Prometheus/Grafana + Smokeping + Syslog + Zabbix) ===
 # Pingable Service IP: 10.100.100.251 (OOB) | 10.10.54.2 (NOC LAN)
 ip addr add 10.100.100.251/24 dev eth0
 ip -6 addr add 2001:db8:100::251/64 dev eth0
@@ -3809,7 +3812,8 @@ ip -6 addr add 2001:db8:10:54::2/126 dev eth1
 ip link set eth0 up && ip link set eth1 up
 ip route add 10.99.99.0/24 via 10.10.54.1
 ip route add 10.10.0.0/22 via 10.10.54.1
-docker compose up -d rsyslog-collector nfacctd-ipfix zabbix-server`;
+docker compose up -d fastnetmon prometheus grafana smokeping rsyslog-collector nfacctd-ipfix zabbix-server
+# IPFIX UDP 2055 -> FastNetMon -> ExaBGP (.250) Auto RTBH/FlowSpec`;
   }
 
   if (n.id === "host_pc") {
