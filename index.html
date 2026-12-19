@@ -1297,13 +1297,13 @@
         <text x="525" y="1310" text-anchor="middle" font-size="9.5" fill="#7f1d1d">(Completely isolated from POP2 / CUST2 &amp; SW1/2)</text>
 
         <!-- NOC / OFFICE ROUTER, MONITORING & OOB MGMT Container -->
-        <rect x="1625" y="1064" width="530" height="270" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+        <rect x="1625" y="1064" width="530" height="296" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
         <text x="1890" y="1084" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">NOC / OFFICE ROUTER (RTBH + MONITORING) &amp; DUAL-STACK OOB MGMT (10.100.100.0/24 | 2001:db8:100::/64)</text>
-        <rect x="1642" y="1238" width="496" height="84" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1"/>
-        <text x="1652" y="1255" font-size="10" fill="#0f172a"><tspan font-weight="700">OFFICE-RT Role:</tspan> Dedicated RTBH (10:666) &amp; FlowSpec Trigger (iBGP→RR1/2) + Monitoring GW</text>
-        <text x="1652" y="1271" font-size="10" fill="#0f172a"><tspan font-weight="700">VRF Isolation:</tspan> Office Staff LAN (vrf-office) strictly separated from RTBH/Monitoring &amp; vrf-mgmt</text>
-        <text x="1652" y="1287" font-size="10" fill="#0f172a"><tspan font-weight="700">All Devices OOB:</tspan> Every Router + OLT1/2 + IXP1/2-SW eth12 → MGT-CLOUD1–4 (No Bridge, DHCP OFF)</text>
-        <text x="1652" y="1303" font-size="10" fill="#0f172a"><tspan font-weight="700">Dual-Stack OOB:</tspan> v4 10.100.100.0/24 + v6 2001:db8:100::/64 (advertise=no); WinBox/SSH vrf-mgmt ONLY</text>
+        <rect x="1642" y="1266" width="496" height="84" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1"/>
+        <text x="1652" y="1283" font-size="10" fill="#0f172a"><tspan font-weight="700">OFFICE-RT + NOC-SW:</tspan> OFFICE-RT → NOC-SW aggregates OPS-VM, Monitoring, Host PC NIC &amp; 1-Port Switch MGMT</text>
+        <text x="1652" y="1299" font-size="10" fill="#0f172a"><tspan font-weight="700">VRF Isolation:</tspan> Office Staff LAN (vrf-office) strictly separated from RTBH/Monitoring &amp; vrf-mgmt</text>
+        <text x="1652" y="1315" font-size="10" fill="#0f172a"><tspan font-weight="700">All Devices OOB:</tspan> Every Router + OLT1/2 + IXP1/2-SW eth12 → MGT-CLOUD1–4 / NOC-SW (No Bridge, DHCP OFF)</text>
+        <text x="1652" y="1331" font-size="10" fill="#0f172a"><tspan font-weight="700">Dual-Stack OOB:</tspan> v4 10.100.100.0/24 + v6 2001:db8:100::/64 (advertise=no); WinBox/SSH vrf-mgmt ONLY</text>
 
         <!-- Bottom-Left Policy & Chaos Testing Card -->
         <rect x="30" y="1064" width="320" height="270" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
@@ -2581,11 +2581,12 @@ const NODES = [
 
   { id:"mgt3", x:880, y:1232, w:160, h:62, title:"MGT-CLOUD3", sub:"Cloud0 (14 Nodes)", cat:"OOB MGMT CLOUD", os:"EVE-NG pnet0 Bridge", desc:"Management Cloud0 bridge connecting eth12 of all 14 Bottom/Access/NOC nodes & Host PC", type:"cloud", groups:["mgt"], asn:"OOB", lo:"pnet0 Bridge", lo6:"2001:db8:100::/64", mgtIp:"10.100.100.0/24", mgtIp6:"2001:db8:100::/64", mgtCloud:"Cloud0 (Bottom)", codeTitle:"EVE-NG CLOUD0 SETTINGS", code:"Network Type: Management(Cloud0)\nHost Bridge: pnet0 (10.100.100.0/24 | 2001:db8:100::/64)\nConnected: 15 Bottom/Access/NOC Nodes" },
 
-  // NOC / OFFICE ROUTER + MONITORING + HOST
-  { id:"office_rt", x:1642, y:1096, w:320, h:56, title:"OFFICE-RT-ROSv7", sub:"NOC RTBH (10:666) Trigger | Monitoring GW", cat:"NOC / RTBH ROUTER", os:"RouterOS v7 CHR", desc:"NOC Router: triggers /32 & /128 RTBH (10:666) & FlowSpec via AGGR1/2 → CORE1/2 → RR1/2 to ALL Borders (IIG, BDIX, NIX, PNI, CDN)", fill:"#4f46e5", stroke:"#312e81", text:"#fff", groups:["rtbh","mgt"], asn:"AS10", lo:"10.99.99.22/32", lo6:"2001:db8:99::22/128", mgtIp:"10.100.100.124/24", mgtIp6:"2001:db8:100::124/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth12", codeTitle:"OFFICE-RT RTBH TRIGGER & VRF-MGMT", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.124/24 interface=ether12\n/ipv6 address add address=2001:db8:100::124/64 interface=ether12 advertise=no\n# Dual-homed uplinks: eth1->AGGR1, eth4->AGGR2 | iBGP RTBH to RR1 & RR2\n/routing bgp connection add name=ibgp-rr1 remote.address=10.99.99.5 output.filter-chain=rtbh-out\n/routing bgp connection add name=ibgp-rr2 remote.address=10.99.99.6 output.filter-chain=rtbh-out\n/ip route add dst-address=10.10.1.99/32 blackhole comment=\"RTBH-TRIGGER\"\n/routing filter rule add chain=rtbh-out rule=\"if (dst-len==32) { append bgp-communities 10:666; accept }\"" },
-  { id:"host_pc", x:1976, y:1096, w:162, h:56, title:"Host PC (WinBox)", sub:"pnet0 Bridge (Admin)", cat:"NOC / TELEMETRY VM", os:"Windows / Linux Host", desc:"Admin Workstation with direct WinBox/SSH access to all 49 managed nodes over Cloud0 (vrf-mgmt)", fill:"#e0f2fe", stroke:"#0284c7", text:"#0f172a", groups:["mgt"], asn:"Admin", lo:"10.100.100.1/24", lo6:"2001:db8:100::1/64", mgtIp:"10.100.100.1/24", mgtIp6:"2001:db8:100::1/64", mgtCloud:"MGT-CLOUD3", mgtPort:"pnet0", codeTitle:"WINBOX ACCESS RANGE", code:"Core/Borders: 10.100.100.101 - .124\nIIG/Peers:    10.100.100.11  - .94\nOPS/Monitor:  10.100.100.250 - .251\nIPv6 OOB:     2001:db8:100::101 - ::251/64" },
-  { id:"ops_vm", x:1642, y:1168, w:242, h:54, title:"OPS-VM (.250)", sub:"RPKI | ExaBGP | NetBox | Oxidized", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Security & Automation VM behind OFFICE-RT running Routinator RPKI RTR (v4/v6), bgpq4 IRR, ExaBGP, NetBox IPAM & Oxidized Backup", fill:"#7c3aed", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.250/24", lo6:"2001:db8:100::250/64", mgtIp:"10.100.100.250/24", mgtIp6:"2001:db8:100::250/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth0", codeTitle:"DOCKER COMPOSE STACK", code:"docker compose up -d routinator bgpq4 exabgp netbox oxidized\nip -6 addr add 2001:db8:100::250/64 dev eth0\n# RPKI RTR: TCP 3323 | NetBox UI: :8000 | Oxidized -> Git" },
-  { id:"obs_vm", x:1896, y:1168, w:242, h:54, title:"MONITORING STACK (.251)", sub:"FastNetMon | Grafana | Smokeping", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Centralized Observability & Auto-DDoS Detection behind OFFICE-RT running FastNetMon (→ ExaBGP), Prometheus/Grafana, Smokeping, Syslog & Zabbix", fill:"#6d28d9", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.251/24", lo6:"2001:db8:100::251/64", mgtIp:"10.100.100.251/24", mgtIp6:"2001:db8:100::251/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth0", codeTitle:"TELEMETRY & FASTNETMON STACK", code:"ip -6 addr add 2001:db8:100::251/64 dev eth0\ndocker compose up -d fastnetmon prometheus grafana smokeping rsyslog zabbix\n# IPFIX/NetFlow UDP 2055 -> FastNetMon -> ExaBGP (.250) RTBH/FS" }
+  // NOC / OFFICE ROUTER + NOC SWITCH + MONITORING + HOST
+  { id:"office_rt", x:1642, y:1092, w:320, h:48, title:"OFFICE-RT-ROSv7", sub:"NOC RTBH (10:666) Trigger | Monitoring GW", cat:"NOC / RTBH ROUTER", os:"RouterOS v7 CHR", desc:"NOC Router: triggers /32 & /128 RTBH (10:666) & FlowSpec via AGGR1/2 → CORE1/2 → RR1/2 to ALL Borders (IIG, BDIX, NIX, PNI, CDN)", fill:"#4f46e5", stroke:"#312e81", text:"#fff", groups:["rtbh","mgt"], asn:"AS10", lo:"10.99.99.22/32", lo6:"2001:db8:99::22/128", mgtIp:"10.100.100.124/24", mgtIp6:"2001:db8:100::124/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth12", codeTitle:"OFFICE-RT RTBH TRIGGER & VRF-MGMT", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.124/24 interface=ether12\n/ipv6 address add address=2001:db8:100::124/64 interface=ether12 advertise=no\n# Dual-homed uplinks: eth1->AGGR1, eth4->AGGR2 | eth2->NOC-SW\n/routing bgp connection add name=ibgp-rr1 remote.address=10.99.99.5 output.filter-chain=rtbh-out\n/routing bgp connection add name=ibgp-rr2 remote.address=10.99.99.6 output.filter-chain=rtbh-out\n/ip route add dst-address=10.10.1.99/32 blackhole comment=\"RTBH-TRIGGER\"\n/routing filter rule add chain=rtbh-out rule=\"if (dst-len==32) { append bgp-communities 10:666; accept }\"" },
+  { id:"host_pc", x:1976, y:1092, w:162, h:48, title:"Host PC (NOC NIC)", sub:"NOC Room WinBox/SSH", cat:"NOC / TELEMETRY VM", os:"Windows / Linux Host", desc:"NOC Room Admin PC NIC connected to NOC-SW for WinBox/SSH/NetBox/Grafana management of all switches & routers", fill:"#e0f2fe", stroke:"#0284c7", text:"#0f172a", groups:["mgt"], asn:"Admin", lo:"10.100.100.1/24", lo6:"2001:db8:100::1/64", mgtIp:"10.100.100.1/24", mgtIp6:"2001:db8:100::1/64", mgtCloud:"NOC-SW / Cloud0", mgtPort:"NIC (eth0)", codeTitle:"NOC ADMIN NIC ACCESS", code:"NOC Admin NIC: 10.100.100.1/24 | 2001:db8:100::1/64\nCore/Borders:  10.100.100.101 - .124\nNOC-SW MGMT:   10.100.100.125/24\nOPS/Monitor:   10.100.100.250 - .251" },
+  { id:"noc_sw", x:1642, y:1152, w:496, h:44, title:"NOC-SW (L2 MGMT Switch)", sub:"Connects OFFICE-RT, OPS-VM, Monitoring, Host PC NIC & 1-Port Switch MGMT Uplinks", cat:"NOC / MGMT SWITCH", os:"RouterOS v7 / IOL L2", desc:"Dedicated NOC Room L2 Switch below OFFICE-RT aggregating OPS-VM, Monitoring Stack, Host PC NIC, and 1 management port from each core/IXP/OLT switch", fill:"#fde047", stroke:"#a16207", text:"#0f172a", groups:["mgt","rtbh"], asn:"NOC L2", lo:"10.100.100.125/24", lo6:"2001:db8:100::125/64", mgtIp:"10.100.100.125/24", mgtIp6:"2001:db8:100::125/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth1", codeTitle:"NOC-SW L2 BRIDGE CONFIG", code:"/interface bridge add name=br-noc-mgmt vlan-filtering=yes\n/interface bridge port add bridge=br-noc-mgmt interface=ether1,ether2,ether3,ether4,ether5\n/ip address add address=10.100.100.125/24 interface=br-noc-mgmt" },
+  { id:"ops_vm", x:1642, y:1208, w:242, h:48, title:"OPS-VM (.250)", sub:"RPKI | ExaBGP | NetBox | Oxidized", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Security & Automation VM behind OFFICE-RT/NOC-SW running Routinator RPKI RTR (v4/v6), bgpq4 IRR, ExaBGP, NetBox IPAM & Oxidized Backup", fill:"#7c3aed", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.250/24", lo6:"2001:db8:100::250/64", mgtIp:"10.100.100.250/24", mgtIp6:"2001:db8:100::250/64", mgtCloud:"NOC-SW / Cloud0", mgtPort:"eth0", codeTitle:"DOCKER COMPOSE STACK", code:"docker compose up -d routinator bgpq4 exabgp netbox oxidized ansible-runner\nip -6 addr add 2001:db8:100::250/64 dev eth0\n# RPKI RTR: TCP 3323 | NetBox UI: :8000 | Oxidized -> Git" },
+  { id:"obs_vm", x:1896, y:1208, w:242, h:48, title:"MONITORING STACK (.251)", sub:"FastNetMon | Grafana | Smokeping", cat:"NOC / TELEMETRY VM", os:"Debian 13 (Docker)", desc:"Centralized Observability & Auto-DDoS Detection behind OFFICE-RT/NOC-SW running FastNetMon (→ ExaBGP), Prometheus/Grafana, Smokeping, Syslog & Zabbix", fill:"#6d28d9", stroke:"#4c1d95", text:"#fff", groups:["mgt","rtbh"], asn:"NOC LAN", lo:"10.100.100.251/24", lo6:"2001:db8:100::251/64", mgtIp:"10.100.100.251/24", mgtIp6:"2001:db8:100::251/64", mgtCloud:"NOC-SW / Cloud0", mgtPort:"eth0", codeTitle:"TELEMETRY & FASTNETMON STACK", code:"ip -6 addr add 2001:db8:100::251/64 dev eth0\ndocker compose up -d fastnetmon prometheus grafana smokeping rsyslog zabbix\n# IPFIX/NetFlow UDP 2055 -> FastNetMon -> ExaBGP (.250) RTBH/FS" }
 ];
 
 // Every physical link has 100% collision-free sp (source port), tp (target port), and rich desc!
@@ -2661,8 +2662,10 @@ const DATA_EDGES = [
   // Dual-Homed Physical NOC/RTBH Uplinks: OFFICE-RT <-> AGGR1 (Primary) & AGGR2 (Redundant)
   { s:"office_rt", t:"aggr1", sp:"eth1", tp:"eth8", color:"#4f46e5", w:2.3, label:"NOC Uplink (Primary)", desc:"Primary L3 NOC Uplink to AGGR1 (RTBH iBGP & Monitoring)", pts:[[1726,1096],[1726,760],[1090,760],[1090,594],[980,594]], groups:["rtbh"] },
   { s:"office_rt", t:"aggr2", sp:"eth4", tp:"eth8", color:"#4f46e5", w:2.2, label:"NOC Uplink (Backup)", desc:"Redundant L3 NOC Uplink to AGGR2 (RTBH iBGP & Monitoring)", pts:[[1746,1096],[1746,774],[1488,774],[1488,568]], groups:["rtbh"] },
-  { s:"office_rt", t:"ops_vm", sp:"eth2", tp:"eth1", color:"#4f46e5", w:2, desc:"NOC Security & Automation LAN (RPKI, bgpq4, ExaBGP, NetBox, Oxidized)", groups:["rtbh","mgt"] },
-  { s:"office_rt", t:"obs_vm", sp:"eth3", tp:"eth1", color:"#4f46e5", w:2, label:"Telemetry/DDoS Feed", desc:"NOC Telemetry & DDoS LAN (FastNetMon, Prometheus/Grafana, Smokeping, Syslog, Zabbix)", pts:[[2017,1124]], groups:["rtbh","mgt"] },
+  { s:"office_rt", t:"noc_sw", sp:"eth2", tp:"eth1", color:"#4f46e5", w:2.2, label:"NOC Trunk", desc:"OFFICE-RT Downlink to NOC-SW (NOC Operations & Telemetry Switch)", groups:["rtbh","mgt"] },
+  { s:"noc_sw", t:"host_pc", sp:"eth2", tp:"eth0", color:"#0284c7", w:2, desc:"NOC Room Admin PC NIC → NOC-SW (WinBox/SSH/NetBox/Grafana)", groups:["mgt"] },
+  { s:"noc_sw", t:"ops_vm", sp:"eth3", tp:"eth1", color:"#4f46e5", w:2, desc:"NOC-SW → OPS-VM (RPKI, bgpq4, ExaBGP, NetBox, Oxidized, Ansible)", groups:["rtbh","mgt"] },
+  { s:"noc_sw", t:"obs_vm", sp:"eth4", tp:"eth1", color:"#4f46e5", w:2, label:"Telemetry/DDoS Feed", desc:"NOC-SW → MONITORING STACK (FastNetMon, Prometheus/Grafana, Smokeping, Syslog, Zabbix)", groups:["rtbh","mgt"] },
 
   // OFFLOAD-SW -> POP1/2 & BNG1/2 (skip eth12 on SW1/SW2 — reserved for MGMT!)
   { s:"sw1", t:"pop1", sp:"eth10", tp:"eth1", color:"#0d9488", w:2.4, label:"IS-IS /30", desc:"Primary Corp PE Uplink (/30 IS-IS M:10 + MPLS LDP)", groups:["isis","bypass"] },
@@ -2752,7 +2755,7 @@ const MGT_MAP = {
   mgt1: ["isp4","isp5","tr1","tr2","iig1","iig2","iig3","iiggw1","iiggw2","core1","core2","rr1","rr2","aggr1","aggr2"],
   mgt2: ["fna_sp","cdn1","meta_cf","pni1","ixp1_rs","ixp1_sw","ix1","isp2","sw1","dmz_fw"],
   mgt4: ["ggc_sp","cdn2","int_ix","pni2","ixp2_rs","ixp2_sw","ix2","isp3","sw2"],
-  mgt3: ["pop1","pop2","bng1","bng2","olt1","olt2","cust3","cust1","cust2","cpe1","cpe2","office_rt","ops_vm","obs_vm"]
+  mgt3: ["pop1","pop2","bng1","bng2","olt1","olt2","cust3","cust1","cust2","cpe1","cpe2","office_rt","noc_sw","ops_vm","obs_vm"]
 };
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -3040,12 +3043,13 @@ Object.entries(MGT_MAP).forEach(([cloudId, targets]) => {
     }, "mgt-edge");
   });
 });
-// Direct pnet0 fan-out from MGT-CLOUD3 to OFFICE-RT, Host PC, OPS-VM & OBS-VM
+// Direct pnet0 fan-out from MGT-CLOUD3 to OFFICE-RT, NOC-SW (1-port switch MGMT), Host PC, OPS-VM & OBS-VM
 [
-  { t:"office_rt", tp:"eth12", label:"pnet0 Bridge", pts:[[1610,1263],[1610,1124]] },
-  { t:"host_pc",   tp:"pnet0", pts:[[1610,1263],[1610,1088],[2057,1088]] },
-  { t:"ops_vm",    tp:"eth0",  pts:[[1610,1263],[1610,1195]] },
-  { t:"obs_vm",    tp:"eth0",  pts:[[1610,1263],[1610,1229],[2017,1229]] }
+  { t:"office_rt", tp:"eth12", label:"pnet0 Bridge", pts:[[1610,1263],[1610,1116]] },
+  { t:"noc_sw",    tp:"eth5",  label:"1-Port Switch MGMT", pts:[[1610,1263],[1610,1174]] },
+  { t:"host_pc",   tp:"pnet0", pts:[[1610,1263],[1610,1084],[2057,1084]] },
+  { t:"ops_vm",    tp:"eth0",  pts:[[1610,1263],[1610,1232]] },
+  { t:"obs_vm",    tp:"eth0",  pts:[[1610,1263],[1610,1260],[2017,1260]] }
 ].forEach(m => {
   const tn = nodeMap[m.t];
   drawEdge(mgtEdgesLayer, {
@@ -3458,6 +3462,11 @@ function getDeviceWhyItems(n) {
       { t: "Centralized RTBH (10:666) & FlowSpec Trigger", d: "Injects /32 or /128 blackhole routes via RR1/2 to drop attack traffic at all Borders (IIG, IXP, PNI, CDN)." },
       { t: "VRF Separation (vrf-office vs vrf-mgmt)", d: "Keeps office staff LAN traffic strictly isolated from core routing and OOB management." }
     );
+  } else if (id === "noc_sw") {
+    items.push(
+      { t: "NOC Room L2 Management Switch", d: "Sits directly below OFFICE-RT and aggregates OPS-VM (.250), Monitoring Stack (.251), Host PC NIC, and 1 management port from every switch." },
+      { t: "Centralized NOC NIC Access", d: "Allows the NOC Admin PC NIC to manage all routers, OLTs, IXP switches, NetBox, Oxidized, and Grafana from one isolated switch." }
+    );
   } else if (id === "ops_vm") {
     items.push(
       { t: "RPKI (Routinator) + IRR (bgpq4) + ExaBGP", d: "Serves RPKI RTR on TCP 3323 for BGP validation, builds IRR prefix-lists, and injects automated RTBH/FlowSpec rules via ExaBGP." },
@@ -3786,6 +3795,19 @@ EOF
 systemctl restart freeradius
 # Live CoA Speed Upgrade Test:
 # echo "User-Name=sub1@bdisp.net,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:3799 coa BD_ISP_RAD_KEY`;
+  }
+
+  if (n.id === "noc_sw") {
+    return `# === NOC-SW (.125 — NOC Room L2 Management & Operations Switch) ===
+# Connects: eth1->OFFICE-RT, eth2->Host PC NIC, eth3->OPS-VM, eth4->Monitoring, eth5+->1-Port Switch MGMT Uplinks
+/interface bridge add name=br-noc-mgmt vlan-filtering=yes
+/interface bridge port add bridge=br-noc-mgmt interface=ether1 comment="Uplink-OFFICE-RT"
+/interface bridge port add bridge=br-noc-mgmt interface=ether2 comment="NOC-Admin-PC-NIC"
+/interface bridge port add bridge=br-noc-mgmt interface=ether3 comment="OPS-VM-250"
+/interface bridge port add bridge=br-noc-mgmt interface=ether4 comment="MONITORING-251"
+/interface bridge port add bridge=br-noc-mgmt interface=ether5 comment="1-Port-MGMT-From-All-Switches"
+/ip address add address=10.100.100.125/24 interface=br-noc-mgmt
+/ipv6 address add address=2001:db8:100::125/64 interface=br-noc-mgmt advertise=no`;
   }
 
   if (n.id === "ops_vm") {
