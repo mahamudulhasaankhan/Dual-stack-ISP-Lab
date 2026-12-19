@@ -1250,6 +1250,7 @@
       <button class="btn" id="btnLegend">Legend</button>
       <button class="btn" id="btnPng">PNG</button>
       <button class="btn" id="btnSvg">SVG</button>
+      <a class="btn" href="https://github.com/mahamudulhasaankhan/Dual-stack-ISP-Lab/edit/main/index.html" target="_blank" rel="noopener" title="Suggest an Edit via GitHub Pull Request" style="text-decoration:none;">Edit on GitHub</a>
       <button class="btn" id="btnHide" title="Hide Bar (F)">Hide</button>
     </div>
   </div>
@@ -2338,6 +2339,13 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
                 <td>Host <code>/32</code> Blackhole<br>(e.g. <code>10.10.1.99/32</code>)</td>
                 <td>Host <code>/128</code> Blackhole<br>(e.g. <code>2001:db8:10:1::99/128</code>)</td>
                 <td>Tags <code>10:666</code> (IIG/PNI/CDN/Local) &amp; <code>65535:666</code> (BDIX/NIX RS) — All-Edge Drop.</td>
+              </tr>
+              <tr>
+                <td><span class="ipm-badge" style="background:#fef3c7;color:#92400e;">NOC-SW &amp; PER-TOOL</span></td>
+                <td><strong><code>NOC-SW (.125)</code></strong><br><code>OPS-VM</code> (V53) &amp; <code>MON</code> (V54)</td>
+                <td><code>.125</code> NOC-SW • <code>.246–.250</code> OPS<br><code>.245, .251–.254</code> MON</td>
+                <td><code>::125</code> • <code>::246–::250</code> (OPS)<br><code>::245, ::251–::254</code> (MON)</td>
+                <td>Docker <code>macvlan</code>: RPKI/ExaBGP <code>.250</code>, NetBox <code>.246</code>, Oxidized <code>.247</code>, Ansible <code>.248</code>, FastNetMon <code>.251</code>, Prometheus <code>.252</code>, Grafana <code>.253</code>, Smokeping <code>.254</code>, Zabbix <code>.245</code>.</td>
               </tr>
             </tbody>
           </table>
