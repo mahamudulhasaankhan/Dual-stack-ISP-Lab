@@ -1413,7 +1413,7 @@
 
         <div class="why-box" id="insWhyBox">
           <div class="why-box-head">
-            <span class="why-box-title">Why This Device &amp; Configs (কোনটা কেন করা হচ্ছে)</span>
+            <span class="why-box-title">Why This Device &amp; Configs</span>
           </div>
           <div class="why-list" id="insWhyList"></div>
         </div>
@@ -3391,92 +3391,92 @@ function getDeviceWhyItems(n) {
   const id = n.id;
   const items = [];
 
-  // 1. Specific node / role explanations ("konta keno kora hoyeche")
+  // 1. Specific node / role explanations
   if (id === "iiggw1" || id === "iiggw2") {
     items.push(
-      { t: "International Border PE Role", d: "IIG1/2/3 এর সাথে eBGP করে Global Internet routes নেয় এবং RPKI + IRR (bgpq4) দিয়ে invalid/hijacked prefix ড্রপ করে।" },
-      { t: "Valley-Free Export (10:10 & 10:50 only)", d: "শুধু নিজের এবং কাস্টমারের prefix বাইরে announce করে—যাতে AS10 অন্য ISP-র free transit হয়ে না যায়।" },
-      { t: "next-hop-self + Loose uRPF", d: "CORE1/2-কে BGP-free রাখতে next-hop-self ব্যবহার হয়, আর asymmetric intl routing-এ valid traffic না কাটার জন্য Loose uRPF।" },
-      { t: "RTBH (10:666) & FlowSpec Enforcement", d: "OFFICE-RT থেকে DDoS blackhole signal আসলে সাথে সাথে IIG border থেকেই flood ড্রপ করে।" }
+      { t: "International Border PE Role", d: "Peers via eBGP with IIG1/2/3 to receive global Internet routes and drops invalid/hijacked prefixes using RPKI + IRR (bgpq4)." },
+      { t: "Valley-Free Export (10:10 & 10:50 only)", d: "Advertises only own and customer prefixes upstream so AS10 never becomes free transit for other ISPs." },
+      { t: "next-hop-self + Loose uRPF", d: "Uses next-hop-self to keep CORE1/2 BGP-free, and Loose uRPF to block spoofed IPs without breaking asymmetric international routing." },
+      { t: "RTBH (10:666) & FlowSpec Enforcement", d: "Immediately drops DDoS floods at the IIG border when triggered by OFFICE-RT." }
     );
   } else if (id === "core1" || id === "core2") {
     items.push(
-      { t: "100% BGP-Free MPLS P Router", d: "এখানে কোনো BGP/Internet routing table রাখা হয়নি—শুধু IS-IS L2 + LDP label switching চলে, তাই CPU/RAM কম লাগে ও দ্রুত failover হয়।" },
-      { t: "IS-IS Metric 100 + BFD (<300ms Failover)", d: "Plane A (Intl & Corp L3VPN) ট্র্যাফিক বহন করে এবং BFD দিয়ে <300ms-এ link cut detect করে।" }
+      { t: "100% BGP-Free MPLS P Router", d: "Carries zero BGP/Internet routing tables—runs only IS-IS L2 + LDP label switching for lower CPU/RAM usage and fast failover." },
+      { t: "IS-IS Metric 100 + BFD (<300ms Failover)", d: "Transports Plane A (Intl & Corp L3VPN) traffic and detects link failures in under 300ms via BFD." }
     );
   } else if (id === "rr1" || id === "rr2") {
     items.push(
-      { t: "Out-of-Path Route Reflector", d: "সব PE রাউটারের মধ্যে full-mesh iBGP না করে RR1/2 দিয়ে IPv4/IPv6, VPNv4/VPNv6 এবং RTBH/FlowSpec distribute করা হয়।" },
-      { t: "OFFICE-RT Peering", d: "OFFICE-RT থেকে আসা RTBH (10:666) ও FlowSpec রুল সব Border PE (IIG, BDIX, NIX, PNI, CDN)-তে রিফ্লেক্ট করে।" }
+      { t: "Out-of-Path Route Reflector", d: "Eliminates full-mesh iBGP between all PEs by reflecting IPv4/IPv6, VPNv4/VPNv6, and RTBH/FlowSpec routes." },
+      { t: "OFFICE-RT Peering", d: "Reflects RTBH (10:666) and FlowSpec rules from OFFICE-RT out to all Border PEs (IIG, BDIX, NIX, PNI, CDN)." }
     );
   } else if (id === "aggr1" || id === "aggr2") {
     items.push(
-      { t: "Plane A (M:100) ↔ Plane B (M:10) Bridge", d: "International/L3VPN ট্র্যাফিক MPLS Core (M:100) দিয়ে এবং Cache/IX/PNI ট্র্যাফিক Offload Switch (M:10) দিয়ে পাঠায়।" },
-      { t: "Isolated DMZ OSPF Area 0", d: "শুধু DMZ-FW এর সাথে OSPF Area 0 চলে (Zero core leak)—যাতে DMZ সার্ভিস নিরাপদ থাকে।" },
-      { t: "IPFIX / NetFlow & NOC Uplink", d: "Monitoring Stack (.251)-এ flow telemetry পাঠায় এবং OFFICE-RT-কে AS10-এর সাথে যুক্ত করে।" }
+      { t: "Plane A (M:100) ↔ Plane B (M:10) Bridge", d: "Steers International/L3VPN traffic over the MPLS Core (M:100) and Cache/IX/PNI traffic through the Offload Switch (M:10)." },
+      { t: "Isolated DMZ OSPF Area 0", d: "Runs OSPF Area 0 strictly with DMZ-FW (zero core leak) to keep DMZ services isolated and reachable." },
+      { t: "IPFIX / NetFlow & NOC Uplink", d: "Exports flow telemetry to the Monitoring Stack (.251) and connects OFFICE-RT into AS10." }
     );
   } else if (id === "sw1" || id === "sw2") {
     items.push(
-      { t: "Plane B Cache/IX/PNI Offload (Metric 10)", d: "IS-IS Metric 10 থাকায় ~75% domestic/cache ট্র্যাফিক MPLS Core বাইপাস করে সরাসরি এখান দিয়ে যায়।" },
-      { t: "Backup Metric 200 Failover", d: "SW1+SW2 দুটোই ডাউন হলে তবেই Metric 200 হয়ে Core-এর ওপর দিয়ে ব্যাকআপ নেয়।" }
+      { t: "Plane B Cache/IX/PNI Offload (Metric 10)", d: "IS-IS Metric 10 keeps ~75% of domestic/cache traffic off the MPLS Core by bypassing directly through Plane B." },
+      { t: "Backup Metric 200 Failover", d: "Only if both SW1 and SW2 fail does traffic fall back to Metric 200 over the MPLS Core." }
     );
   } else if (id === "cdn1" || id === "cdn2") {
     items.push(
-      { t: "Highest Local-Pref (LP 300 | 10:450)", d: "On-Net Cache (FNA/GGC) ট্র্যাফিক যেন IIG বা IXP-তে না গিয়ে লোকাল ক্যাশ থেকেই সার্ভ হয়, তাই LP 300 দেওয়া হয়েছে।" },
-      { t: "Edge RTBH/FlowSpec Drop", d: "ক্যাশ বর্ডারেও RTBH (10:666) ড্রপ চালু আছে যাতে লোকাল ক্যাশ flood না হয়।" }
+      { t: "Highest Local-Pref (LP 300 | 10:450)", d: "LP 300 ensures On-Net Cache (FNA/GGC) traffic is served locally instead of going out via IXP or IIG." },
+      { t: "Edge RTBH/FlowSpec Drop", d: "Enforces RTBH (10:666) at the cache border to protect local cache links from DDoS floods." }
     );
   } else if (id === "pni1" || id === "pni2") {
     items.push(
-      { t: "Direct PNI Peering (LP 250 / 220)", d: "Meta/CF ও Internal-IX এর সাথে সরাসরি PNI থাকায় BDIX/IIG-র চেয়ে আগে (LP 250/220) এই পথ পছন্দ করে।" }
+      { t: "Direct PNI Peering (LP 250 / 220)", d: "Prefers direct PNI links to Meta/CF and Internal-IX over BDIX/IIG using higher Local-Pref (250/220)." }
     );
   } else if (id === "ix1" || id === "ix2") {
     items.push(
-      { t: `IXP Border PE (${id === "ix1" ? "BDIX LP 200" : "NIX LP 180"})`, d: "IIG (LP 100)-এর চেয়ে বেশি priority দিয়ে লোকাল IXP ট্র্যাফিক দেশেই রাখে।" },
-      { t: "IXP Blackhole Community (65535:666)", d: "DDoS হলে BIRD2 Route Server-এ 65535:666 পাঠিয়ে IXP মেম্বারদের দিক থেকেই flood ড্রপ করে।" }
+      { t: `IXP Border PE (${id === "ix1" ? "BDIX LP 200" : "NIX LP 180"})`, d: "Prioritizes local IXP peering above IIG (LP 100) to keep domestic traffic inside Bangladesh." },
+      { t: "IXP Blackhole Community (65535:666)", d: "Signals 65535:666 to the BIRD2 Route Server during attacks so IXP peers drop flood traffic at the IXP edge." }
     );
   } else if (id === "pop1" || id === "pop2") {
     items.push(
-      { t: "4-VRF MPLS L3VPN Isolation", d: "কর্পোরেট কাস্টমারদের INTL, BDIX, NIX ও PNI ব্যান্ডউইথ আলাদা VRF-এ ভাগ করে দেওয়া হয়।" },
-      { t: id === "pop1" ? "Strict uRPF (rp-filter=strict)" : "4-VLAN Trunk + VRF OSPF PE-CE", d: id === "pop1" ? "কাস্টমার পোর্টে IP spoofing আটকাতে Strict uRPF চালু করা হয়েছে।" : "CUST1-কে 4-VLAN trunk এবং CUST2-কে non-BGP OSPF PE-CE দেয়।" }
+      { t: "4-VRF MPLS L3VPN Isolation", d: "Separates corporate customer bandwidth into 4 isolated VRFs: INTL, BDIX, NIX, and PNI." },
+      { t: id === "pop1" ? "Strict uRPF (rp-filter=strict)" : "4-VLAN Trunk + VRF OSPF PE-CE", d: id === "pop1" ? "Enforces Strict uRPF on customer-facing ports to prevent IP spoofing." : "Delivers a 4-VLAN trunk to CUST1 and non-BGP OSPF PE-CE routing to CUST2." }
     );
   } else if (id === "bng1" || id === "bng2") {
     items.push(
-      { t: "PPPoE + FreeRADIUS CoA (UDP 3799)", d: "সাবস্ক্রাইবার auth/accounting ও লাইভ স্পিড চেঞ্জ/ডিসকানেক্ট (CoA) হ্যান্ডেল করে।" },
-      { t: "Deterministic CGNAT + Syslog", d: "IPv4 বাঁচাতে deterministic port-range NAT44 করে এবং আইনগত/অডিট ট্র্যাকিংয়ের জন্য Syslog পাঠায়।" },
-      { t: "Native IPv6 DHCPv6-PD (/56)", d: "প্রতিটি হোম রাউটারে /56 IPv6 prefix delegate করে যাতে ডুয়াল-স্ট্যাক কাজ করে।" }
+      { t: "PPPoE + FreeRADIUS CoA (UDP 3799)", d: "Handles subscriber authentication, accounting, and live speed/disconnect changes via RADIUS CoA." },
+      { t: "Deterministic CGNAT + Syslog", d: "Performs deterministic port-range NAT44 to conserve IPv4 and logs mappings to Syslog for compliance." },
+      { t: "Native IPv6 DHCPv6-PD (/56)", d: "Delegates a /56 IPv6 prefix to each home CPE for full dual-stack connectivity." }
     );
   } else if (id === "dmz_fw") {
     items.push(
-      { t: "Stateful DMZ Isolation (No Cloud0)", d: "LG, DNS/NTP ও RADIUS সার্ভারকে AGGR1/2 এর পেছনে OSPF Area 0-তে আলাদা করে রাখে; DMZ VM-এ Cloud0 নেই যাতে OOB bypass না হয়।" }
+      { t: "Stateful DMZ Isolation (No Cloud0)", d: "Isolates LG, DNS/NTP, and RADIUS behind AGGR1/2 via OSPF Area 0; DMZ VMs have no Cloud0 to prevent OOB bypass." }
     );
   } else if (id === "olt1" || id === "olt2") {
     items.push(
-      { t: "QinQ (S-VLAN) + L2 Access Security", d: "গ্রাহকের C-VLAN আলাদা রাখতে QinQ, rogue router আটকাতে IPv6 RA Guard ও loop আটকাতে BPDU Guard + Split-Horizon (horizon=1) ব্যবহার হয়।" }
+      { t: "QinQ (S-VLAN) + L2 Access Security", d: "Uses QinQ S-VLANs to isolate subscriber C-VLANs, IPv6 RA Guard against rogue routers, and BPDU Guard + Split-Horizon (horizon=1) to prevent L2 loops." }
     );
   } else if (id === "office_rt") {
     items.push(
-      { t: "Centralized RTBH (10:666) & FlowSpec Trigger", d: "NOC থেকে /32 বা /128 blackhole inject করলে RR1/2 হয়ে সব Border (IIG, IXP, PNI, CDN)-এ attack ড্রপ হয়।" },
-      { t: "VRF Separation (vrf-office vs vrf-mgmt)", d: "অফিস স্টাফ LAN-কে কোর রাউটিং ও OOB management থেকে সম্পূর্ণ আলাদা রাখা হয়েছে।" }
+      { t: "Centralized RTBH (10:666) & FlowSpec Trigger", d: "Injects /32 or /128 blackhole routes via RR1/2 to drop attack traffic at all Borders (IIG, IXP, PNI, CDN)." },
+      { t: "VRF Separation (vrf-office vs vrf-mgmt)", d: "Keeps office staff LAN traffic strictly isolated from core routing and OOB management." }
     );
   } else if (id === "ops_vm") {
     items.push(
-      { t: "RPKI (Routinator) + IRR (bgpq4) + ExaBGP", d: "BGP prefix validation-এর জন্য TCP 3323-এ RPKI RTR দেয় এবং FlowSpec rule push করে।" }
+      { t: "RPKI (Routinator) + IRR (bgpq4) + ExaBGP", d: "Serves RPKI RTR on TCP 3323 for BGP validation, builds IRR prefix-lists, and injects FlowSpec rules." }
     );
   } else if (id === "obs_vm") {
     items.push(
-      { t: "CGNAT Syslog + IPFIX + Zabbix", d: "BNG-র CGNAT port mapping লগ, AGGR-এর NetFlow এবং সব ডিভাইসের health মনিটর করে।" }
+      { t: "CGNAT Syslog + IPFIX + Zabbix", d: "Collects BNG CGNAT logs, AGGR NetFlow/IPFIX telemetry, and monitors all lab nodes." }
     );
   } else if (id === "ixp1_rs" || id === "ixp2_rs") {
     items.push(
-      { t: "BIRD2 Transparent Route Server", d: "সব IXP মেম্বারের মাঝে BGP রুট রিফ্লেক্ট করে এবং 65535:666 কমিউনিটি পেলে next-hop blackhole IP-তে rewrite করে।" }
+      { t: "BIRD2 Transparent Route Server", d: "Reflects BGP routes across IXP members and rewrites next-hop to the blackhole IP when community 65535:666 is received." }
     );
   } else if (n.type === "cloud") {
     items.push(
-      { t: "Out-of-Band (OOB) Management Bridge", d: "প্রোডাকশন ডেটা প্লেন ডাউন হলেও যেন WinBox/SSH দিয়ে প্রতিটি রাউটারে ঢোকা যায়, সেজন্য Cloud0 (pnet0) ব্রিজ ব্যবহার করা হয়েছে।" }
+      { t: "Out-of-Band (OOB) Management Bridge", d: "Uses Cloud0 (pnet0) so WinBox/SSH access to every router stays up even if the production data plane fails." }
     );
   } else {
     items.push(
-      { t: "Topology Role & Dual-Stack Reachability", d: n.desc || "Dual-stack (IPv4 + IPv6) ল্যাব কমিউনিকেশন ও failover টেস্টের জন্য কনফিগার করা হয়েছে।" }
+      { t: "Topology Role & Dual-Stack Reachability", d: n.desc || "Configured for dual-stack (IPv4 + IPv6) lab reachability and failover testing." }
     );
   }
 
@@ -3484,7 +3484,7 @@ function getDeviceWhyItems(n) {
   if (n.mgtPort && n.mgtIp && !n.mgtIp.includes("NO CLOUD0") && n.type !== "cloud" && id !== "host_pc") {
     items.push({
       t: `OOB Management (${n.mgtPort} → vrf-mgmt)`,
-      d: `ম্যানেজমেন্ট IP (${n.mgtIp}) আলাদা vrf-mgmt-এ রাখা হয়েছে (advertise=no) যাতে WinBox/SSH কখনো production routing-এর সাথে মিশে না যায়।`
+      d: `Management IP (${n.mgtIp}) is isolated inside vrf-mgmt (advertise=no) so WinBox/SSH never mixes with production routing.`
     });
   }
   return items;
