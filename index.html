@@ -3816,8 +3816,8 @@ systemctl restart freeradius
   }
 
   if (n.id === "ops_vm") {
-    return `# === OPS-VM (.250 — Routinator RPKI + bgpq4 + ExaBGP + NetBox + Oxidized) ===
-# Pingable Service IP: 10.100.100.250 (OOB) | 10.10.53.2 (NOC LAN)
+    return `# === OPS-VM (.250 — 1 VM, Separate Dual-Stack IPv4/IPv6 per Tool via Docker macvlan) ===
+# VM Host: 10.100.100.250/24 | 2001:db8:100::250/64 (VLAN 53 -> NOC-SW eth3)
 ip addr add 10.100.100.250/24 dev eth0
 ip -6 addr add 2001:db8:100::250/64 dev eth0
 ip addr add 10.10.53.2/30 dev eth1
@@ -3825,11 +3825,19 @@ ip -6 addr add 2001:db8:10:53::2/126 dev eth1
 ip link set eth0 up && ip link set eth1 up
 ip route add 10.99.99.0/24 via 10.10.53.1
 ip route add 10.10.0.0/22 via 10.10.53.1
-docker compose up -d routinator bgpq4 exabgp netbox oxidized ansible-runner
-# RPKI RTR: TCP 3323 | ExaBGP -> RR1/2 | NetBox IPAM: :8000 | Oxidized -> Git
 
-# [Ansible / NETCONF Automation via vrf-mgmt (community.routeros)]
-# ansible-playbook -i inventory_netbox.yml playbooks/push_bgp_filters.yml
+# [Dual-Stack Docker macvlan — Dedicated IPv4 & IPv6 per Tool]
+docker network create -d macvlan --ipv6 \\
+  --subnet=10.100.100.0/24 --gateway=10.100.100.124 \\
+  --subnet=2001:db8:100::/64 --gateway=2001:db8:100::124 \\
+  -o parent=eth0 noc_ops_macvlan
+
+# Per-Tool Dedicated Dual-Stack IPs:
+# - Routinator RPKI + bgpq4 + ExaBGP : 10.100.100.250 | 2001:db8:100::250 (TCP 3323)
+# - NetBox (IPAM/DCIM)               : 10.100.100.246 | 2001:db8:100::246 (TCP 8000)
+# - Oxidized (Auto Config Backup)    : 10.100.100.247 | 2001:db8:100::247 (TCP 8888)
+# - Ansible Runner (Automation)      : 10.100.100.248 | 2001:db8:100::248
+docker compose up -d routinator bgpq4 exabgp netbox oxidized ansible-runner
 
 # [Automated Daily DB Backup — NetBox (PostgreSQL) & AAA-RADIUS (MariaDB)]
 cat <<'EOF' > /etc/cron.d/isp-db-backup
@@ -3839,8 +3847,8 @@ EOF`;
   }
 
   if (n.id === "obs_vm") {
-    return `# === MONITORING STACK (.251 — FastNetMon + Prometheus/Grafana + Smokeping + Syslog + Zabbix) ===
-# Pingable Service IP: 10.100.100.251 (OOB) | 10.10.54.2 (NOC LAN)
+    return `# === MONITORING STACK (.251 — 1 VM, Separate Dual-Stack IPv4/IPv6 per Tool via Docker macvlan) ===
+# VM Host: 10.100.100.251/24 | 2001:db8:100::251/64 (VLAN 54 -> NOC-SW eth4)
 ip addr add 10.100.100.251/24 dev eth0
 ip -6 addr add 2001:db8:100::251/64 dev eth0
 ip addr add 10.10.54.2/30 dev eth1
@@ -3848,17 +3856,28 @@ ip -6 addr add 2001:db8:10:54::2/126 dev eth1
 ip link set eth0 up && ip link set eth1 up
 ip route add 10.99.99.0/24 via 10.10.54.1
 ip route add 10.10.0.0/22 via 10.10.54.1
+
+# [Dual-Stack Docker macvlan — Dedicated IPv4 & IPv6 per Tool]
+docker network create -d macvlan --ipv6 \\
+  --subnet=10.100.100.0/24 --gateway=10.100.100.124 \\
+  --subnet=2001:db8:100::/64 --gateway=2001:db8:100::124 \\
+  -o parent=eth0 noc_mon_macvlan
+
+# Per-Tool Dedicated Dual-Stack IPs:
+# - FastNetMon + IPFIX + Syslog : 10.100.100.251 | 2001:db8:100::251 (UDP 2055 / 514)
+# - Prometheus                  : 10.100.100.252 | 2001:db8:100::252 (TCP 9090)
+# - Grafana                     : 10.100.100.253 | 2001:db8:100::253 (TCP 3000)
+# - Smokeping                   : 10.100.100.254 | 2001:db8:100::254 (TCP 8080)
+# - Zabbix Server               : 10.100.100.245 | 2001:db8:100::245 (TCP 8081)
 docker compose up -d fastnetmon prometheus grafana smokeping rsyslog-collector nfacctd-ipfix zabbix-server
-# IPFIX UDP 2055 -> FastNetMon -> ExaBGP (.250) Auto RTBH/FlowSpec
 
 # [Real-Time Telegram Alerts — FastNetMon / Grafana / Zabbix]
-# Export BOT_TOKEN & CHAT_ID in /etc/fastnetmon.conf notify_about_attack.sh & Grafana Alerting:
 # curl -s -X POST "https://api.telegram.org/bot\${BOT_TOKEN}/sendMessage" -d "chat_id=\${CHAT_ID}&text=ALERT: DDoS/BGP/CGNAT85%"
 
-# [Chaos / Failover Verification via Smokeping & Grafana]
+# [Chaos / Failover Verification via Smokeping (.254) & Grafana (.253)]
 # 1) Cut IIG1 -> Verify ITC TE Failover (<1s on Smokeping)
 # 2) Cut CORE1 -> Verify IS-IS+LDP+BFD (<300ms on Grafana)
-# 3) Trigger /32 on OFFICE-RT or FastNetMon -> Verify Drop at IIG+IXP+PNI+CDN`;
+# 3) Trigger /32 on OFFICE-RT or FastNetMon (.251) -> ExaBGP (.250) -> Drop at IIG+IXP+PNI+CDN`;
   }
 
   if (n.id === "host_pc") {
