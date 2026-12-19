@@ -3799,7 +3799,13 @@ ip link set eth0 up && ip link set eth1 up
 ip route add 10.99.99.0/24 via 10.10.53.1
 ip route add 10.10.0.0/22 via 10.10.53.1
 docker compose up -d routinator bgpq4 exabgp netbox oxidized
-# RPKI RTR: TCP 3323 | ExaBGP -> RR1/2 | NetBox IPAM: :8000 | Oxidized -> Git`;
+# RPKI RTR: TCP 3323 | ExaBGP -> RR1/2 | NetBox IPAM: :8000 | Oxidized -> Git
+
+# [Automated Daily DB Backup — NetBox (PostgreSQL) & AAA-RADIUS (MariaDB)]
+cat <<'EOF' > /etc/cron.d/isp-db-backup
+0 2 * * * root pg_dump -U netbox netbox | gzip > /backup/netbox-$(date +\\%F).sql.gz
+15 2 * * * root mysqldump -h 10.10.0.68 -u backup radius | gzip > /backup/radius-$(date +\\%F).sql.gz
+EOF`;
   }
 
   if (n.id === "obs_vm") {
@@ -3813,7 +3819,16 @@ ip link set eth0 up && ip link set eth1 up
 ip route add 10.99.99.0/24 via 10.10.54.1
 ip route add 10.10.0.0/22 via 10.10.54.1
 docker compose up -d fastnetmon prometheus grafana smokeping rsyslog-collector nfacctd-ipfix zabbix-server
-# IPFIX UDP 2055 -> FastNetMon -> ExaBGP (.250) Auto RTBH/FlowSpec`;
+# IPFIX UDP 2055 -> FastNetMon -> ExaBGP (.250) Auto RTBH/FlowSpec
+
+# [Real-Time Telegram Alerts — FastNetMon / Grafana / Zabbix]
+# Export BOT_TOKEN & CHAT_ID in /etc/fastnetmon.conf notify_about_attack.sh & Grafana Alerting:
+# curl -s -X POST "https://api.telegram.org/bot\${BOT_TOKEN}/sendMessage" -d "chat_id=\${CHAT_ID}&text=ALERT: DDoS/BGP/CGNAT85%"
+
+# [Chaos / Failover Verification via Smokeping & Grafana]
+# 1) Cut IIG1 -> Verify ITC TE Failover (<1s on Smokeping)
+# 2) Cut CORE1 -> Verify IS-IS+LDP+BFD (<300ms on Grafana)
+# 3) Trigger /32 on OFFICE-RT or FastNetMon -> Verify Drop at IIG+IXP+PNI+CDN`;
   }
 
   if (n.id === "host_pc") {
@@ -3930,6 +3945,10 @@ WinBox / SSH Targets:
   lines.push(`/ipv6 address add address=${n.mgtIp6} interface=${sIfMgmt} advertise=no`);
   lines.push(`/ip service set winbox vrf=vrf-mgmt`);
   lines.push(`/ip service set ssh vrf=vrf-mgmt`);
+  lines.push(`/ip service disable telnet,ftp,www,api,api-ssl`);
+  lines.push(`/user add name=oxidized group=read password="OXIDIZED_RO_PASS" comment="Auto-Backup-ReadOnly"`);
+  lines.push(`/snmp set enabled=yes contact="NOC-AS10" location="${n.title}"`);
+  lines.push(`/snmp community set public addresses=10.100.100.251/32,2001:db8:100::251/128`);
   lines.push(`/system ntp client set enabled=yes`);
   lines.push(`/system ntp client servers add address=10.10.0.67`);
   lines.push(`/system logging action set remote remote=10.100.100.251`);
@@ -4121,8 +4140,8 @@ WinBox / SSH Targets:
       const rIp4 = (item.remoteIp4 || "").split("/")[0];
       const rIp6 = (item.remoteIp6 || "").split("/")[0];
       const rAsn = (nodeMap[item.peerId].asn || "").replace(/\D/g, "");
-      lines.push(`/routing bgp connection add name=ebgp-${item.peerId}-v4 as=10 local.role=ebgp remote.address=${rIp4} remote.as=${rAsn} address-families=ip input.filter=iig-in output.filter-chain=iig-out output.network=BGP-OWN-V4`);
-      lines.push(`/routing bgp connection add name=ebgp-${item.peerId}-v6 as=10 local.role=ebgp remote.address=${rIp6} remote.as=${rAsn} address-families=ipv6 input.filter=iig-in output.filter-chain=iig-out output.network=BGP-OWN-V6`);
+      lines.push(`/routing bgp connection add name=ebgp-${item.peerId}-v4 as=10 local.role=ebgp remote.address=${rIp4} remote.as=${rAsn} address-families=ip tcp-md5-key="BD_ISP_EBGP_KEY" input.limit=100000 input.filter=iig-in output.filter-chain=iig-out output.network=BGP-OWN-V4`);
+      lines.push(`/routing bgp connection add name=ebgp-${item.peerId}-v6 as=10 local.role=ebgp remote.address=${rIp6} remote.as=${rAsn} address-families=ipv6 tcp-md5-key="BD_ISP_EBGP_KEY" input.limit=50000 input.filter=iig-in output.filter-chain=iig-out output.network=BGP-OWN-V6`);
     });
   }
 
@@ -4152,8 +4171,8 @@ WinBox / SSH Targets:
       const rIp6 = (item.remoteIp6 || "").split("/")[0];
       const rAsn = (peer.asn || "").replace(/\D/g, "");
       const inChain = (n.id === "pni2" && item.peerId === "int_ix") ? "intix-in" : "peer-in";
-      if (rIp4 && rAsn) lines.push(`/routing bgp connection add name=ebgp-${peer.id}-v4 as=10 local.role=ebgp remote.address=${rIp4} remote.as=${rAsn} address-families=ip input.filter=${inChain} output.filter-chain=peer-out`);
-      if (rIp6 && rAsn) lines.push(`/routing bgp connection add name=ebgp-${peer.id}-v6 as=10 local.role=ebgp remote.address=${rIp6} remote.as=${rAsn} address-families=ipv6 input.filter=${inChain} output.filter-chain=peer-out`);
+      if (rIp4 && rAsn) lines.push(`/routing bgp connection add name=ebgp-${peer.id}-v4 as=10 local.role=ebgp remote.address=${rIp4} remote.as=${rAsn} address-families=ip tcp-md5-key="BD_ISP_EBGP_KEY" input.limit=20000 input.filter=${inChain} output.filter-chain=peer-out`);
+      if (rIp6 && rAsn) lines.push(`/routing bgp connection add name=ebgp-${peer.id}-v6 as=10 local.role=ebgp remote.address=${rIp6} remote.as=${rAsn} address-families=ipv6 tcp-md5-key="BD_ISP_EBGP_KEY" input.limit=10000 input.filter=${inChain} output.filter-chain=peer-out`);
     });
 
     if (n.id === "ix1" || n.id === "ix2") {
@@ -4161,8 +4180,8 @@ WinBox / SSH Targets:
       const rsIp6 = n.id === "ix1" ? "2001:db8:70::254" : "2001:db8:80::254";
       const rsAs  = n.id === "ix1" ? "70" : "80";
       lines.push(`/routing filter rule add chain=ixp-out rule="if (bgp-communities includes 10:666) { append bgp-communities 65535:666; accept; } if (bgp-communities any-list COMM-OWN-CUST) { accept; } reject;"`);
-      lines.push(`/routing bgp connection add name=to-ixp-rs-v4 as=10 local.role=ebgp remote.address=${rsIp4} remote.as=${rsAs} address-families=ip input.filter=peer-in output.filter-chain=ixp-out`);
-      lines.push(`/routing bgp connection add name=to-ixp-rs-v6 as=10 local.role=ebgp remote.address=${rsIp6} remote.as=${rsAs} address-families=ipv6 input.filter=peer-in output.filter-chain=ixp-out`);
+      lines.push(`/routing bgp connection add name=to-ixp-rs-v4 as=10 local.role=ebgp remote.address=${rsIp4} remote.as=${rsAs} address-families=ip tcp-md5-key="BD_ISP_IXP_KEY" input.limit=50000 input.filter=peer-in output.filter-chain=ixp-out`);
+      lines.push(`/routing bgp connection add name=to-ixp-rs-v6 as=10 local.role=ebgp remote.address=${rsIp6} remote.as=${rsAs} address-families=ipv6 tcp-md5-key="BD_ISP_IXP_KEY" input.limit=25000 input.filter=peer-in output.filter-chain=ixp-out`);
     }
   }
 
@@ -4252,6 +4271,10 @@ WinBox / SSH Targets:
     lines.push(`\n# [Phase 8] NOC RTBH (10:666) Trigger via iBGP to RR1/RR2 + Staff VRF Isolation`);
     lines.push(`/routing bgp template set default as=10 router-id=${lo4}`);
     lines.push(`/ip vrf add name=vrf-office interfaces=none comment="Isolated-Office-Staff-LAN"`);
+    lines.push(`# [Firewall Isolation] Block vrf-office from vrf-mgmt, NetBox (.250), Grafana (.251) & Oxidized (Allow Admin PC .1 only)`);
+    lines.push(`/ip firewall filter add chain=forward src-address=10.100.100.1/32 dst-address=10.100.100.0/24 action=accept comment="ALLOW-NOC-ADMIN-PC"`);
+    lines.push(`/ip firewall filter add chain=forward in-interface=vrf-office dst-address=10.100.100.0/24 action=drop comment="BLOCK-STAFF-TO-NOC-MGMT"`);
+    lines.push(`/ip firewall filter add chain=forward in-interface=vrf-office dst-address=10.10.53.0/29 action=drop comment="BLOCK-STAFF-TO-OPS-MONITOR"`);
     lines.push(`/routing filter rule add chain=rtbh-out rule="if (dst-len==32 || dst-len==128) { append bgp-communities 10:666; accept; } reject;"`);
     lines.push(`/routing bgp connection add name=ibgp-rr1-v4 as=10 local.address=10.99.99.22 local.role=ibgp remote.address=10.99.99.5 remote.as=10 address-families=ip output.redistribute=static output.filter-chain=rtbh-out`);
     lines.push(`/routing bgp connection add name=ibgp-rr2-v4 as=10 local.address=10.99.99.22 local.role=ibgp remote.address=10.99.99.6 remote.as=10 address-families=ip output.redistribute=static output.filter-chain=rtbh-out`);
