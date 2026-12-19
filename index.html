@@ -3798,8 +3798,11 @@ ip -6 addr add 2001:db8:10:53::2/126 dev eth1
 ip link set eth0 up && ip link set eth1 up
 ip route add 10.99.99.0/24 via 10.10.53.1
 ip route add 10.10.0.0/22 via 10.10.53.1
-docker compose up -d routinator bgpq4 exabgp netbox oxidized
+docker compose up -d routinator bgpq4 exabgp netbox oxidized ansible-runner
 # RPKI RTR: TCP 3323 | ExaBGP -> RR1/2 | NetBox IPAM: :8000 | Oxidized -> Git
+
+# [Ansible / NETCONF Automation via vrf-mgmt (community.routeros)]
+# ansible-playbook -i inventory_netbox.yml playbooks/push_bgp_filters.yml
 
 # [Automated Daily DB Backup — NetBox (PostgreSQL) & AAA-RADIUS (MariaDB)]
 cat <<'EOF' > /etc/cron.d/isp-db-backup
@@ -3970,13 +3973,14 @@ WinBox / SSH Targets:
   if (n.id === "olt1" || n.id === "olt2") {
     const svlan = n.id === "olt1" ? "1000" : "2000";
     const cvlan = n.id === "olt1" ? "101" : "201";
-    lines.push(`\n# [Phase 7] GPON/EPON QinQ Access Bridge (S-VLAN ${svlan}, C-VLAN ${cvlan}), RA Guard & BPDU Guard`);
-    lines.push(`/interface bridge add name=br-olt vlan-filtering=yes ether-type=0x88a8`);
-    lines.push(`/interface bridge port add bridge=br-olt interface=ether1 comment="Uplink-to-BNG"`);
-    lines.push(`/interface bridge port add bridge=br-olt interface=ether2 comment="OLT-Ring-Backup"`);
-    lines.push(`/interface bridge port add bridge=br-olt interface=ether3 pvid=${svlan} bpdu-guard=yes horizon=1 comment="PON-to-ONU-CPE"`);
+    lines.push(`\n# [Phase 7] GPON/EPON QinQ Access Bridge (S-VLAN ${svlan}, C-VLAN ${cvlan}), DHCP Snooping, RA Guard & BPDU Guard`);
+    lines.push(`/interface bridge add name=br-olt vlan-filtering=yes ether-type=0x88a8 dhcp-snooping=yes add-dhcp-option82=yes`);
+    lines.push(`/interface bridge port add bridge=br-olt interface=ether1 trusted=yes comment="Uplink-to-BNG"`);
+    lines.push(`/interface bridge port add bridge=br-olt interface=ether2 trusted=yes comment="OLT-Ring-Backup"`);
+    lines.push(`/interface bridge port add bridge=br-olt interface=ether3 pvid=${svlan} trusted=no bpdu-guard=yes horizon=1 comment="PON-to-ONU-CPE"`);
     lines.push(`/interface bridge vlan add bridge=br-olt vlan-ids=${svlan} tagged=ether1,ether2 untagged=ether3`);
     lines.push(`/interface bridge filter add chain=forward in-interface=ether3 mac-protocol=ipv6 ip-protocol=icmpv6 icmp-options=134:0-255 action=drop comment="IPv6-RA-Guard"`);
+    lines.push(`/interface bridge filter add chain=forward in-interface=ether3 mac-protocol=arp action=accept comment="ARP-Inspection-Hook"`);
     return lines.join("\n");
   }
 
@@ -4265,6 +4269,11 @@ WinBox / SSH Targets:
     lines.push(`/ppp profile add name=bng-dualstack local-address=${lo4} dhcpv6-pd-pool=pd-pool dns-server=10.10.0.67`);
     lines.push(`/interface pppoe-server server add service-name=BD-ISP-PPPoE interface=vlan-qinq-${svlan} default-profile=bng-dualstack disabled=no`);
     lines.push(`/ip firewall nat add chain=srcnat src-address=${cgnatPriv} action=netmap to-addresses=${cgnatPub} log=yes log-prefix="CGNAT-MAP"`);
+    lines.push(`# [Optional IPoE (DHCP Option 82) + RADIUS] Full 1500 MTU subscriber auth alongside PPPoE`);
+    lines.push(`/radius add service=dhcp address=10.10.0.68 secret=BD_ISP_RAD_KEY`);
+    lines.push(`/ip dhcp-server add name=ipoe-bng interface=vlan-qinq-${svlan} use-radius=yes add-arp=yes disabled=no`);
+    lines.push(`# [NAT64 / 464XLAT Readiness] Well-known prefix 64:ff9b::/96 + DNS64 on DNS-NTP-VM (.67)`);
+    lines.push(`/ipv6 route add dst-address=64:ff9b::/96 blackhole comment="NAT64-XLAT-PREFIX-READY"`);
   }
 
   if (n.id === "office_rt") {
