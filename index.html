@@ -69,6 +69,31 @@
   .btn.toggled { background: #0284c7; border-color: #38bdf8; color: #fff; }
   .btn.toggled-teal { background: #0d9488; border-color: #2dd4bf; color: #fff; }
   .sep { width: 1px; height: 18px; background: #334155; margin: 0 2px; }
+  #labModeSwitch {
+    display: inline-flex;
+    align-items: center;
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 6px;
+    padding: 1px;
+    gap: 1px;
+    margin-right: 4px;
+  }
+  .mode-btn {
+    border: none;
+    background: transparent;
+    color: #94a3b8;
+    border-radius: 4px;
+    padding: 2px 7px;
+    font-size: 10.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.14s ease;
+    white-space: nowrap;
+  }
+  .mode-btn:hover { color: #f8fafc; }
+  .mode-btn.active { background: #2563eb; color: #ffffff; }
+  .mode-btn.active.carrier { background: #d97706; color: #ffffff; }
 
   #showBarBtn {
     display: none;
@@ -1229,6 +1254,10 @@
   <div id="topbar">
     <div class="bar-group">
       <span class="brand">BD ISP Dual-Stack Topology</span>
+      <div id="labModeSwitch" title="Switch between MikroTik Lab and Carrier (Cisco IOS-XR / Juniper vMX / Arista cEOS) Lab">
+        <button class="mode-btn active" data-mode="mikrotik">With MikroTik</button>
+        <button class="mode-btn carrier" data-mode="carrier">Without MikroTik</button>
+      </div>
       <button class="btn" id="btnPortsToggle" title="Show/Hide Interface Port Labels (P)">Show Interfaces</button>
       <button class="pill active" data-filter="all">All</button>
       <button class="pill upstream" data-filter="upstream">External Upstream / IIG</button>
@@ -1273,19 +1302,19 @@
 
         <!-- Main AS10 Unified Internal IS-IS L2 + MPLS Domain Container -->
         <rect x="415" y="255" width="1350" height="750" rx="14" fill="#f8fafc" stroke="#2563eb" stroke-width="2.5"/>
-        <text x="1090" y="992" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">
+        <text id="as10Banner" x="1090" y="992" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">
           ISP1 — AS10 (10.10.0.0/22 | 2001:db8:10::/48)  •  LOOPBACKS: 10.99.99.0/24 &amp; 2001:db8:99::/64  •  IS-IS L2 + MPLS
         </text>
 
         <!-- Plane A Box -->
         <rect x="645" y="275" width="890" height="335" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <text x="1090" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">
+        <text id="planeABanner" x="1090" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">
           PLANE A: BGP-Free MPLS Core &amp; Out-of-Path RRs (Same Internal IS-IS L2 — Metric 100 + LDP + BFD | ~25% Intl &amp; Corp L3VPN)
         </text>
 
         <!-- Plane B Box -->
         <rect x="645" y="625" width="890" height="130" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="6 4"/>
-        <text x="1090" y="645" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">
+        <text id="planeBBanner" x="1090" y="645" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">
           PLANE B: Cache, IX &amp; PNI Offload Plane (Same Internal IS-IS L2 — Metric 10 + MPLS + BFD | BUM/BPDU Guard | ~75% Domestic/Cache Traffic)
         </text>
 
@@ -2135,7 +2164,40 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
               <tr>
                 <td><strong><code>DMZ-FW</code>, <code>OFFICE-RT</code> &amp; VMs</strong></td>
                 <td>DMZ Services, NOC RTBH &amp; Telemetry</td>
-                <td><code>LG-VM</code> (No Cloud0), <code>DNS-NTP</code>, <code>AAA-RADIUS</code>; <code>OFFICE-RT</code> RTBH trigger; <code>OPS-VM (.250)</code> &amp; <code>MONITORING (.251)</code>.</td>
+                <td><code>LG-VM</code> (No Cloud0), <code>DNS-NTP</code>, <code>AAA-RADIUS</code>; <code>OFFICE-RT</code> RTBH trigger; <code>NOC-SW</code>, <code>OPS-VM (.250)</code> &amp; <code>MONITORING (.251)</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="lm-section" style="margin-top:16px;">
+          <h3>Next-Gen Carrier Upgrade Path (Cisco IOS-XR / Juniper vMX / FRR)</h3>
+          <p style="font-size:12px;color:#475569;margin-bottom:10px;">
+            <strong>SR-MPLS + TI-LFA (&lt;50ms)</strong>, <strong>BGP EVPN</strong>, and <strong>BMP</strong> are not natively supported on MikroTik RouterOS v7 CHR. To practice these Tier-1 carrier features in a future lab, replace the specific RouterOS v7 nodes below:
+          </p>
+          <table class="lm-table">
+            <thead>
+              <tr>
+                <th>Carrier Feature</th>
+                <th>Devices to Replace in This Topology</th>
+                <th>Recommended NOS / Replacement</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>SR-MPLS + TI-LFA (&lt;50ms)</strong></td>
+                <td><code>CORE1/2</code>, <code>IIG-GW1/2</code>, <code>AGGR1/2</code>, <code>POP1/2</code></td>
+                <td><strong>Cisco IOS-XR (XRv9k)</strong>, <strong>Juniper vMX</strong>, or <strong>FRRouting</strong> (replaces LDP + BFD).</td>
+              </tr>
+              <tr>
+                <td><strong>BGP EVPN (VPWS / VXLAN)</strong></td>
+                <td><code>POP1/2</code>, <code>AGGR1/2</code>, <code>RR1/2</code></td>
+                <td><strong>Cisco IOS-XR</strong>, <strong>Juniper vMX</strong>, or <strong>Arista cEOS</strong> (L2VPN / metro fabric).</td>
+              </tr>
+              <tr>
+                <td><strong>BMP (BGP Monitoring Protocol)</strong></td>
+                <td><code>IIG-GW1/2</code>, <code>IX-RT1/2</code>, <code>PNI-RT1/2</code>, <code>RR1/2</code></td>
+                <td><strong>Cisco IOS-XR</strong>, <strong>Juniper vMX</strong>, <strong>FRR</strong>, or <strong>BIRD2</strong> → exports pre/post-policy BGP to <code>MONITORING (.251)</code> (OpenBMP / pmacct).</td>
               </tr>
             </tbody>
           </table>
@@ -4993,6 +5055,451 @@ document.getElementById("btnPng").onclick = () => {
   };
   img.src = url;
 };
+
+// =========================================================================
+// DUAL LAB MODE SWITCH: "With MikroTik" vs "Without MikroTik" (Carrier Lab)
+// Best-in-class single vendor per role:
+//   - Core P / IIG Borders / Aggr / IIGs  -> Cisco IOS-XR (XRv9k)
+//   - RR / CDN / PNI / IX / POP / BNG / NOC RT -> Juniper vMX (Junos)
+//   - DMZ Firewall                        -> Juniper vSRX
+//   - Offload / IXP / OLT / NOC Switches  -> Arista cEOS
+//   - External Peers / Cache Sims / CPEs  -> FRRouting (Linux)
+// =========================================================================
+const ORIGINAL_NODE_TEXT = {};
+NODES.forEach(n => {
+  ORIGINAL_NODE_TEXT[n.id] = { title: n.title, sub: n.sub, os: n.os, desc: n.desc };
+});
+
+const CARRIER_OVERRIDES = {
+  // Core, IIG Borders & Aggregation -> Cisco IOS-XR (XRv9k)
+  core1: { vendor:"iosxr", title:"CORE1-XRv9k", sub:"BGP-Free SR-MPLS P\n(IS-IS + TI-LFA <50ms)", os:"Cisco IOS-XR (XRv9k)", desc:"100% BGP-Free Segment Routing MPLS P Router — IS-IS L2 + SR Prefix-SID + TI-LFA (<50ms node/link protection)" },
+  core2: { vendor:"iosxr", title:"CORE2-XRv9k", sub:"BGP-Free SR-MPLS P\n(IS-IS + TI-LFA <50ms)", os:"Cisco IOS-XR (XRv9k)", desc:"Redundant BGP-Free Segment Routing MPLS P Router — IS-IS L2 + SR Prefix-SID + TI-LFA (<50ms protection)" },
+  iiggw1: { vendor:"iosxr", title:"IIG-GW1-XRv9k", sub:"Intl Border | RPKI | BMP", os:"Cisco IOS-XR (XRv9k)", desc:"Primary International Border PE (IOS-XR) — RPKI v4/v6, BMP telemetry to .251, Loose uRPF, Valley-Free & RTBH/FlowSpec" },
+  iiggw2: { vendor:"iosxr", title:"IIG-GW2-XRv9k", sub:"Intl Border | RPKI | BMP", os:"Cisco IOS-XR (XRv9k)", desc:"Redundant International Border PE (IOS-XR) — cross-connected to all 3 IIGs with RPKI, BMP & RTBH/FlowSpec" },
+  aggr1: { vendor:"iosxr", title:"AGGR1-XRv9k", sub:"SR-MPLS + EVPN + DMZ", os:"Cisco IOS-XR (XRv9k)", desc:"Aggregation PE (IOS-XR) bridging Plane A (M:100 SR) & Plane B (M:10) + DMZ OSPF Area 0 & IPFIX export" },
+  aggr2: { vendor:"iosxr", title:"AGGR2-XRv9k", sub:"SR-MPLS + EVPN + DMZ", os:"Cisco IOS-XR (XRv9k)", desc:"Redundant Aggregation PE (IOS-XR) with Direct OSPF Area 0 to DMZ-FW & NOC Uplink to OFFICE-RT" },
+  iig1: { vendor:"iosxr", title:"IIG1-XRv9k", sub:"AS11 (SMW | RTBH+FS)", os:"Cisco IOS-XR (XRv9k)", desc:"Primary Submarine Bangladesh IIG (IOS-XR) accepting RTBH (10:666) & BGP FlowSpec" },
+  iig2: { vendor:"iosxr", title:"IIG2-XRv9k", sub:"AS12 (SMW+ITC | RTBH)", os:"Cisco IOS-XR (XRv9k)", desc:"Dual-Path Submarine + Terrestrial IIG (IOS-XR) accepting RTBH (10:666)" },
+  iig3: { vendor:"iosxr", title:"IIG3-XRv9k", sub:"AS13 (ITC | RTBH+FS)", os:"Cisco IOS-XR (XRv9k)", desc:"Dedicated Terrestrial ITC IIG (IOS-XR) providing submarine failover + RTBH/FlowSpec" },
+  tr1: { vendor:"iosxr", title:"TRANSIT1-XRv9k", sub:"AS33 (Submarine)", os:"Cisco IOS-XR (XRv9k)", desc:"Submarine Cable Transit Provider (IOS-XR) feeding IIG1 & IIG2" },
+  tr2: { vendor:"iosxr", title:"TRANSIT2-XRv9k", sub:"AS34 (Terrestrial)", os:"Cisco IOS-XR (XRv9k)", desc:"Terrestrial ITC Transit Provider (IOS-XR) protecting against submarine cable cuts" },
+
+  // RR, Cache/PNI/IX Borders, Corp PE, BNG, NOC RT -> Juniper vMX (Junos)
+  rr1: { vendor:"junos", title:"RR1-vMX", sub:"VPNv4/v6 | EVPN | BMP", os:"Juniper vMX (Junos)", desc:"Out-of-Path Route Reflector (Junos) reflecting IPv4/IPv6, VPNv4/v6, BGP EVPN, RTBH/FlowSpec & BMP" },
+  rr2: { vendor:"junos", title:"RR2-vMX", sub:"VPNv4/v6 | EVPN | BMP", os:"Juniper vMX (Junos)", desc:"Redundant Out-of-Path Route Reflector (Junos) reflecting IPv4/IPv6, VPNv4/v6, BGP EVPN & BMP" },
+  cdn1: { vendor:"junos", title:"CDN1-FNA-vMX", sub:"LP 300 | 10:450 | BMP", os:"Juniper vMX (Junos)", desc:"Meta FNA Cache Border PE (Junos) — LP 300, RPKI, BMP telemetry & RTBH/FlowSpec enforcement" },
+  cdn2: { vendor:"junos", title:"CDN2-GGC-vMX", sub:"LP 300 | 10:450 | BMP", os:"Juniper vMX (Junos)", desc:"Google GGC Cache Border PE (Junos) — LP 300, RPKI, BMP telemetry & RTBH/FlowSpec enforcement" },
+  pni1: { vendor:"junos", title:"PNI-RT1-vMX", sub:"LP 250 | 10:400 | BMP", os:"Juniper vMX (Junos)", desc:"Direct PNI Border PE (Junos) — LP 250, BMP telemetry & bilateral RTBH signaling" },
+  pni2: { vendor:"junos", title:"PNI-RT2-vMX", sub:"LP 250/220 | BMP", os:"Juniper vMX (Junos)", desc:"Direct PNI Border PE (Junos) — LP 250/220, BMP telemetry & bilateral RTBH signaling" },
+  ix1: { vendor:"junos", title:"IX-RT1-vMX (BDIX)", sub:"LP 200 | 10:200 | BMP", os:"Juniper vMX (Junos)", desc:"BDIX Border PE (Junos) — LP 200, BMP telemetry & IXP Blackhole (65535:666) to IXP1-RS" },
+  ix2: { vendor:"junos", title:"IX-RT2-vMX (NIX)", sub:"LP 180 | 10:300 | BMP", os:"Juniper vMX (Junos)", desc:"NIX Border PE (Junos) — LP 180, BMP telemetry & IXP Blackhole (65535:666) to IXP2-RS" },
+  pop1: { vendor:"junos", title:"POP1-vMX", sub:"4-VRF + EVPN + uRPF", os:"Juniper vMX (Junos)", desc:"Corporate Access PE (Junos) terminating 4 L3VPN VRFs + BGP EVPN-VPWS & Strict uRPF" },
+  pop2: { vendor:"junos", title:"POP2-vMX", sub:"4-VRF + EVPN + OSPF", os:"Juniper vMX (Junos)", desc:"Redundant Corporate Access PE (Junos) with 4-VLAN EVPN/L3VPN trunk & VRF OSPF PE-CE" },
+  bng1: { vendor:"junos", title:"BNG1-vMX", sub:"PPPoE/IPoE | CGNAT | PD", os:"Juniper vMX (Junos)", desc:"Primary Carrier BNG (Junos) — PPPoE/IPoE, RADIUS CoA, Deterministic CGNAT, DHCPv6-PD /56 & NAT64 ready" },
+  bng2: { vendor:"junos", title:"BNG2-vMX", sub:"PPPoE/IPoE | CGNAT | PD", os:"Juniper vMX (Junos)", desc:"Redundant Carrier BNG (Junos) — active-active PPPoE/IPoE, CGNAT & DHCPv6-PD /56" },
+  office_rt: { vendor:"junos", title:"OFFICE-RT-vMX", sub:"RTBH/FS Trigger | VLAN GW", os:"Juniper vMX (Junos)", desc:"NOC Router (Junos) — RTBH (10:666) & FlowSpec trigger + 802.1Q VLAN GW (10/53/54/55) to NOC-SW" },
+  dmz_fw: { vendor:"junos", title:"DMZ-FW-vSRX", sub:"Direct L3 to AGGR1/2\n(OSPF Area 0 — No SW1/2)", os:"Juniper vSRX", desc:"Dedicated Stateful DMZ Firewall (vSRX) directly connected via OSPF Area 0 to AGGR1/2 (No Cloud0)" },
+
+  // Switches -> Arista cEOS
+  sw1: { vendor:"eos", title:"OFFLOAD-SW1 (cEOS)", sub:"Cache, IX & PNI Offload (M:10)", os:"Arista cEOS", desc:"Primary Cache/IX/PNI Offload Switch (Arista cEOS) — IS-IS L2 Metric 10 + SR-MPLS bypass (~75% domestic traffic)" },
+  sw2: { vendor:"eos", title:"OFFLOAD-SW2 (cEOS)", sub:"Cache, IX & PNI Offload (M:10)", os:"Arista cEOS", desc:"Redundant Cache/IX/PNI Offload Switch (Arista cEOS) — IS-IS L2 Metric 10 + SR-MPLS bypass" },
+  ixp1_sw: { vendor:"eos", title:"IXP1-SW (cEOS)", sub:"Managed L2 BDIX LAN", os:"Arista cEOS", desc:"Managed Shared L2 BDIX Peering Switch (Arista cEOS) carrying AS10, BIRD2 RS & Local Peers" },
+  ixp2_sw: { vendor:"eos", title:"IXP2-SW (cEOS)", sub:"Managed L2 NIX LAN", os:"Arista cEOS", desc:"Managed Shared L2 NIX Peering Switch (Arista cEOS) carrying AS10, BIRD2 RS & Local Peers" },
+  olt1: { vendor:"eos", title:"OLT1-SW (cEOS)", sub:"GPON Sim | QinQ\nDHCP Snoop | RA Guard", os:"Arista cEOS", desc:"Access OLT Switch (Arista cEOS) — QinQ S-VLAN 1000, DHCP Snooping, Option 82, RA Guard & BPDU Guard" },
+  olt2: { vendor:"eos", title:"OLT2-SW (cEOS)", sub:"GPON Sim | QinQ\nDHCP Snoop | RA Guard", os:"Arista cEOS", desc:"Redundant Access OLT Switch (Arista cEOS) — QinQ S-VLAN 2000, DHCP Snooping, Option 82 & RA Guard" },
+  noc_sw: { vendor:"eos", title:"NOC-SW (cEOS)", sub:"VLAN 10/53/54/55 | OPS, MON, Admin NIC & 1-Port Switch MGMT", os:"Arista cEOS", desc:"Dedicated NOC Room L2 VLAN Switch (Arista cEOS) below OFFICE-RT-vMX with per-port VLAN isolation" },
+
+  // External Peers, Cache Sims, Customers & CPEs -> FRRouting (Linux)
+  isp4: { vendor:"frr", title:"ISP4-FRR", sub:"AS40 (Global)", os:"Linux / FRRouting", desc:"Global Tier-1 International ISP simulator (FRRouting) via TRANSIT1-XRv9k" },
+  isp5: { vendor:"frr", title:"ISP5-FRR", sub:"AS50 (Global)", os:"Linux / FRRouting", desc:"Global Tier-1 International ISP simulator (FRRouting) via TRANSIT2-XRv9k" },
+  isp2: { vendor:"frr", title:"ISP2-FRR", sub:"AS20 (Local BD ISP)", os:"Linux / FRRouting", desc:"Local BD Peer ISP (FRRouting) honoring PNI/BDIX blackhole communities" },
+  isp3: { vendor:"frr", title:"ISP3-FRR", sub:"AS30 (Local BD ISP)", os:"Linux / FRRouting", desc:"Local BD Peer ISP (FRRouting) honoring PNI/NIX blackhole communities" },
+  fna_sp: { vendor:"frr", title:"FNA-SP-FRR", sub:"AS91 (On-Net Cache)", os:"Linux / FRRouting", desc:"Simulated Meta FNA On-Net Cache (FRRouting)" },
+  ggc_sp: { vendor:"frr", title:"GGC-SP-FRR", sub:"AS92 (On-Net Cache)", os:"Linux / FRRouting", desc:"Simulated Google GGC On-Net Cache (FRRouting)" },
+  meta_cf: { vendor:"frr", title:"META / CF PNI", sub:"AS93 (Direct PNI)", os:"Linux / FRRouting", desc:"Simulated Direct PNI Peer (FRRouting)" },
+  int_ix: { vendor:"frr", title:"INTERNAL-IX", sub:"AS94 (LP 220 | 10:250)", os:"Linux / FRRouting", desc:"Simulated Internal IX Content Exchange (FRRouting)" },
+  cust3: { vendor:"frr", title:"CUST3-FRR", sub:"AS63 Multi-Homed", os:"Linux / FRRouting", desc:"Multi-Homed Enterprise BGP Customer (FRRouting)" },
+  cust1: { vendor:"frr", title:"CUST1-FRR (AS61)", sub:"4-VLAN: 101-104", os:"Linux / FRRouting", desc:"Enterprise BGP Customer (FRRouting) with 4 isolated VLANs/VRFs" },
+  cust2: { vendor:"frr", title:"CUST2-FRR", sub:"OSPF PE-CE", os:"Linux / FRRouting", desc:"Corporate Customer (FRRouting) peering via OSPF PE-CE inside VRF-INTL" },
+  cpe1: { vendor:"frr", title:"ONU1 / CPE1-Linux", sub:"PPPoE/IPoE + PD /56", os:"Linux / PPPoE-IPoE", desc:"Broadband Subscriber CPE testing PPPoE/IPoE, CGNAT, NAT64 & DHCPv6-PD /56" },
+  cpe2: { vendor:"frr", title:"ONU2 / CPE2-Linux", sub:"PPPoE/IPoE + PD /56", os:"Linux / PPPoE-IPoE", desc:"Redundant Broadband Subscriber CPE connected via OLT2-SW to BNG2-vMX" }
+};
+
+let labMode = localStorage.getItem("bd_isp_lab_mode") === "carrier" ? "carrier" : "mikrotik";
+
+function getPrefixSid(id) {
+  const num = (nodeMap[id]?.lo || "").split(".")[3]?.split("/")[0] || "10";
+  return 16000 + parseInt(num, 10);
+}
+
+function buildCarrierConfig(n) {
+  const ov = CARRIER_OVERRIDES[n.id];
+  if (!ov) return _origBuildFullProductionConfig(n); // Linux VMs, BIRD2 RS, Clouds stay identical!
+
+  const lo4 = (n.lo || "").split("/")[0];
+  const lo6 = (n.lo6 || "").split("/")[0];
+  const p2p = (NODE_P2P_IPS[n.id] || []).filter(x => x.kind === "p2p" || x.kind === "lan" || x.kind === "dmz");
+  const isP = n.id === "core1" || n.id === "core2";
+  const isIigGw = n.id === "iiggw1" || n.id === "iiggw2";
+  const isAggr = n.id === "aggr1" || n.id === "aggr2";
+  const isRR = n.id === "rr1" || n.id === "rr2";
+  const isBorder = ["cdn1","cdn2","pni1","pni2","ix1","ix2"].includes(n.id);
+  const isPop = n.id === "pop1" || n.id === "pop2";
+  const isBng = n.id === "bng1" || n.id === "bng2";
+  const sid = getPrefixSid(n.id);
+
+  // === CISCO IOS-XR (XRv9k) ===
+  if (ov.vendor === "iosxr") {
+    const out = [
+      `! === ${ov.title} (${ov.os}) — Carrier Dual-Stack Config ===`,
+      `hostname ${ov.title}`,
+      `username oxidized`,
+      ` group read-only-tg`,
+      ` secret 0 OXIDIZED_RO_PASS`,
+      `vrf vrf-mgmt`,
+      ` address-family ipv4 unicast`,
+      ` address-family ipv6 unicast`,
+      `interface MgmtEth0/RP0/CPU0/0`,
+      ` vrf vrf-mgmt`,
+      ` ipv4 address ${n.mgtIp}`,
+      ` ipv6 address ${n.mgtIp6}`,
+      ` no shutdown`,
+      `snmp-server community public RO vrf vrf-mgmt`,
+      `logging 10.100.100.251 vrf vrf-mgmt`,
+      `ntp server 10.10.0.67`,
+      `interface Loopback0`,
+      ` ipv4 address ${n.lo}`,
+      ` ipv6 address ${n.lo6}`
+    ];
+    p2p.forEach((it, idx) => {
+      out.push(`interface GigabitEthernet0/0/0/${idx}`);
+      out.push(` description to-${it.peerId}-${it.remotePort}`);
+      if (it.localIp4) out.push(` ipv4 address ${it.localIp4}`);
+      if (it.localIp6) out.push(` ipv6 address ${it.localIp6}`);
+      out.push(` no shutdown`);
+    });
+    if (isP || isIigGw || isAggr) {
+      const m = isAggr ? "100" : "100";
+      out.push(`! [SR-MPLS + TI-LFA (<50ms Failover) — No LDP Needed!]`);
+      out.push(`router isis CORE`);
+      out.push(` net 49.0001.0010.0099.${String(sid - 16000).padStart(4,"0")}.00`);
+      out.push(` address-family ipv4 unicast`);
+      out.push(`  metric-style wide`);
+      out.push(`  segment-routing mpls`);
+      out.push(` address-family ipv6 unicast`);
+      out.push(`  metric-style wide`);
+      out.push(`  segment-routing mpls`);
+      out.push(` interface Loopback0`);
+      out.push(`  passive`);
+      out.push(`  address-family ipv4 unicast`);
+      out.push(`   prefix-sid absolute ${sid}`);
+      p2p.forEach((it, idx) => {
+        if (nodeMap[it.peerId]?.asn === "AS10" && it.peerId !== "dmz_fw") {
+          out.push(` interface GigabitEthernet0/0/0/${idx}`);
+          out.push(`  point-to-point`);
+          out.push(`  address-family ipv4 unicast`);
+          out.push(`   metric ${it.peerId.startsWith("sw") ? "10" : m}`);
+          out.push(`   fast-reroute per-prefix`);
+          out.push(`   fast-reroute per-prefix ti-lfa`);
+        }
+      });
+    }
+    if (isIigGw) {
+      out.push(`! [RPKI + BMP Telemetry + Valley-Free + RTBH/FlowSpec]`);
+      out.push(`route-policy VALLEY-FREE-OUT`);
+      out.push(`  if community matches-any (10:10, 10:50) then pass else drop endif`);
+      out.push(`end-policy`);
+      out.push(`router bgp 10`);
+      out.push(` bgp router-id ${lo4}`);
+      out.push(` rpki server 10.100.100.250`);
+      out.push(`  transport tcp port 3323`);
+      out.push(` bmp server 1`);
+      out.push(`  host 10.100.100.251 port 11019`);
+      out.push(` neighbor 10.99.99.5`);
+      out.push(`  remote-as 10`);
+      out.push(`  update-source Loopback0`);
+      out.push(`  address-family ipv4 unicast`);
+      out.push(`   next-hop-self`);
+      out.push(`  address-family ipv6 unicast`);
+      out.push(`   next-hop-self`);
+      out.push(`  address-family vpnv4 unicast`);
+      out.push(`  address-family vpnv6 unicast`);
+      out.push(`  address-family ipv4 flowspec`);
+      p2p.filter(x => x.peerId.startsWith("iig")).forEach(it => {
+        const rAsn = (nodeMap[it.peerId]?.asn || "11").replace(/\D/g,"");
+        out.push(` neighbor ${(it.remoteIp4||"").split("/")[0]}`);
+        out.push(`  remote-as ${rAsn}`);
+        out.push(`  password clear BD_ISP_EBGP_KEY`);
+        out.push(`  address-family ipv4 unicast`);
+        out.push(`   maximum-prefix 100000 80`);
+        out.push(`   route-policy VALLEY-FREE-OUT out`);
+      });
+    }
+    if (isAggr) {
+      out.push(`! [Isolated DMZ OSPF Area 0 + IPFIX NetFlow Export]`);
+      out.push(`router ospf DMZ`);
+      out.push(` area 0`);
+      out.push(`  interface GigabitEthernet0/0/0/6`);
+      out.push(`   network point-to-point`);
+      out.push(`flow exporter-map IPFIX-MON`);
+      out.push(` destination 10.100.100.251`);
+      out.push(` transport udp 2055`);
+    }
+    if (n.id.startsWith("iig") || n.id.startsWith("tr")) {
+      const asn = (n.asn || "11").replace(/\D/g,"");
+      out.push(`router bgp ${asn}`);
+      out.push(` bgp router-id ${lo4}`);
+      out.push(` address-family ipv4 unicast`);
+      out.push(` address-family ipv6 unicast`);
+      out.push(` address-family ipv4 flowspec`);
+    }
+    out.push(`commit`);
+    return out.join("\n");
+  }
+
+  // === JUNIPER JUNOS (vMX / vSRX) ===
+  if (ov.vendor === "junos") {
+    const out = [
+      `# === ${ov.title} (${ov.os}) — Carrier Dual-Stack Config ===`,
+      `set system host-name ${ov.title}`,
+      `set system login user oxidized class read-only`,
+      `set system syslog host 10.100.100.251 any info`,
+      `set system ntp server 10.10.0.67`,
+      `set routing-instances vrf-mgmt instance-type virtual-router`,
+      `set interfaces fxp0 unit 0 family inet address ${n.mgtIp}`,
+      `set interfaces fxp0 unit 0 family inet6 address ${n.mgtIp6}`,
+      `set interfaces lo0 unit 0 family inet address ${n.lo}`,
+      `set interfaces lo0 unit 0 family inet6 address ${n.lo6}`
+    ];
+    p2p.forEach((it, idx) => {
+      out.push(`set interfaces ge-0/0/${idx} description "to-${it.peerId}-${it.remotePort}"`);
+      if (it.localIp4) out.push(`set interfaces ge-0/0/${idx} unit 0 family inet address ${it.localIp4}`);
+      if (it.localIp6) out.push(`set interfaces ge-0/0/${idx} unit 0 family inet6 address ${it.localIp6}`);
+    });
+    if (isRR || isBorder || isPop || isBng) {
+      out.push(`# [IS-IS L2 + Segment Routing + TI-LFA]`);
+      out.push(`set protocols isis level 2 wide-metrics-only`);
+      out.push(`set protocols isis source-packet-routing srgb start-label 16000 index-range 8000`);
+      out.push(`set protocols isis source-packet-routing node-segment ipv4-index ${sid - 16000}`);
+    }
+    if (isRR) {
+      out.push(`# [Out-of-Path RR: VPNv4/v6 + BGP EVPN + FlowSpec + BMP]`);
+      out.push(`set routing-options autonomous-system 10`);
+      out.push(`set routing-options router-id ${lo4}`);
+      out.push(`set protocols bgp group RR-CLIENTS type internal cluster ${lo4}`);
+      out.push(`set protocols bgp group RR-CLIENTS family inet unicast`);
+      out.push(`set protocols bgp group RR-CLIENTS family inet6 unicast`);
+      out.push(`set protocols bgp group RR-CLIENTS family inet-vpn unicast`);
+      out.push(`set protocols bgp group RR-CLIENTS family inet6-vpn unicast`);
+      out.push(`set protocols bgp group RR-CLIENTS family evpn signaling`);
+      out.push(`set protocols bgp group RR-CLIENTS family inet flow`);
+      out.push(`set routing-options bmp station MON-251 connection-mode active station-address 10.100.100.251 station-port 11019`);
+    }
+    if (isBorder) {
+      const lp = n.id.startsWith("cdn") ? 300 : n.id.startsWith("pni") ? 250 : (n.id === "ix1" ? 200 : 180);
+      out.push(`# [RPKI + BMP + Local-Pref ${lp} + Valley-Free + RTBH/FlowSpec]`);
+      out.push(`set routing-options validation group RPKI session 10.100.100.250 port 3323`);
+      out.push(`set routing-options bmp station MON-251 connection-mode active station-address 10.100.100.251 station-port 11019`);
+      out.push(`set policy-options policy-statement PEER-IN term ACCEPT then local-preference ${lp} accept`);
+      out.push(`set protocols bgp group EBGP-PEERS type external authentication-key BD_ISP_EBGP_KEY`);
+      out.push(`set protocols bgp group EBGP-PEERS family inet unicast prefix-limit maximum 50000`);
+      out.push(`set protocols bgp group EBGP-PEERS import PEER-IN`);
+    }
+    if (isPop) {
+      out.push(`# [4-VRF L3VPN + BGP EVPN-VPWS + Strict uRPF]`);
+      out.push(`set routing-instances VRF-INTL instance-type vrf route-distinguisher 10:101 vrf-target target:10:101`);
+      out.push(`set routing-instances VRF-BDIX instance-type vrf route-distinguisher 10:102 vrf-target target:10:102`);
+      out.push(`set routing-instances VRF-NIX  instance-type vrf route-distinguisher 10:103 vrf-target target:10:103`);
+      out.push(`set routing-instances VRF-PNI  instance-type vrf route-distinguisher 10:104 vrf-target target:10:104`);
+      out.push(`set routing-instances EVPN-CUST1 instance-type evpn-vpws`);
+      out.push(`set interfaces ge-0/0/3 unit 0 family inet rpf-check`);
+    }
+    if (isBng) {
+      out.push(`# [Carrier BNG: PPPoE/IPoE + RADIUS CoA + Deterministic CGNAT + DHCPv6-PD /56 + NAT64]`);
+      out.push(`set access radius-server 10.10.0.68 secret BD_ISP_RAD_KEY dynamic-request-port 3799`);
+      out.push(`set system services dhcp-local-server group IPOE-BNG interface ge-0/0/3.0`);
+      out.push(`set services nat pool CGNAT-PUB address 10.10.${n.id==="bng1"?"2":"3"}.0/24`);
+      out.push(`set system services dhcp-local-server dhcpv6 group PD-POOL`);
+      out.push(`set routing-options rib inet6.0 static route 64:ff9b::/96 discard`);
+    }
+    if (n.id === "office_rt") {
+      out.push(`# [NOC Router: RTBH (10:666) Trigger + VLAN 10/53/54/55 Trunk to NOC-SW + Firewall]`);
+      out.push(`set interfaces ge-0/0/1 vlan-tagging`);
+      out.push(`set interfaces ge-0/0/1 unit 10 vlan-id 10 family inet address 10.100.100.124/24`);
+      out.push(`set interfaces ge-0/0/1 unit 53 vlan-id 53 family inet address 10.10.53.1/30`);
+      out.push(`set interfaces ge-0/0/1 unit 54 vlan-id 54 family inet address 10.10.54.1/30`);
+      out.push(`set routing-instances vrf-office instance-type virtual-router interface ge-0/0/1.55`);
+      out.push(`set firewall family inet filter BLOCK-STAFF term DENY-MGMT from destination-address 10.100.100.0/24 then discard`);
+    }
+    if (n.id === "dmz_fw") {
+      out.push(`# [vSRX Isolated DMZ: Direct OSPF Area 0 to AGGR1/2 — Strictly NO Cloud0]`);
+      out.push(`set protocols ospf area 0.0.0.0 interface ge-0/0/0 interface-type p2p`);
+      out.push(`set protocols ospf area 0.0.0.0 interface ge-0/0/1 interface-type p2p`);
+      out.push(`set security zones security-zone DMZ interfaces ge-0/0/2`);
+    }
+    out.push(`commit`);
+    return out.join("\n");
+  }
+
+  // === ARISTA cEOS ===
+  if (ov.vendor === "eos") {
+    if (n.id === "noc_sw") {
+      return `! === ${ov.title} (Arista cEOS) — NOC Room L2 VLAN Switch ===
+hostname ${ov.title}
+vlan 10,53,54,55
+interface Ethernet1
+ description Trunk-to-OFFICE-RT-vMX
+ switchport mode trunk
+ switchport trunk allowed vlan 10,53,54,55
+interface Ethernet2
+ description VLAN10-NOC-Admin-PC-NIC
+ switchport access vlan 10
+interface Ethernet3
+ description VLAN53-OPS-VM-250
+ switchport access vlan 53
+interface Ethernet4
+ description VLAN54-MONITORING-251
+ switchport access vlan 54
+interface Ethernet5
+ description VLAN10-1Port-Switch-MGMT
+ switchport access vlan 10
+interface Vlan10
+ ip address 10.100.100.125/24
+ ipv6 address 2001:db8:100::125/64`;
+    }
+    if (n.id === "olt1" || n.id === "olt2") {
+      const sv = n.id === "olt1" ? "1000" : "2000";
+      return `! === ${ov.title} (Arista cEOS) — QinQ + DHCP Snooping + Option 82 + RA Guard ===
+hostname ${ov.title}
+vlan ${sv}
+ip dhcp snooping
+ip dhcp snooping vlan ${sv}
+ip dhcp snooping information option
+interface Ethernet1
+ description Uplink-to-BNG-vMX
+ switchport mode trunk
+ ip dhcp snooping trust
+interface Ethernet3
+ description PON-to-ONU-CPE
+ switchport mode dot1q-tunnel
+ switchport access vlan ${sv}
+ spanning-tree bpduguard enable
+ ipv6 nd raguard attach-policy BLOCK-RA`;
+    }
+    return `! === ${ov.title} (Arista cEOS) — ${ov.desc} ===
+hostname ${ov.title}
+interface Management1
+ ip address ${n.mgtIp}
+ ipv6 address ${n.mgtIp6}
+spanning-tree mode none
+${n.id.startsWith("sw") ? "router isis CORE\n net 49.0001.0010.0099.0009.00\n is-type level-2\n metric 10" : "vlan 10,70,80"}`;
+  }
+
+  // === FRROUTING (LINUX) ===
+  const asn = (n.asn || "20").replace(/\D/g,"");
+  return `! === ${ov.title} (Linux / FRRouting) ===
+hostname ${ov.title}
+ip addr add ${n.mgtIp} dev eth12
+vtysh
+ configure terminal
+  router bgp ${asn || "65000"}
+   bgp router-id ${lo4 || "10.99.99.60"}
+   address-family ipv4 unicast
+   exit-address-family
+   address-family ipv6 unicast
+   exit-address-family
+  end
+ write memory`;
+}
+
+// Wrap config, single-command, why-box, and inspector hooks cleanly
+const _origBuildFullProductionConfig = buildFullProductionConfig;
+buildFullProductionConfig = function(n) {
+  if (labMode === "carrier" && CARRIER_OVERRIDES[n.id]) {
+    return buildCarrierConfig(n);
+  }
+  return _origBuildFullProductionConfig(n);
+};
+
+const _origBuildSingleCommandForNode = buildSingleCommandForNode;
+buildSingleCommandForNode = function(n) {
+  if (labMode === "carrier" && CARRIER_OVERRIDES[n.id]) {
+    const full = buildCarrierConfig(n);
+    const cmds = full.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#") && !l.startsWith("!"));
+    return cmds.join(" ; ");
+  }
+  return _origBuildSingleCommandForNode(n);
+};
+
+const _origGetDeviceWhyItems = getDeviceWhyItems;
+getDeviceWhyItems = function(n) {
+  const items = _origGetDeviceWhyItems(n);
+  if (labMode === "carrier" && CARRIER_OVERRIDES[n.id]) {
+    const ov = CARRIER_OVERRIDES[n.id];
+    const extra = [];
+    if (ov.vendor === "iosxr") {
+      extra.push({ t: "Cisco IOS-XR (SR-MPLS + TI-LFA <50ms)", d: "Replaces RouterOS LDP + BFD with native IS-IS Segment Routing and TI-LFA local fast-reroute (<50ms)." });
+      if (n.id === "iiggw1" || n.id === "iiggw2") extra.push({ t: "BMP Telemetry (TCP 11019 → .251)", d: "Streams real-time pre/post-policy BGP updates directly to OpenBMP/pmacct on the Monitoring Stack." });
+    } else if (ov.vendor === "junos") {
+      extra.push({ t: `Juniper ${ov.os} (EVPN + BMP + Policy)`, d: "Industry-standard Junos platform for BGP policy, BMP telemetry, EVPN-VPWS/L3VPN, and Carrier BNG subscriber management." });
+    } else if (ov.vendor === "eos") {
+      extra.push({ t: "Arista cEOS L2/Offload Fabric", d: "Provides carrier-grade QinQ, DHCP Snooping + Option 82, IPv6 RA Guard, and clean VLAN isolation." });
+    }
+    return [...extra, ...items];
+  }
+  return items;
+};
+
+function applyLabMode(mode) {
+  labMode = mode === "carrier" ? "carrier" : "mikrotik";
+  localStorage.setItem("bd_isp_lab_mode", labMode);
+
+  document.querySelectorAll("#labModeSwitch .mode-btn").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.mode === labMode);
+  });
+
+  // Update SVG Banner Labels
+  const as10B = document.getElementById("as10Banner");
+  const pAB = document.getElementById("planeABanner");
+  const pBB = document.getElementById("planeBBanner");
+  if (labMode === "carrier") {
+    if (as10B) as10B.textContent = "ISP1 — AS10 (10.10.0.0/22 | 2001:db8:10::/48)  •  CARRIER MULTI-VENDOR: CISCO IOS-XR + JUNIPER vMX + ARISTA cEOS  •  SR-MPLS + EVPN + BMP";
+    if (pAB) pAB.textContent = "PLANE A: BGP-Free SR-MPLS Core & EVPN/BMP RRs (IS-IS L2 — Metric 100 + TI-LFA <50ms | Cisco IOS-XR & Juniper vMX)";
+    if (pBB) pBB.textContent = "PLANE B: Cache, IX & PNI Offload Plane (Arista cEOS — IS-IS L2 Metric 10 + SR-MPLS | ~75% Domestic/Cache Traffic)";
+  } else {
+    if (as10B) as10B.textContent = "ISP1 — AS10 (10.10.0.0/22 | 2001:db8:10::/48)  •  LOOPBACKS: 10.99.99.0/24 & 2001:db8:99::/64  •  IS-IS L2 + MPLS";
+    if (pAB) pAB.textContent = "PLANE A: BGP-Free MPLS Core & Out-of-Path RRs (Same Internal IS-IS L2 — Metric 100 + LDP + BFD | ~25% Intl & Corp L3VPN)";
+    if (pBB) pBB.textContent = "PLANE B: Cache, IX & PNI Offload Plane (Same Internal IS-IS L2 — Metric 10 + MPLS + BFD | BUM/BPDU Guard | ~75% Domestic/Cache Traffic)";
+  }
+
+  // Update live node objects + SVG text elements
+  NODES.forEach(n => {
+    const src = (labMode === "carrier" && CARRIER_OVERRIDES[n.id]) ? CARRIER_OVERRIDES[n.id] : ORIGINAL_NODE_TEXT[n.id];
+    n.title = src.title;
+    n.sub = src.sub;
+    n.os = src.os;
+    n.desc = src.desc;
+
+    const g = document.querySelector(`.node[data-id="${n.id}"]`);
+    if (g && n.type !== "cloud") {
+      const texts = g.querySelectorAll("text");
+      const lines = [n.title, ...n.sub.split("\n")];
+      texts.forEach((t, idx) => {
+        if (lines[idx] !== undefined) t.textContent = lines[idx];
+      });
+    }
+  });
+
+  // Live refresh open inspector panel if a node is currently selected
+  if (selectedNodeId && nodeMap[selectedNodeId] && inspector.classList.contains("open") && nodeView.style.display !== "none") {
+    openInspector(nodeMap[selectedNodeId]);
+  }
+}
+
+document.querySelectorAll("#labModeSwitch .mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => applyLabMode(btn.dataset.mode));
+});
+if (labMode === "carrier") applyLabMode("carrier");
 </script>
 </body>
 </html>
