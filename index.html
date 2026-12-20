@@ -1254,9 +1254,9 @@
   <div id="topbar">
     <div class="bar-group">
       <span class="brand">BD ISP Dual-Stack Topology</span>
-      <div id="labModeSwitch" title="Switch between MikroTik Lab and Carrier (Cisco IOS-XR / Juniper vMX / Arista cEOS) Lab">
-        <button class="mode-btn active" data-mode="mikrotik">With MikroTik</button>
-        <button class="mode-btn carrier" data-mode="carrier">Without MikroTik</button>
+      <div id="labModeSwitch" title="Switch between Normal (Full MikroTik) and Advanced (Hybrid: MikroTik + Cisco IOS-XR + Juniper vMX)">
+        <button class="mode-btn active" data-mode="mikrotik">Normal</button>
+        <button class="mode-btn carrier" data-mode="carrier">Advanced</button>
       </div>
       <button class="btn" id="btnPortsToggle" title="Show/Hide Interface Port Labels (P)">Show Interfaces</button>
       <button class="pill active" data-filter="all">All</button>
@@ -5057,13 +5057,12 @@ document.getElementById("btnPng").onclick = () => {
 };
 
 // =========================================================================
-// DUAL LAB MODE SWITCH: "With MikroTik" vs "Without MikroTik" (Carrier Lab)
-// Best-in-class single vendor per role:
-//   - Core P / IIG Borders / Aggr / IIGs  -> Cisco IOS-XR (XRv9k)
-//   - RR / CDN / PNI / IX / POP / BNG / NOC RT -> Juniper vMX (Junos)
-//   - DMZ Firewall                        -> Juniper vSRX
-//   - Offload / IXP / OLT / NOC Switches  -> Arista cEOS
-//   - External Peers / Cache Sims / CPEs  -> FRRouting (Linux)
+// DUAL LAB MODE SWITCH: "Normal" (Full MikroTik) vs "Advanced" (Hybrid BD ISP)
+// Keeps MikroTik RouterOS everywhere it excels in BD ISPs; swaps ONLY the 10
+// core/RR/PE nodes needed for SR-MPLS + TI-LFA (<50ms), BGP EVPN & BMP:
+//   - CORE1/2, IIG-GW1/2, AGGR1/2 -> Cisco IOS-XR (XRv9k)
+//   - RR1/2, POP1/2               -> Juniper vMX (Junos)
+//   - All other nodes (BNG, CDN, PNI, IX, OLT, SW, DMZ, NOC, Peers) -> MikroTik!
 // =========================================================================
 const ORIGINAL_NODE_TEXT = {};
 NODES.forEach(n => {
@@ -5078,51 +5077,12 @@ const CARRIER_OVERRIDES = {
   iiggw2: { vendor:"iosxr", title:"IIG-GW2-XRv9k", sub:"Intl Border | RPKI | BMP", os:"Cisco IOS-XR (XRv9k)", desc:"Redundant International Border PE (IOS-XR) — cross-connected to all 3 IIGs with RPKI, BMP & RTBH/FlowSpec" },
   aggr1: { vendor:"iosxr", title:"AGGR1-XRv9k", sub:"SR-MPLS + EVPN + DMZ", os:"Cisco IOS-XR (XRv9k)", desc:"Aggregation PE (IOS-XR) bridging Plane A (M:100 SR) & Plane B (M:10) + DMZ OSPF Area 0 & IPFIX export" },
   aggr2: { vendor:"iosxr", title:"AGGR2-XRv9k", sub:"SR-MPLS + EVPN + DMZ", os:"Cisco IOS-XR (XRv9k)", desc:"Redundant Aggregation PE (IOS-XR) with Direct OSPF Area 0 to DMZ-FW & NOC Uplink to OFFICE-RT" },
-  iig1: { vendor:"iosxr", title:"IIG1-XRv9k", sub:"AS11 (SMW | RTBH+FS)", os:"Cisco IOS-XR (XRv9k)", desc:"Primary Submarine Bangladesh IIG (IOS-XR) accepting RTBH (10:666) & BGP FlowSpec" },
-  iig2: { vendor:"iosxr", title:"IIG2-XRv9k", sub:"AS12 (SMW+ITC | RTBH)", os:"Cisco IOS-XR (XRv9k)", desc:"Dual-Path Submarine + Terrestrial IIG (IOS-XR) accepting RTBH (10:666)" },
-  iig3: { vendor:"iosxr", title:"IIG3-XRv9k", sub:"AS13 (ITC | RTBH+FS)", os:"Cisco IOS-XR (XRv9k)", desc:"Dedicated Terrestrial ITC IIG (IOS-XR) providing submarine failover + RTBH/FlowSpec" },
-  tr1: { vendor:"iosxr", title:"TRANSIT1-XRv9k", sub:"AS33 (Submarine)", os:"Cisco IOS-XR (XRv9k)", desc:"Submarine Cable Transit Provider (IOS-XR) feeding IIG1 & IIG2" },
-  tr2: { vendor:"iosxr", title:"TRANSIT2-XRv9k", sub:"AS34 (Terrestrial)", os:"Cisco IOS-XR (XRv9k)", desc:"Terrestrial ITC Transit Provider (IOS-XR) protecting against submarine cable cuts" },
 
-  // RR, Cache/PNI/IX Borders, Corp PE, BNG, NOC RT -> Juniper vMX (Junos)
+  // Route Reflectors & Corporate PEs -> Juniper vMX (Junos)
   rr1: { vendor:"junos", title:"RR1-vMX", sub:"VPNv4/v6 | EVPN | BMP", os:"Juniper vMX (Junos)", desc:"Out-of-Path Route Reflector (Junos) reflecting IPv4/IPv6, VPNv4/v6, BGP EVPN, RTBH/FlowSpec & BMP" },
   rr2: { vendor:"junos", title:"RR2-vMX", sub:"VPNv4/v6 | EVPN | BMP", os:"Juniper vMX (Junos)", desc:"Redundant Out-of-Path Route Reflector (Junos) reflecting IPv4/IPv6, VPNv4/v6, BGP EVPN & BMP" },
-  cdn1: { vendor:"junos", title:"CDN1-FNA-vMX", sub:"LP 300 | 10:450 | BMP", os:"Juniper vMX (Junos)", desc:"Meta FNA Cache Border PE (Junos) — LP 300, RPKI, BMP telemetry & RTBH/FlowSpec enforcement" },
-  cdn2: { vendor:"junos", title:"CDN2-GGC-vMX", sub:"LP 300 | 10:450 | BMP", os:"Juniper vMX (Junos)", desc:"Google GGC Cache Border PE (Junos) — LP 300, RPKI, BMP telemetry & RTBH/FlowSpec enforcement" },
-  pni1: { vendor:"junos", title:"PNI-RT1-vMX", sub:"LP 250 | 10:400 | BMP", os:"Juniper vMX (Junos)", desc:"Direct PNI Border PE (Junos) — LP 250, BMP telemetry & bilateral RTBH signaling" },
-  pni2: { vendor:"junos", title:"PNI-RT2-vMX", sub:"LP 250/220 | BMP", os:"Juniper vMX (Junos)", desc:"Direct PNI Border PE (Junos) — LP 250/220, BMP telemetry & bilateral RTBH signaling" },
-  ix1: { vendor:"junos", title:"IX-RT1-vMX (BDIX)", sub:"LP 200 | 10:200 | BMP", os:"Juniper vMX (Junos)", desc:"BDIX Border PE (Junos) — LP 200, BMP telemetry & IXP Blackhole (65535:666) to IXP1-RS" },
-  ix2: { vendor:"junos", title:"IX-RT2-vMX (NIX)", sub:"LP 180 | 10:300 | BMP", os:"Juniper vMX (Junos)", desc:"NIX Border PE (Junos) — LP 180, BMP telemetry & IXP Blackhole (65535:666) to IXP2-RS" },
   pop1: { vendor:"junos", title:"POP1-vMX", sub:"4-VRF + EVPN + uRPF", os:"Juniper vMX (Junos)", desc:"Corporate Access PE (Junos) terminating 4 L3VPN VRFs + BGP EVPN-VPWS & Strict uRPF" },
-  pop2: { vendor:"junos", title:"POP2-vMX", sub:"4-VRF + EVPN + OSPF", os:"Juniper vMX (Junos)", desc:"Redundant Corporate Access PE (Junos) with 4-VLAN EVPN/L3VPN trunk & VRF OSPF PE-CE" },
-  bng1: { vendor:"junos", title:"BNG1-vMX", sub:"PPPoE/IPoE | CGNAT | PD", os:"Juniper vMX (Junos)", desc:"Primary Carrier BNG (Junos) — PPPoE/IPoE, RADIUS CoA, Deterministic CGNAT, DHCPv6-PD /56 & NAT64 ready" },
-  bng2: { vendor:"junos", title:"BNG2-vMX", sub:"PPPoE/IPoE | CGNAT | PD", os:"Juniper vMX (Junos)", desc:"Redundant Carrier BNG (Junos) — active-active PPPoE/IPoE, CGNAT & DHCPv6-PD /56" },
-  office_rt: { vendor:"junos", title:"OFFICE-RT-vMX", sub:"RTBH/FS Trigger | VLAN GW", os:"Juniper vMX (Junos)", desc:"NOC Router (Junos) — RTBH (10:666) & FlowSpec trigger + 802.1Q VLAN GW (10/53/54/55) to NOC-SW" },
-  dmz_fw: { vendor:"junos", title:"DMZ-FW-vSRX", sub:"Direct L3 to AGGR1/2\n(OSPF Area 0 — No SW1/2)", os:"Juniper vSRX", desc:"Dedicated Stateful DMZ Firewall (vSRX) directly connected via OSPF Area 0 to AGGR1/2 (No Cloud0)" },
-
-  // Switches -> Arista cEOS
-  sw1: { vendor:"eos", title:"OFFLOAD-SW1 (cEOS)", sub:"Cache, IX & PNI Offload (M:10)", os:"Arista cEOS", desc:"Primary Cache/IX/PNI Offload Switch (Arista cEOS) — IS-IS L2 Metric 10 + SR-MPLS bypass (~75% domestic traffic)" },
-  sw2: { vendor:"eos", title:"OFFLOAD-SW2 (cEOS)", sub:"Cache, IX & PNI Offload (M:10)", os:"Arista cEOS", desc:"Redundant Cache/IX/PNI Offload Switch (Arista cEOS) — IS-IS L2 Metric 10 + SR-MPLS bypass" },
-  ixp1_sw: { vendor:"eos", title:"IXP1-SW (cEOS)", sub:"Managed L2 BDIX LAN", os:"Arista cEOS", desc:"Managed Shared L2 BDIX Peering Switch (Arista cEOS) carrying AS10, BIRD2 RS & Local Peers" },
-  ixp2_sw: { vendor:"eos", title:"IXP2-SW (cEOS)", sub:"Managed L2 NIX LAN", os:"Arista cEOS", desc:"Managed Shared L2 NIX Peering Switch (Arista cEOS) carrying AS10, BIRD2 RS & Local Peers" },
-  olt1: { vendor:"eos", title:"OLT1-SW (cEOS)", sub:"GPON Sim | QinQ\nDHCP Snoop | RA Guard", os:"Arista cEOS", desc:"Access OLT Switch (Arista cEOS) — QinQ S-VLAN 1000, DHCP Snooping, Option 82, RA Guard & BPDU Guard" },
-  olt2: { vendor:"eos", title:"OLT2-SW (cEOS)", sub:"GPON Sim | QinQ\nDHCP Snoop | RA Guard", os:"Arista cEOS", desc:"Redundant Access OLT Switch (Arista cEOS) — QinQ S-VLAN 2000, DHCP Snooping, Option 82 & RA Guard" },
-  noc_sw: { vendor:"eos", title:"NOC-SW (cEOS)", sub:"VLAN 10/53/54/55 | OPS, MON, Admin NIC & 1-Port Switch MGMT", os:"Arista cEOS", desc:"Dedicated NOC Room L2 VLAN Switch (Arista cEOS) below OFFICE-RT-vMX with per-port VLAN isolation" },
-
-  // External Peers, Cache Sims, Customers & CPEs -> FRRouting (Linux)
-  isp4: { vendor:"frr", title:"ISP4-FRR", sub:"AS40 (Global)", os:"Linux / FRRouting", desc:"Global Tier-1 International ISP simulator (FRRouting) via TRANSIT1-XRv9k" },
-  isp5: { vendor:"frr", title:"ISP5-FRR", sub:"AS50 (Global)", os:"Linux / FRRouting", desc:"Global Tier-1 International ISP simulator (FRRouting) via TRANSIT2-XRv9k" },
-  isp2: { vendor:"frr", title:"ISP2-FRR", sub:"AS20 (Local BD ISP)", os:"Linux / FRRouting", desc:"Local BD Peer ISP (FRRouting) honoring PNI/BDIX blackhole communities" },
-  isp3: { vendor:"frr", title:"ISP3-FRR", sub:"AS30 (Local BD ISP)", os:"Linux / FRRouting", desc:"Local BD Peer ISP (FRRouting) honoring PNI/NIX blackhole communities" },
-  fna_sp: { vendor:"frr", title:"FNA-SP-FRR", sub:"AS91 (On-Net Cache)", os:"Linux / FRRouting", desc:"Simulated Meta FNA On-Net Cache (FRRouting)" },
-  ggc_sp: { vendor:"frr", title:"GGC-SP-FRR", sub:"AS92 (On-Net Cache)", os:"Linux / FRRouting", desc:"Simulated Google GGC On-Net Cache (FRRouting)" },
-  meta_cf: { vendor:"frr", title:"META / CF PNI", sub:"AS93 (Direct PNI)", os:"Linux / FRRouting", desc:"Simulated Direct PNI Peer (FRRouting)" },
-  int_ix: { vendor:"frr", title:"INTERNAL-IX", sub:"AS94 (LP 220 | 10:250)", os:"Linux / FRRouting", desc:"Simulated Internal IX Content Exchange (FRRouting)" },
-  cust3: { vendor:"frr", title:"CUST3-FRR", sub:"AS63 Multi-Homed", os:"Linux / FRRouting", desc:"Multi-Homed Enterprise BGP Customer (FRRouting)" },
-  cust1: { vendor:"frr", title:"CUST1-FRR (AS61)", sub:"4-VLAN: 101-104", os:"Linux / FRRouting", desc:"Enterprise BGP Customer (FRRouting) with 4 isolated VLANs/VRFs" },
-  cust2: { vendor:"frr", title:"CUST2-FRR", sub:"OSPF PE-CE", os:"Linux / FRRouting", desc:"Corporate Customer (FRRouting) peering via OSPF PE-CE inside VRF-INTL" },
-  cpe1: { vendor:"frr", title:"ONU1 / CPE1-Linux", sub:"PPPoE/IPoE + PD /56", os:"Linux / PPPoE-IPoE", desc:"Broadband Subscriber CPE testing PPPoE/IPoE, CGNAT, NAT64 & DHCPv6-PD /56" },
-  cpe2: { vendor:"frr", title:"ONU2 / CPE2-Linux", sub:"PPPoE/IPoE + PD /56", os:"Linux / PPPoE-IPoE", desc:"Redundant Broadband Subscriber CPE connected via OLT2-SW to BNG2-vMX" }
+  pop2: { vendor:"junos", title:"POP2-vMX", sub:"4-VRF + EVPN + OSPF", os:"Juniper vMX (Junos)", desc:"Redundant Corporate Access PE (Junos) with 4-VLAN EVPN/L3VPN trunk & VRF OSPF PE-CE" }
 };
 
 let labMode = localStorage.getItem("bd_isp_lab_mode") === "carrier" ? "carrier" : "mikrotik";
@@ -5463,9 +5423,9 @@ function applyLabMode(mode) {
   const pAB = document.getElementById("planeABanner");
   const pBB = document.getElementById("planeBBanner");
   if (labMode === "carrier") {
-    if (as10B) as10B.textContent = "ISP1 — AS10 (10.10.0.0/22 | 2001:db8:10::/48)  •  CARRIER MULTI-VENDOR: CISCO IOS-XR + JUNIPER vMX + ARISTA cEOS  •  SR-MPLS + EVPN + BMP";
-    if (pAB) pAB.textContent = "PLANE A: BGP-Free SR-MPLS Core & EVPN/BMP RRs (IS-IS L2 — Metric 100 + TI-LFA <50ms | Cisco IOS-XR & Juniper vMX)";
-    if (pBB) pBB.textContent = "PLANE B: Cache, IX & PNI Offload Plane (Arista cEOS — IS-IS L2 Metric 10 + SR-MPLS | ~75% Domestic/Cache Traffic)";
+    if (as10B) as10B.textContent = "ISP1 — AS10 (10.10.0.0/22 | 2001:db8:10::/48)  •  ADVANCED HYBRID BD ISP: MIKROTIK + CISCO IOS-XR + JUNIPER vMX  •  SR-MPLS + EVPN + BMP";
+    if (pAB) pAB.textContent = "PLANE A: BGP-Free SR-MPLS Core & EVPN/BMP RRs (CORE/IIG-GW/AGGR: Cisco IOS-XR TI-LFA <50ms | RR1/2: Juniper vMX)";
+    if (pBB) pBB.textContent = "PLANE B: Cache, IX & PNI Offload Plane (MikroTik RouterOS — IS-IS L2 Metric 10 + MPLS + BFD | ~75% Domestic/Cache Traffic)";
   } else {
     if (as10B) as10B.textContent = "ISP1 — AS10 (10.10.0.0/22 | 2001:db8:10::/48)  •  LOOPBACKS: 10.99.99.0/24 & 2001:db8:99::/64  •  IS-IS L2 + MPLS";
     if (pAB) pAB.textContent = "PLANE A: BGP-Free MPLS Core & Out-of-Path RRs (Same Internal IS-IS L2 — Metric 100 + LDP + BFD | ~25% Intl & Corp L3VPN)";
