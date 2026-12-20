@@ -2417,9 +2417,9 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
               <tr>
                 <td><span class="ipm-badge" style="background:#fef3c7;color:#92400e;">NOC-SW &amp; PER-TOOL</span></td>
                 <td><strong><code>NOC-SW (.125)</code></strong><br><code>OPS-VM</code> (V53) &amp; <code>MON</code> (V54)</td>
-                <td><code>.125</code> NOC-SW • <code>.246–.250</code> OPS<br><code>.245, .251–.254</code> MON</td>
-                <td><code>::125</code> • <code>::246–::250</code> (OPS)<br><code>::245, ::251–::254</code> (MON)</td>
-                <td>Docker <code>macvlan</code>: RPKI/ExaBGP <code>.250</code>, NetBox <code>.246</code>, Oxidized <code>.247</code>, Ansible <code>.248</code>, FastNetMon <code>.251</code>, Prometheus <code>.252</code>, Grafana <code>.253</code>, Smokeping <code>.254</code>, Zabbix <code>.245</code>.</td>
+                <td><code>.125</code> NOC-SW • <code>.246–.250</code> OPS<br><code>.244–.245, .251–.254</code> MON</td>
+                <td><code>::125</code> • <code>::246–::250</code> (OPS)<br><code>::244–::245, ::251–::254</code> (MON)</td>
+                <td>Docker <code>macvlan</code>: RPKI <code>.250</code> (Routinator) + <code>.249</code> (StayRTR HA), NetBox <code>.246</code>, Oxidized <code>.247</code>, Ansible/Batfish <code>.248</code>, Scrubbing <code>.244</code>, FastNetMon <code>.251</code>, Prometheus/gNMI <code>.252</code>, Grafana <code>.253</code>, Smokeping <code>.254</code>, Zabbix <code>.245</code>.</td>
               </tr>
             </tbody>
           </table>
@@ -3915,11 +3915,15 @@ docker network create -d macvlan --ipv6 \\
   -o parent=eth0 noc_ops_macvlan
 
 # Per-Tool Dedicated Dual-Stack IPs:
-# - Routinator RPKI + bgpq4 + ExaBGP : 10.100.100.250 | 2001:db8:100::250 (TCP 3323)
-# - NetBox (IPAM/DCIM)               : 10.100.100.246 | 2001:db8:100::246 (TCP 8000)
-# - Oxidized (Auto Config Backup)    : 10.100.100.247 | 2001:db8:100::247 (TCP 8888)
-# - Ansible Runner (Automation)      : 10.100.100.248 | 2001:db8:100::248
-docker compose up -d routinator bgpq4 exabgp netbox oxidized ansible-runner
+# - Routinator RPKI (Primary) + bgpq4 + ExaBGP : 10.100.100.250 | 2001:db8:100::250 (TCP 3323)
+# - StayRTR RPKI (Secondary HA Validator)      : 10.100.100.249 | 2001:db8:100::249 (TCP 3323)
+# - NetBox (IPAM/DCIM)                         : 10.100.100.246 | 2001:db8:100::246 (TCP 8000)
+# - Oxidized (Auto Config Backup)              : 10.100.100.247 | 2001:db8:100::247 (TCP 8888)
+# - Ansible Runner + Batfish Pre-Check (GitOps): 10.100.100.248 | 2001:db8:100::248 (TCP 9996)
+docker compose up -d routinator stayrtr bgpq4 exabgp netbox oxidized ansible-runner batfish
+
+# [GitOps + Batfish Pre-Flight Validation before Ansible Push]
+# python3 scripts/batfish_validate.py --snapshot ./configs && ansible-playbook -i inventory_netbox.yml playbooks/push_bgp_filters.yml
 
 # [Automated Daily DB Backup — NetBox (PostgreSQL) & AAA-RADIUS (MariaDB)]
 cat <<'EOF' > /etc/cron.d/isp-db-backup
@@ -3946,12 +3950,13 @@ docker network create -d macvlan --ipv6 \\
   -o parent=eth0 noc_mon_macvlan
 
 # Per-Tool Dedicated Dual-Stack IPs:
-# - FastNetMon + IPFIX + Syslog : 10.100.100.251 | 2001:db8:100::251 (UDP 2055 / 514)
-# - Prometheus                  : 10.100.100.252 | 2001:db8:100::252 (TCP 9090)
-# - Grafana                     : 10.100.100.253 | 2001:db8:100::253 (TCP 3000)
-# - Smokeping                   : 10.100.100.254 | 2001:db8:100::254 (TCP 8080)
-# - Zabbix Server               : 10.100.100.245 | 2001:db8:100::245 (TCP 8081)
-docker compose up -d fastnetmon prometheus grafana smokeping rsyslog-collector nfacctd-ipfix zabbix-server
+# - FastNetMon + IPFIX + Syslog      : 10.100.100.251 | 2001:db8:100::251 (UDP 2055 / 514)
+# - DDoS Scrubbing Center (FlowSpec) : 10.100.100.244 | 2001:db8:100::244 (GRE/FlowSpec Redirect)
+# - Prometheus + gNMI Collector      : 10.100.100.252 | 2001:db8:100::252 (TCP 9090 / gNMI 57400)
+# - Grafana                          : 10.100.100.253 | 2001:db8:100::253 (TCP 3000)
+# - Smokeping                        : 10.100.100.254 | 2001:db8:100::254 (TCP 8080)
+# - Zabbix Server                    : 10.100.100.245 | 2001:db8:100::245 (TCP 8081)
+docker compose up -d fastnetmon scrubbing-node gnmic prometheus grafana smokeping rsyslog-collector nfacctd-ipfix zabbix-server
 
 # [Real-Time Telegram Alerts — FastNetMon / Grafana / Zabbix]
 # curl -s -X POST "https://api.telegram.org/bot\${BOT_TOKEN}/sendMessage" -d "chat_id=\${CHAT_ID}&text=ALERT: DDoS/BGP/CGNAT85%"
@@ -4258,6 +4263,7 @@ WinBox / SSH Targets:
     lines.push(`/routing bgp template set default as=10 router-id=${lo4}`);
     lines.push(`/ip settings set rp-filter=loose`);
     lines.push(`/routing rpki add address=10.100.100.250 port=3323`);
+    lines.push(`/routing rpki add address=10.100.100.249 port=3323 comment="StayRTR-HA-Backup"`);
     lines.push(`/ip firewall address-list add list=BGP-OWN-V4 address=10.10.0.0/22`);
     lines.push(`/ipv6 firewall address-list add list=BGP-OWN-V6 address=2001:db8:10::/48`);
     lines.push(`/routing filter community-list add list=COMM-OWN-CUST communities=10:10,10:50`);
@@ -4284,6 +4290,7 @@ WinBox / SSH Targets:
     lines.push(`/routing bgp template set default as=10 router-id=${lo4}`);
     lines.push(`/ip settings set rp-filter=loose`);
     lines.push(`/routing rpki add address=10.100.100.250 port=3323`);
+    lines.push(`/routing rpki add address=10.100.100.249 port=3323 comment="StayRTR-HA-Backup"`);
     lines.push(`/routing filter community-list add list=COMM-OWN-CUST communities=10:10,10:50`);
     lines.push(`/routing filter rule add chain=peer-in rule="if (rpki invalid) { reject; } set bgp-local-pref ${lp}; append bgp-communities ${comm}; accept;"`);
     if (n.id === "pni2") {
@@ -5185,6 +5192,11 @@ function buildCarrierConfig(n) {
       out.push(` bgp router-id ${lo4}`);
       out.push(` rpki server 10.100.100.250`);
       out.push(`  transport tcp port 3323`);
+      out.push(` rpki server 10.100.100.249`);
+      out.push(`  transport tcp port 3323`);
+      out.push(`! [gNMI / gRPC Streaming Telemetry -> Prometheus (.252)]`);
+      out.push(`grpc port 57400`);
+      out.push(`telemetry model-driven destination-group PROM-GNMI address-family ipv4 10.100.100.252 port 57400`);
       out.push(` bmp server 1`);
       out.push(`  host 10.100.100.251 port 11019`);
       out.push(` neighbor 10.99.99.5`);
@@ -5284,6 +5296,10 @@ function buildCarrierConfig(n) {
       out.push(`set routing-instances VRF-NIX  instance-type vrf route-distinguisher 10:103 vrf-target target:10:103`);
       out.push(`set routing-instances VRF-PNI  instance-type vrf route-distinguisher 10:104 vrf-target target:10:104`);
       out.push(`set routing-instances EVPN-CUST1 instance-type evpn-vpws`);
+      out.push(`set interfaces ae0 aggregated-ether-options lacp active`);
+      out.push(`set interfaces ae0 esi 00:10:10:61:00:00:00:00:01:01`);
+      out.push(`set interfaces ae0 esi all-active`);
+      out.push(`set system services extension-service request-response grpc clear-text port 57400`);
       out.push(`set interfaces ge-0/0/3 unit 0 family inet rpf-check`);
     }
     if (isBng) {
