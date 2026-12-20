@@ -1371,7 +1371,7 @@
           <rect x="276" y="11" width="104" height="20" rx="10" fill="#2563eb" stroke="#60a5fa" stroke-width="1"/>
           <text x="328" y="24.5" text-anchor="middle" font-size="10" font-weight="800" fill="#ffffff">OPEN IP PLAN ↗</text>
           <text x="16" y="53" font-size="14.5" font-weight="800" fill="#ffffff">🌐 Complete IPv4 / IPv6 Addressing &amp; Prefix Map</text>
-          <text x="16" y="70" font-size="10.2" font-weight="600" fill="#99f6e4">80 P2P (/30 &amp; /126) • 49 OOB MGMT • Loopbacks • IXP LANs</text>
+          <text x="16" y="70" font-size="10.2" font-weight="600" fill="#99f6e4">97 P2P (/30 &amp; /126) • 49 OOB MGMT • Loopbacks • IXP LANs</text>
           <text x="16" y="84" font-size="10" fill="#cbd5e1">Prefix Origins: Internet, IIG, GGC, FNA, PNI, BDIX, NIX, CGNAT &amp; Cust</text>
         </g>
 
@@ -1630,40 +1630,40 @@
         <!-- TAB 0: WHAT ACTUALLY HAPPENS & SERVICE PING TEST MATRIX -->
         <div class="lm-panel active" id="lmp-outcomes">
           <div class="lm-goal-box">
-            <div class="lm-goal-title">এই ল্যাবের সব কাজ শেষ করলে একচুয়ালি কী কী সলভ হবে এবং কী কী কাজ করবে?</div>
+            <div class="lm-goal-title">What This Lab Solves &amp; How Everything Works End-to-End</div>
             <p>
-              টপোলজির প্রতিটি রাউটারে ক্লিক করে সরাসরি দেয়া <strong>Full Production Config</strong> পেস্ট করে কনফিগারেশন শেষ করলে পুরো নেটওয়ার্ক রিয়েল-ওয়ার্ল্ড ISP/IIG-র মতো চলবে। প্রতিটি সার্ভিস রাউটার (GGC, FNA, PNI, Internal IX, IIG1–3, Global Internet, ISP2/3, CUST1–3) তার ফিক্সড প্রিফিক্স BGP দিয়ে অ্যাডভার্টাইজ করবে এবং <strong><code>dst-nat → lo-svc</code> সিমুলেশন</strong> থাকায় ওই প্রিফিক্সের <strong>যেকোনো IP-তে <code>ping</code> বা <code>traceroute</code></strong> করলেই লাইভ সার্ভিসের মতো রিপ্লাই পাবে:
+              Paste the <strong>Full Production Config</strong> from each node inspector to bring the entire lab online like a real-world ISP/IIG. Every service router (GGC, FNA, PNI, Internal IX, IIG1–3, Global Internet, ISP2/3, CUST1–3) advertises its prefix via BGP, and <strong><code>dst-nat → lo-svc</code> simulation</strong> replies to <strong><code>ping</code> / <code>traceroute</code> for any IP</strong> inside those prefixes:
             </p>
           </div>
 
           <div class="lm-pillar-grid" style="margin-bottom:18px;">
             <div class="lm-pillar">
-              <div class="lm-pillar-head"><span class="lm-dot" style="background:#0d9488"></span>1. ~৭৫% Cache ও Local Traffic কোর ছাড়াই চলবে</div>
-              <p><code>CPE1</code> থেকে <strong>Meta FNA (<code>10.91.0.1</code>)</strong> বা <strong>Google GGC (<code>10.92.0.1</code>)</strong> পিং করলে ট্রাফিক <code>CORE1/2</code>-এ ঢুকবেই না—সরাসরি <code>BNG1 → OFFLOAD-SW1 (Metric 10) → CDN1/2</code> হয়ে যাবে। এতে কোর পোর্ট স্যাচুরেশন ও ল্যাটেন্সি শূন্য থাকে।</p>
+              <div class="lm-pillar-head"><span class="lm-dot" style="background:#0d9488"></span>1. ~75% Cache &amp; Local Traffic Bypasses the Core</div>
+              <p>Pinging <strong>Meta FNA (<code>10.91.0.1</code>)</strong> or <strong>Google GGC (<code>10.92.0.1</code>)</strong> from <code>CPE1</code> never enters <code>CORE1/2</code>—it goes directly via <code>BNG1 → OFFLOAD-SW1 (Metric 10) → CDN1/2</code>, keeping core saturation low.</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#1d4ed8"></span>2. BGP-Free MPLS Core + &lt;300ms Failover</div>
-              <p><code>CORE1/2</code>-এ একটিও ইন্টারনেট BGP প্রিফিক্স থাকবে না—শুধু IS-IS L2 + MPLS LDP + BFD। <code>CORE1 ↔ AGGR1</code> ক্যাবল কাটলে <code>BFD</code> ৩০০ms-এর কম সময়ে <code>CORE2</code>-এ ট্রাফিক ঘুরিয়ে দেবে, আর <code>OFFLOAD-SW1</code> ডাউন হলে <code>Metric 200</code> দিয়ে কোর-ব্যাকআপ চলবে।</p>
+              <p><code>CORE1/2</code> holds zero Internet BGP prefixes—only IS-IS L2 + MPLS LDP + BFD (or SR-MPLS + TI-LFA in Advanced mode). Cutting <code>CORE1 ↔ AGGR1</code> fails over to <code>CORE2</code> in &lt;300ms (&lt;50ms with TI-LFA), and if <code>OFFLOAD-SW1</code> fails, <code>Metric 200</code> backs up via the core.</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#dc2626"></span>3. Submarine (SMW) ↔ Terrestrial (ITC) Auto-Failover</div>
-              <p>গ্লোবাল ইন্টারনেট (<code>1.1.1.1</code> / <code>8.8.8.8</code>) <code>IIG-GW1/2</code> হয়ে <code>IIG1–3</code> দিয়ে ব্যালেন্স হবে। সাবমেরিন ক্যাবল (<code>IIG1 / TRANSIT1</code>) ডাউন করলেই টেরেস্ট্রিয়াল <code>ITC (IIG2/IIG3)</code> দিয়ে জিরো-ডাউনটাইম ইন্টারনেট চালু থাকবে।</p>
+              <p>Global Internet (<code>1.1.1.1</code> / <code>8.8.8.8</code>) balances across <code>IIG1–3</code> via <code>IIG-GW1/2</code>. When the submarine path (<code>IIG1 / TRANSIT1</code>) drops, terrestrial <code>ITC (IIG2/IIG3)</code> maintains zero-downtime connectivity.</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#16a34a"></span>4. Multi-Path Bangladesh Peering Hierarchy</div>
-              <p>লোকাল পিয়ার <strong>ISP2 (<code>10.20.0.1</code>)</strong> বা <strong>ISP3 (<code>10.30.0.1</code>)</strong>-কে পিং করলে প্রথমে <strong>Direct PNI (LP 250)</strong> ধরবে; PNI কাটলে <strong>BDIX (LP 200)</strong>; BDIX কাটলে <strong>NIX (LP 180)</strong>; সব লোকাল পাথ কাটলে <strong>IIG Backup (LP 100)</strong>-এ অটো-শিফট হবে—আর কোনো ট্রানজিট লিক হবে না (Valley-Free)।</p>
+              <p>Pinging local peers <strong>ISP2 (<code>10.20.0.1</code>)</strong> or <strong>ISP3 (<code>10.30.0.1</code>)</strong> prefers <strong>Direct PNI (LP 250)</strong>, then <strong>BDIX (LP 200)</strong>, then <strong>NIX (LP 180)</strong>, and finally <strong>IIG Backup (LP 100)</strong> with strict Valley-Free anti-leak filtering.</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#0284c7"></span>5. Real Broadband (OLT → BNG) &amp; 4-VRF Corporate</div>
-              <p><code>CPE1/2</code> OLT-এর QinQ (<code>S-VLAN 1000/2000</code>) দিয়ে <code>BNG1/2</code>-এ PPPoE ডায়াল করে <code>FreeRADIUS</code> Auth, Deterministic <code>CGNAT</code> + Syslog লগ এবং <code>/56</code> IPv6 PD পাবে। <code>CUST1</code> ৪টি আলাদা VLAN-এ ৪টি VRF, <code>CUST2</code> OSPF PE-CE, এবং <code>CUST3</code> ডুয়াল-হোমড BGP পাবে।</p>
+              <p><code>CPE1/2</code> connects through OLT QinQ (<code>S-VLAN 1000/2000</code>) to <code>BNG1/2</code> for PPPoE/IPoE, <code>FreeRADIUS</code> Auth/CoA, Deterministic <code>CGNAT</code> + Syslog, and <code>/56</code> IPv6 PD. <code>CUST1</code> receives 4 isolated VRFs, <code>CUST2</code> uses OSPF PE-CE, and <code>CUST3</code> runs dual-homed eBGP.</p>
             </div>
             <div class="lm-pillar">
               <div class="lm-pillar-head"><span class="lm-dot" style="background:#7c3aed"></span>6. All-Edge DDoS Drop + Isolated DMZ &amp; OOB</div>
-              <p><code>OFFICE-RT</code>-এ <code>10.10.1.99/32</code> ব্ল্যাকহোল ট্রিগার করলেই <strong>IIG1–3, BDIX/NIX RS (<code>65535:666</code>), PNI ও CDN</strong> সব বর্ডার থেকেই অ্যাটাক ড্রপ হবে। <code>DMZ-FW</code> <code>LG-VM</code> থেকে OOB অ্যাক্সেস ব্লক করবে, আর <code>MONITORING (.251)</code>-এ IPFIX/Syslog লাইভ আসবে।</p>
+              <p>Triggering a <code>10.10.1.99/32</code> blackhole on <code>OFFICE-RT</code> drops attack traffic at <strong>IIG1–3, BDIX/NIX RS (<code>65535:666</code>), PNI, and CDN</strong> borders. <code>DMZ-FW</code> isolates <code>LG-VM</code> from OOB access, while <code>MONITORING (.251)</code> receives live IPFIX/Syslog telemetry.</p>
             </div>
           </div>
 
-          <h4 style="font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">📡 Simulated Live Services: Advertised Prefixes &amp; Any-IP Ping Test Matrix (প্রিফিক্সের যেকোনো IP পিং করলেই রিপ্লাই পাবে!)</h4>
+          <h4 style="font-size:13.5px;font-weight:800;color:#0f172a;margin-bottom:8px;">📡 Simulated Live Services: Advertised Prefixes &amp; Any-IP Ping Test Matrix (Ping ANY IP inside each prefix!)</h4>
           <table class="lm-table" style="margin-bottom:0;">
             <thead>
               <tr>
@@ -1833,11 +1833,11 @@
                 </div>
                 <span class="step-target">All 20 AS10 Internal Routers</span>
               </div>
-              <div class="step-why">Why Third: BGP chalano-r age AS10-er bhitore shob router-er Loopback reachability ebong MPLS label-switched path (LSP) 100% up thakte hobe।</div>
+              <div class="step-why">Why Third: Before running BGP, all AS10 routers must have full Loopback reachability and active MPLS label-switched paths (LSPs).</div>
               <ul class="lm-cov-list">
-                <li><strong>3.1 IS-IS Level-2 Instance:</strong> Shob 20 AS10 router-e (<code>IIG-GW1/2</code>, <code>CORE1/2</code>, <code>RR1/2</code>, <code>AGGR1/2</code>, <code>OFFLOAD-SW1/2</code>, <code>CDN1/2</code>, <code>PNI-RT1/2</code>, <code>IX-RT1/2</code>, <code>POP1/2</code>, <code>BNG1/2</code>, <code>OFFICE-RT</code>) area <code>49.0001</code> Level-2 চালু করা।</li>
-                <li><strong>3.2 Metric Engineering &amp; BFD:</strong> <code>lo0</code> passive রাখা; Plane B (<code>OFFLOAD-SW1/2</code>) লিংকে <strong>Metric 10</strong>, Plane A (<code>CORE1/2</code>) লিংকে <strong>Metric 100</strong>, ar <code>CORE2 ↔ OFFLOAD-SW2</code> failover লিংকে <strong>Metric 200</strong> + সব P2P লিংকে <code>BFD (100ms × 3)</code>।</li>
-                <li><strong>3.3 MPLS LDP:</strong> <code>CORE1/2</code> ও সব PE router-e <code>MPLS LDP</code> চালু করা (<code>lsr-id=lo0</code>, <code>transport-address=lo0</code>)।</li>
+                <li><strong>3.1 IS-IS Level-2 Instance:</strong> Enable IS-IS area <code>49.0001</code> Level-2 across all 20 AS10 routers (<code>IIG-GW1/2</code>, <code>CORE1/2</code>, <code>RR1/2</code>, <code>AGGR1/2</code>, <code>OFFLOAD-SW1/2</code>, <code>CDN1/2</code>, <code>PNI-RT1/2</code>, <code>IX-RT1/2</code>, <code>POP1/2</code>, <code>BNG1/2</code>, <code>OFFICE-RT</code>).</li>
+                <li><strong>3.2 Metric Engineering &amp; BFD:</strong> Keep <code>lo0</code> passive; set <strong>Metric 10</strong> on Plane B (<code>OFFLOAD-SW1/2</code>), <strong>Metric 100</strong> on Plane A (<code>CORE1/2</code>), and <strong>Metric 200</strong> on the <code>CORE2 ↔ OFFLOAD-SW2</code> failover link with <code>BFD (100ms × 3)</code> on all P2P links.</li>
+                <li><strong>3.3 MPLS LDP:</strong> Enable <code>MPLS LDP</code> on <code>CORE1/2</code> and all PE routers (<code>lsr-id=lo0</code>, <code>transport-address=lo0</code>).</li>
               </ul>
               <div class="step-cli">/routing isis instance add name=isis-core areas=49.0001 system-id=0000.0000.0003
 /routing isis interface-template add instance=isis-core interfaces=lo0 passive=yes levels=l2
@@ -1854,11 +1854,11 @@
                 </div>
                 <span class="step-target">RR1/2 &amp; All AS10 Border / Access PEs (CORE1/2 untouched!)</span>
               </div>
-              <div class="step-why">Why Fourth: CORE1/2-ke BGP-Free rekhe shob PE-er sathe RR1/2-er MP-iBGP mesh তৈরি করলে VRF ও Global/RTBH রুট আদান-প্রদান শুরু হবে।</div>
+              <div class="step-why">Why Fourth: Peering every PE with RR1/2 via MP-iBGP exchanges VRF, Global, and RTBH routes while keeping CORE1/2 completely BGP-free.</div>
               <ul class="lm-cov-list">
-                <li><strong>4.1 MP-iBGP Peering:</strong> <code>RR1 (10.99.99.5)</code> ও <code>RR2 (10.99.99.6)</code>-এর সাথে সব PE-র Dual-Stack MP-iBGP (<code>ip</code>, <code>ipv6</code>, <code>vpnv4</code>, <code>vpnv6</code>) চালু করা।</li>
-                <li><strong>4.2 Next-Hop-Self:</strong> প্রতিটি Border PE (<code>IIG-GW1/2</code>, <code>CDN1/2</code>, <code>PNI-RT1/2</code>, <code>IX-RT1/2</code>) থেকে iBGP আউটবাউন্ডে <code>next-hop-self</code> বাধ্যতামূলক করা।</li>
-                <li><strong>4.3 4-VRF Creation:</strong> <code>POP1/2</code> ও বর্ডার PE-তে ৪টি VRF তৈরি করা: <code>VRF-INTL (RT 10:100)</code>, <code>VRF-BDIX (RT 10:200)</code>, <code>VRF-NIX (RT 10:300)</code>, এবং <code>VRF-PNI (RT 10:400)</code>।</li>
+                <li><strong>4.1 MP-iBGP Peering:</strong> Establish Dual-Stack MP-iBGP (<code>ip</code>, <code>ipv6</code>, <code>vpnv4</code>, <code>vpnv6</code>) between all PEs and <code>RR1 (10.99.99.5)</code> / <code>RR2 (10.99.99.6)</code>.</li>
+                <li><strong>4.2 Next-Hop-Self:</strong> Enforce <code>next-hop-self</code> outbound on iBGP from every Border PE (<code>IIG-GW1/2</code>, <code>CDN1/2</code>, <code>PNI-RT1/2</code>, <code>IX-RT1/2</code>).</li>
+                <li><strong>4.3 4-VRF Creation:</strong> Create 4 VRFs on <code>POP1/2</code> and Border PEs: <code>VRF-INTL (RT 10:100)</code>, <code>VRF-BDIX (RT 10:200)</code>, <code>VRF-NIX (RT 10:300)</code>, and <code>VRF-PNI (RT 10:400)</code>.</li>
               </ul>
               <div class="step-cli">/routing bgp connection add name=to-rr1 as=10 local.address=10.99.99.1 local.role=ibgp   remote.address=10.99.99.5 remote.as=10 address-families=ip,ipv6,vpnv4,vpnv6 nexthop-choice=force-self</div>
             </div>
@@ -1872,11 +1872,11 @@
                 </div>
                 <span class="step-target">IIG-GW1/2, IX-RT1/2, PNI-RT1/2, CDN1/2 &amp; External Peers</span>
               </div>
-              <div class="step-why">Why Fifth: আন্ডারলে ও iBGP রেডি হওয়ার পর বাহিরের ইন্টারনেট, BDIX, NIX, PNI এবং Cache থেকে রুট রিসিভ ও পলিসি অ্যাপ্লাই করতে হবে।</div>
+              <div class="step-why">Why Fifth: Once underlay and iBGP are up, establish external eBGP sessions to receive Internet, BDIX, NIX, PNI, and Cache routes with policy.</div>
               <ul class="lm-cov-list">
-                <li><strong>5.1 Outbound Local-Pref Policy:</strong> ইনবাউন্ড ফিল্টারে <code>Cache (300) &gt; Direct PNI (250) &gt; Internal-IX (220) &gt; BDIX (200) &gt; NIX (180) &gt; IIG (100)</code> সেট করা।</li>
-                <li><strong>5.2 Valley-Free Outbound Filter:</strong> সব eBGP পিয়ারে আউটবাউন্ডে <strong>শুধুমাত্র নিজস্ব প্রিফিক্স (<code>10:10</code>) ও কাস্টমার প্রিফিক্স (<code>10:50</code>)</strong> অ্যালাউ করা—জিরো ট্রানজিট লিক।</li>
-                <li><strong>5.3 BIRD2 Transparent RS &amp; Inbound TE:</strong> <code>IXP1-RS (AS70)</code> ও <code>IXP2-RS (AS80)</code>-এ <code>rs client; next hop keep;</code> কনফিগার করা এবং <code>IIG1–3</code>-এ রিটার্ন পাথ ব্যালেন্সিং (Aggregate <code>/22</code> / AS-Prepend) সেট করা।</li>
+                <li><strong>5.1 Outbound Local-Pref Policy:</strong> Apply inbound Local-Pref policy: <code>Cache (300) &gt; Direct PNI (250) &gt; Internal-IX (220) &gt; BDIX (200) &gt; NIX (180) &gt; IIG (100)</code>.</li>
+                <li><strong>5.2 Valley-Free Outbound Filter:</strong> Allow outbound on all eBGP peers <strong>only own prefixes (<code>10:10</code>) and customer prefixes (<code>10:50</code>)</strong>—zero transit leaks.</li>
+                <li><strong>5.3 BIRD2 Transparent RS &amp; Inbound TE:</strong> Configure <code>rs client; next hop keep;</code> on <code>IXP1-RS (AS70)</code> and <code>IXP2-RS (AS80)</code>, and balance inbound return paths on <code>IIG1–3</code>.</li>
               </ul>
               <div class="step-cli">/routing filter rule add chain=ebgp-out rule="if (bgp-communities any-list COMM-OWN-CUST) { accept } else { reject }"
 /routing filter rule add chain=cache-in rule="set bgp-local-pref 300; append bgp-communities 10:450; accept"</div>
@@ -1891,11 +1891,11 @@
                 </div>
                 <span class="step-target">DMZ-FW, AGGR1/2, LG-VM, DNS-NTP, AAA-RADIUS, OPS-VM, MONITORING</span>
               </div>
-              <div class="step-why">Why Sixth: BNG সাবস্ক্রাইবার চালু করার আগে FreeRADIUS AAA, DNS/NTP, RPKI Routinator এবং Syslog/IPFIX সার্ভার লাইভ থাকতে হবে।</div>
+              <div class="step-why">Why Sixth: FreeRADIUS AAA, DNS/NTP, RPKI Routinator, and Syslog/IPFIX services must be live before onboarding BNG subscribers.</div>
               <ul class="lm-cov-list">
-                <li><strong>6.1 Isolated DMZ OSPF:</strong> <code>DMZ-FW</code> ↔ <code>AGGR1/2</code> লিংকে ডেডিকেটেড L3 <code>OSPF Area 0</code> চালু করা (<code>OFFLOAD-SW1/2</code> থেকে সম্পূর্ণ আলাদা, কোনো IS-IS redistribution নেই)।</li>
-                <li><strong>6.2 DMZ VMs (<code>10.10.0.64/26</code>):</strong> <code>LG-VM (.66)</code> (No Cloud0!), <code>DNS-NTP-VM (.67)</code> (Unbound/BIND9 + Chrony NTP), এবং <code>AAA-RADIUS-VM (.68)</code> (FreeRADIUS + CoA <code>3799</code>) চালু করা।</li>
-                <li><strong>6.3 NOC VMs (<code>OFFICE-RT</code>-এর পেছনে):</strong> <code>OPS-VM (.250)</code>-এ <code>Routinator</code> (RPKI TCP <code>3323</code>), <code>bgpq4</code>, <code>ExaBGP</code> এবং <code>MONITORING (.251)</code>-এ <code>Syslog (514)</code>, <code>IPFIX (2055)</code>, <code>Zabbix</code> চালু করা।</li>
+                <li><strong>6.1 Isolated DMZ OSPF:</strong> Run dedicated L3 <code>OSPF Area 0</code> on <code>DMZ-FW</code> ↔ <code>AGGR1/2</code> (isolated from <code>OFFLOAD-SW1/2</code>, zero IS-IS redistribution).</li>
+                <li><strong>6.2 DMZ VMs (<code>10.10.0.64/26</code>):</strong> Bring up <code>LG-VM (.66)</code> (No Cloud0!), <code>DNS-NTP-VM (.67)</code> (Unbound/BIND9 + Chrony NTP), and <code>AAA-RADIUS-VM (.68)</code> (FreeRADIUS + CoA <code>3799</code>).</li>
+                <li><strong>6.3 NOC VMs (behind <code>OFFICE-RT</code>/<code>NOC-SW</code>):</strong> Run <code>Routinator</code>, <code>bgpq4</code>, <code>ExaBGP</code>, <code>NetBox</code>, <code>Oxidized</code>, <code>Ansible</code> on <code>OPS-VM (.250)</code> and <code>FastNetMon</code>, <code>Prometheus/Grafana</code>, <code>Smokeping</code>, <code>Syslog</code>, <code>Zabbix</code> on <code>MONITORING (.251)</code>.</li>
               </ul>
               <div class="step-cli">/routing ospf instance add name=ospf-dmz router-id=10.99.99.17
 /routing ospf interface-template add area=backbone interfaces=ether1,ether2 type=ptp</div>
@@ -1910,11 +1910,11 @@
                 </div>
                 <span class="step-target">OLT1/2-SW, BNG1/2, POP1/2, CUST1–3, CPE1/2</span>
               </div>
-              <div class="step-why">Why Seventh: কোর, বর্ডার এবং RADIUS সার্ভার রেডি হওয়ার পর এন্ড-কাস্টমার ও ব্রডব্যান্ড সাবস্ক্রাইবার কানেক্ট করতে হবে।</div>
+              <div class="step-why">Why Seventh: After core, borders, and RADIUS are online, connect enterprise customers and broadband subscribers.</div>
               <ul class="lm-cov-list">
-                <li><strong>7.1 OLT1/2-SW:</strong> QinQ ব্রিজ (<code>S-VLAN 1000/2000</code>, <code>C-VLAN 101/201</code>), <strong>IPv6 RA Guard</strong>, <strong>BPDU/Loop Guard</strong>, MAC লিমিট ও BUM Storm-Control চালু করা।</li>
-                <li><strong>7.2 BNG1/2:</strong> PPPoE সার্ভার + FreeRADIUS Auth/Acct/CoA (<code>3799</code>), Deterministic <strong>NAT44 CGNAT</strong> (<code>100.64.0.0/16</code> → <code>10.10.2.0/23</code> + Syslog), ও <strong>DHCPv6-PD (<code>/56</code>)</strong> কনফিগার করা।</li>
-                <li><strong>7.3 POP1/2 &amp; Enterprise Customers:</strong> <code>CUST1</code>-এ 4-VLAN VRF ট্রাংক (<code>101–104</code>), <code>CUST2</code>-এ VRF-INTL OSPF PE-CE, এবং <code>CUST3</code>-এ ডুয়াল-হোমড eBGP (<code>POP1</code> + <code>ISP2</code>) চালু করা।</li>
+                <li><strong>7.1 OLT1/2-SW:</strong> Enable QinQ bridge (<code>S-VLAN 1000/2000</code>, <code>C-VLAN 101/201</code>), <strong>DHCP Snooping/Option 82</strong>, <strong>IPv6 RA Guard</strong>, <strong>BPDU/Loop Guard</strong>, MAC limit, and BUM storm-control.</li>
+                <li><strong>7.2 BNG1/2:</strong> Configure PPPoE/IPoE server + FreeRADIUS Auth/Acct/CoA (<code>3799</code>), Deterministic <strong>NAT44 CGNAT</strong> (<code>100.64.0.0/16</code> → <code>10.10.2.0/23</code> + Syslog), <strong>DHCPv6-PD (<code>/56</code>)</strong>, and NAT64 readiness.</li>
+                <li><strong>7.3 POP1/2 &amp; Enterprise Customers:</strong> Bring up 4-VLAN VRF trunk (<code>101–104</code>) for <code>CUST1</code>, VRF-INTL OSPF PE-CE for <code>CUST2</code>, and dual-homed eBGP (<code>POP1</code> + <code>ISP2</code>) for <code>CUST3</code>.</li>
               </ul>
               <div class="step-cli">/radius add service=ppp address=10.10.0.68 secret=BD_ISP_RAD_KEY
 /radius incoming set accept=yes port=3799
@@ -1930,11 +1930,11 @@
                 </div>
                 <span class="step-target">OFFICE-RT, RR1/2, All Border PEs &amp; Access PEs</span>
               </div>
-              <div class="step-why">Why Final: পুরো নেটওয়ার্কের ট্রাফিক ফ্লো ভেরিফাই হওয়ার পর সিকিউরিটি পলিসি লক এবং DDoS ব্ল্যাকহোল অটোমেশন অ্যাক্টিভ করতে হবে।</div>
+              <div class="step-why">Why Final: After verifying traffic flow, lock down routing security policies and activate automated DDoS blackhole signaling.</div>
               <ul class="lm-cov-list">
-                <li><strong>8.1 RPKI &amp; IRR Enforcement:</strong> <code>IIG-GW1/2</code> ও <code>IX-RT1/2</code>-এ <code>Routinator (10.100.100.250:3323)</code> যুক্ত করে RPKI <code>invalid</code> রুট ড্রপ + <code>bgpq4</code> IRR prefix-list ও <code>max-prefix</code> চালু করা।</li>
-                <li><strong>8.2 uRPF &amp; CoPP:</strong> <code>POP1/2</code> ও <code>BNG1/2</code>-এ <strong>Strict uRPF</strong>, মাল্টি-হোমড বর্ডারে <strong>Loose uRPF</strong>, এবং সব রাউটারে CoPP ফায়ারওয়াল অ্যাক্টিভ করা।</li>
-                <li><strong>8.3 All-Edge RTBH Signaling:</strong> <code>OFFICE-RT</code> ↔ <code>RR1/2</code> iBGP সেশনে <code>/32</code> ও <code>/128</code> ব্ল্যাকহোল রুট (<code>10:666</code>) পুশ করলে <code>IIG-GW1/2</code> (→ <code>IIG1–3</code>), <code>IX-RT1/2</code> (→ <code>IXP1/2-RS</code> <code>65535:666</code>), <code>PNI-RT1/2</code> (→ <code>ISP2/3</code>), এবং <code>CDN1/2</code>—সব বর্ডার থেকেই অ্যাটাক ড্রপ নিশ্চিত করা।</li>
+                <li><strong>8.1 RPKI &amp; IRR Enforcement:</strong> Connect <code>IIG-GW1/2</code> and <code>IX-RT1/2</code> to <code>Routinator (10.100.100.250:3323)</code> to drop RPKI <code>invalid</code> prefixes, plus enforce <code>bgpq4</code> IRR lists, TCP MD5, and <code>max-prefix</code>.</li>
+                <li><strong>8.2 uRPF &amp; CoPP:</strong> Enforce <strong>Strict uRPF</strong> on <code>POP1/2</code> and <code>BNG1/2</code>, <strong>Loose uRPF</strong> on multi-homed borders, and CoPP firewall protection across routers.</li>
+                <li><strong>8.3 All-Edge RTBH Signaling:</strong> Verify that injecting <code>/32</code> or <code>/128</code> blackholes (<code>10:666</code>) from <code>OFFICE-RT</code>/<code>ExaBGP</code> via <code>RR1/2</code> drops traffic at <code>IIG-GW1/2</code> (→ <code>IIG1–3</code>), <code>IX-RT1/2</code> (→ <code>IXP1/2-RS</code> <code>65535:666</code>), <code>PNI-RT1/2</code> (→ <code>ISP2/3</code>), and <code>CDN1/2</code>.</li>
               </ul>
               <div class="step-cli">/routing rpki add address=10.100.100.250 port=3323
 /routing filter rule add chain=rpki-check rule="if (rpki invalid) { reject }"
@@ -1948,7 +1948,7 @@
           <div class="lm-goal-box">
             <div class="lm-goal-title">End-to-End Verification Checklist (Prottekta Phase-er Por Ki Check Korbe)</div>
             <p>
-              প্রতিটি ফেজ কনফিগার করার পর নিচের CLI কমান্ডগুলো চালিয়ে প্রত্যাশিত আউটপুট মিলিয়ে নেবে, এবং শেষে ৫টি <strong>Chaos Failover টেস্ট</strong> চালিয়ে রেজিলিয়েন্সি প্রমাণ করবে:
+              Run these CLI checks after each phase to verify expected output, then execute all 5 <strong>Chaos Failover Tests</strong> to prove resilience:
             </p>
           </div>
 
@@ -1958,7 +1958,7 @@
                 <span class="ver-title">Verify 1: OOB Management &amp; Route Isolation</span>
                 <span class="ver-pass">Phase 1 Check</span>
               </div>
-              <div class="ver-expect">Expected: <code>vrf-mgmt</code>-এ <code>10.100.100.0/24</code> ও <code>2001:db8:100::/64</code> থাকবে; <code>main</code> রাউটিং টেবিলে কোনো OOB IP বা default route থাকবে না।</div>
+              <div class="ver-expect">Expected: <code>10.100.100.0/24</code> and <code>2001:db8:100::/64</code> stay inside <code>vrf-mgmt</code> with zero OOB IPs or default routes leaked into <code>main</code>.</div>
               <div class="step-cli">/ip route print where routing-table=main
 /ip route print where routing-table=vrf-mgmt
 /ping 10.100.100.1 vrf=vrf-mgmt count=3
@@ -1970,7 +1970,7 @@
                 <span class="ver-title">Verify 2: IS-IS Level-2, BFD &amp; Metric Path Selection</span>
                 <span class="ver-pass">Phase 2 &amp; 3 Check</span>
               </div>
-              <div class="ver-expect">Expected: ২০টি AS10 রাউটারের সব লুপব্যাক রিচেবল, BFD <code>up</code>, এবং <code>BNG1</code> থেকে <code>CDN1/IX-RT1</code>-এর পাথ <code>OFFLOAD-SW1 (Metric 10)</code> দিয়ে যাবে।</div>
+              <div class="ver-expect">Expected: All 20 AS10 loopbacks reachable, BFD <code>up</code>, and path from <code>BNG1</code> to <code>CDN1/IX-RT1</code> traverses <code>OFFLOAD-SW1 (Metric 10)</code>.</div>
               <div class="step-cli">/routing isis neighbor print
 /routing bfd session print
 /mpls ldp neighbor print
@@ -1982,7 +1982,7 @@
                 <span class="ver-title">Verify 3: BGP-Free Core &amp; VPNv4/VPNv6 Route Reflection</span>
                 <span class="ver-pass">Phase 4 Check</span>
               </div>
-              <div class="ver-expect">Expected: <code>CORE1/2</code>-এ কোনো BGP সেশন বা ইন্টারনেট প্রিফিক্স থাকবে না; <code>POP1/2</code>-এ ৪টি VRF-এ আলাদা VPNv4/v6 রুট থাকবে।</div>
+              <div class="ver-expect">Expected: Zero BGP sessions or Internet prefixes on <code>CORE1/2</code>; isolated VPNv4/v6 routes across all 4 VRFs on <code>POP1/2</code>.</div>
               <div class="step-cli"># On CORE1: must return empty!
 /routing bgp session print
 # On POP1: verify 4 VRFs
@@ -1995,7 +1995,7 @@
                 <span class="ver-title">Verify 4: Local-Pref TE &amp; Valley-Free Outbound Policy</span>
                 <span class="ver-pass">Phase 5 Check</span>
               </div>
-              <div class="ver-expect">Expected: Cache (<code>LP 300</code>) &gt; PNI (<code>250</code>) &gt; Int-IX (<code>220</code>) &gt; BDIX (<code>200</code>) &gt; NIX (<code>180</code>) &gt; IIG (<code>100</code>); IIG/IXP-তে কেবল নিজস্ব ও কাস্টমার প্রিফিক্স অ্যাডভার্টাইজ হবে।</div>
+              <div class="ver-expect">Expected: Cache (<code>LP 300</code>) &gt; PNI (<code>250</code>) &gt; Int-IX (<code>220</code>) &gt; BDIX (<code>200</code>) &gt; NIX (<code>180</code>) &gt; IIG (<code>100</code>); only own and customer prefixes advertised outbound.</div>
               <div class="step-cli">/routing bgp advertisements print peer=to-iig1
 /routing route print where dst-address=10.20.0.0/24</div>
             </div>
@@ -2005,7 +2005,7 @@
                 <span class="ver-title">Verify 5: DMZ Isolation, DNS/NTP &amp; Telemetry</span>
                 <span class="ver-pass">Phase 6 Check</span>
               </div>
-              <div class="ver-expect">Expected: <code>DMZ-FW</code> ↔ <code>AGGR1/2</code> OSPF <code>Full</code>, <code>LG-VM</code> থেকে <code>10.100.100.0/24</code> আনরিচেবল, এবং <code>OPS-VM/MONITORING</code>-এ NTP, IPFIX ও Syslog লাইভ।</div>
+              <div class="ver-expect">Expected: <code>DMZ-FW</code> ↔ <code>AGGR1/2</code> OSPF <code>Full</code>, <code>10.100.100.0/24</code> unreachable from <code>LG-VM</code>, and live NTP/IPFIX/Syslog on <code>OPS-VM/MONITORING</code>.</div>
               <div class="step-cli">/routing ospf neighbor print
 /system ntp client print
 # From LG-VM (must fail!):
@@ -2017,7 +2017,7 @@ ping -c 2 10.100.100.1</div>
                 <span class="ver-title">Verify 6: OLT QinQ, PPPoE, FreeRADIUS CoA, CGNAT &amp; IPv6 PD</span>
                 <span class="ver-pass">Phase 7 Check</span>
               </div>
-              <div class="ver-expect">Expected: <code>CPE1/2</code> PPPoE কানেক্টেড, IPv4 CGNAT পোর্ট-ব্লক লগ <code>.251</code>-এ যাচ্ছে, <code>/56</code> IPv6 PD অ্যাসাইনড, এবং RADIUS CoA-তে লাইভ স্পিড চেঞ্জ হচ্ছে।</div>
+              <div class="ver-expect">Expected: <code>CPE1/2</code> PPPoE/IPoE connected, IPv4 CGNAT logs reaching <code>.251</code>, <code>/56</code> IPv6 PD assigned, and live RADIUS CoA rate updates working.</div>
               <div class="step-cli">/ppp active print
 /ip firewall connection print where src-address~"100.64."
 /ipv6 dhcp-server binding print
@@ -2029,7 +2029,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
                 <span class="ver-title">Verify 7: RPKI Validation &amp; 5 Chaos / Failover Stress Tests</span>
                 <span class="ver-pass">Phase 8 Final Acceptance</span>
               </div>
-              <div class="ver-expect">Expected: RPKI <code>invalid</code> প্রিফিক্স রিজেক্টেড এবং নিচের ৫টি ফল্ট ইনজেকশন টেস্ট ১০০% পাস করবে:</div>
+              <div class="ver-expect">Expected: RPKI <code>invalid</code> prefixes rejected and all 5 fault-injection tests pass:</div>
               <div class="step-cli"># 1. RPKI Check:
 /routing rpki print
 # 2. Chaos 1 (Submarine Cut): Disable IIG1 -> traceroute from CPE1 shifts cleanly to IIG2/IIG3 (ITC)
@@ -2232,7 +2232,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
   </div>
 
 
-  <!-- Executive Master IP Plan Modal (Full Prefix Origins, 80 P2P /30, Peering LANs, MGMT & Loopbacks) -->
+  <!-- Executive Master IP Plan Modal (Full Prefix Origins, 97 P2P /30, Peering LANs, MGMT & Loopbacks) -->
   <div id="ipModalBackdrop">
     <div id="ipModal" role="dialog" aria-modal="true" aria-labelledby="ipmTitle">
       <div class="ipm-header">
@@ -2253,7 +2253,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
             <div class="lm-metric-lbl">AS10 Own v4 | 2001:db8:10::/48 v6</div>
           </div>
           <div class="lm-metric-card">
-            <div class="lm-metric-val">80 P2P Links</div>
+            <div class="lm-metric-val">97 P2P Links</div>
             <div class="lm-metric-lbl">10.10.1–80.0/30 | :1–:80::/126</div>
           </div>
           <div class="lm-metric-card">
@@ -2269,7 +2269,7 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
 
       <div class="ipm-tabs">
         <button class="ipm-tab active" data-ipmtab="origins">🌍 Prefix Origins (Internet / GGC / FNA / PNI / IXP / Cust)</button>
-        <button class="ipm-tab" data-ipmtab="p2p">🔗 All 80 P2P Links (/30 &amp; /126)</button>
+        <button class="ipm-tab" data-ipmtab="p2p">🔗 All 97 P2P Links (/30 &amp; /126)</button>
         <button class="ipm-tab" data-ipmtab="peering">🤝 Peer LANs, DMZ, CGNAT &amp; VLANs</button>
         <button class="ipm-tab" data-ipmtab="mgmt">🖥️ All 49 Devices: OOB MGMT &amp; Loopbacks</button>
       </div>
@@ -2425,12 +2425,12 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
           </table>
         </div>
 
-        <!-- TAB 2: ALL 80 P2P LINKS (/30 & /126) — DYNAMICALLY POPULATED -->
+        <!-- TAB 2: ALL 97 P2P LINKS (/30 & /126) — DYNAMICALLY POPULATED -->
         <div class="ipm-panel" id="ipmp-p2p">
           <div class="ipm-toolbar">
             <input type="text" class="ipm-search" id="ipP2pSearch" placeholder="Search P2P by router, port, IP (e.g. CORE1, 10.10.21, IIG, BNG)..." />
             <div class="ipm-chip-row" id="ipP2pChips">
-              <button class="ipm-chip active" data-p2pcat="all">All 80 Links</button>
+              <button class="ipm-chip active" data-p2pcat="all">All 97 Links</button>
               <button class="ipm-chip" data-p2pcat="upstream">Upstream / IIG</button>
               <button class="ipm-chip" data-p2pcat="core">Core Plane A</button>
               <button class="ipm-chip" data-p2pcat="bypass">Cache/IX &amp; Access</button>
@@ -2661,7 +2661,7 @@ const NODES = [
   { id:"cpe1", x:1224, y:1192, w:164, h:52, title:"ONU1 / CPE1-ROSv7", sub:"PPPoE + CGNAT + IPv6 PD", cat:"CUSTOMER / CPE", os:"RouterOS v7 CHR", desc:"Home Broadband Subscriber ONU/CPE testing PPPoE, CGNAT Hairpinning, IPv6 /56 PD & CoA", fill:"#e0f2fe", stroke:"#0284c7", text:"#0f172a", groups:["bypass","mgt"], asn:"Subscriber", lo:"Dynamic CGNAT", lo6:"DHCPv6-PD /56", mgtIp:"10.100.100.64/24", mgtIp6:"2001:db8:100::64/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.64/24 interface=ether12\n/ipv6 address add address=2001:db8:100::64/64 interface=ether12 advertise=no\n/interface pppoe-client add interface=ether1 user=sub1 password=pass" },
   { id:"cpe2", x:1438, y:1192, w:164, h:52, title:"ONU2 / CPE2-ROSv7", sub:"PPPoE + CGNAT + IPv6 PD", cat:"CUSTOMER / CPE", os:"RouterOS v7 CHR", desc:"Redundant Broadband Subscriber ONU/CPE connected via OLT2-SW to BNG2", fill:"#e0f2fe", stroke:"#0284c7", text:"#0f172a", groups:["bypass","mgt"], asn:"Subscriber", lo:"Dynamic CGNAT", lo6:"DHCPv6-PD /56", mgtIp:"10.100.100.65/24", mgtIp6:"2001:db8:100::65/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth12", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.65/24 interface=ether12\n/ipv6 address add address=2001:db8:100::65/64 interface=ether12 advertise=no\n/ipv6 dhcp-client add interface=pppoe-out1 request=prefix pool-name=lan-v6" },
 
-  { id:"mgt3", x:880, y:1232, w:160, h:62, title:"MGT-CLOUD3", sub:"Cloud0 (14 Nodes)", cat:"OOB MGMT CLOUD", os:"EVE-NG pnet0 Bridge", desc:"Management Cloud0 bridge connecting eth12 of all 14 Bottom/Access/NOC nodes & Host PC", type:"cloud", groups:["mgt"], asn:"OOB", lo:"pnet0 Bridge", lo6:"2001:db8:100::/64", mgtIp:"10.100.100.0/24", mgtIp6:"2001:db8:100::/64", mgtCloud:"Cloud0 (Bottom)", codeTitle:"EVE-NG CLOUD0 SETTINGS", code:"Network Type: Management(Cloud0)\nHost Bridge: pnet0 (10.100.100.0/24 | 2001:db8:100::/64)\nConnected: 15 Bottom/Access/NOC Nodes" },
+  { id:"mgt3", x:880, y:1232, w:160, h:62, title:"MGT-CLOUD3", sub:"Cloud0 (15 Nodes)", cat:"OOB MGMT CLOUD", os:"EVE-NG pnet0 Bridge", desc:"Management Cloud0 bridge connecting eth12 of all 15 Bottom/Access/NOC nodes & Host PC", type:"cloud", groups:["mgt"], asn:"OOB", lo:"pnet0 Bridge", lo6:"2001:db8:100::/64", mgtIp:"10.100.100.0/24", mgtIp6:"2001:db8:100::/64", mgtCloud:"Cloud0 (Bottom)", codeTitle:"EVE-NG CLOUD0 SETTINGS", code:"Network Type: Management(Cloud0)\nHost Bridge: pnet0 (10.100.100.0/24 | 2001:db8:100::/64)\nConnected: 15 Bottom/Access/NOC Nodes" },
 
   // NOC / OFFICE ROUTER + NOC SWITCH + MONITORING + HOST
   { id:"office_rt", x:1642, y:1092, w:320, h:48, title:"OFFICE-RT-ROSv7", sub:"NOC RTBH (10:666) Trigger | Monitoring GW", cat:"NOC / RTBH ROUTER", os:"RouterOS v7 CHR", desc:"NOC Router: triggers /32 & /128 RTBH (10:666) & FlowSpec via AGGR1/2 → CORE1/2 → RR1/2 to ALL Borders (IIG, BDIX, NIX, PNI, CDN)", fill:"#4f46e5", stroke:"#312e81", text:"#fff", groups:["rtbh","mgt"], asn:"AS10", lo:"10.99.99.22/32", lo6:"2001:db8:99::22/128", mgtIp:"10.100.100.124/24", mgtIp6:"2001:db8:100::124/64", mgtCloud:"MGT-CLOUD3", mgtPort:"eth12", codeTitle:"OFFICE-RT RTBH TRIGGER & VRF-MGMT", code:"/ip vrf add name=vrf-mgmt interfaces=ether12\n/ip address add address=10.100.100.124/24 interface=ether12\n/ipv6 address add address=2001:db8:100::124/64 interface=ether12 advertise=no\n# Dual-homed uplinks: eth1->AGGR1, eth4->AGGR2 | eth2->NOC-SW\n/routing bgp connection add name=ibgp-rr1 remote.address=10.99.99.5 output.filter-chain=rtbh-out\n/routing bgp connection add name=ibgp-rr2 remote.address=10.99.99.6 output.filter-chain=rtbh-out\n/ip route add dst-address=10.10.1.99/32 blackhole comment=\"RTBH-TRIGGER\"\n/routing filter rule add chain=rtbh-out rule=\"if (dst-len==32) { append bgp-communities 10:666; accept }\"" },
@@ -5405,21 +5405,44 @@ buildSingleCommandForNode = function(n) {
 
 const _origGetDeviceWhyItems = getDeviceWhyItems;
 getDeviceWhyItems = function(n) {
-  const items = _origGetDeviceWhyItems(n);
   if (labMode === "carrier" && CARRIER_OVERRIDES[n.id]) {
     const ov = CARRIER_OVERRIDES[n.id];
-    const extra = [];
-    if (ov.vendor === "iosxr") {
-      extra.push({ t: "Cisco IOS-XR (SR-MPLS + TI-LFA <50ms)", d: "Replaces RouterOS LDP + BFD with native IS-IS Segment Routing and TI-LFA local fast-reroute (<50ms)." });
-      if (n.id === "iiggw1" || n.id === "iiggw2") extra.push({ t: "BMP Telemetry (TCP 11019 → .251)", d: "Streams real-time pre/post-policy BGP updates directly to OpenBMP/pmacct on the Monitoring Stack." });
-    } else if (ov.vendor === "junos") {
-      extra.push({ t: `Juniper ${ov.os} (EVPN + BMP + Policy)`, d: "Industry-standard Junos platform for BGP policy, BMP telemetry, EVPN-VPWS/L3VPN, and Carrier BNG subscriber management." });
-    } else if (ov.vendor === "eos") {
-      extra.push({ t: "Arista cEOS L2/Offload Fabric", d: "Provides carrier-grade QinQ, DHCP Snooping + Option 82, IPv6 RA Guard, and clean VLAN isolation." });
+    const id = n.id;
+    const out = [];
+    if (id === "core1" || id === "core2") {
+      out.push(
+        { t: "Cisco IOS-XR BGP-Free SR-MPLS P", d: "Replaces LDP + BFD with native IS-IS Segment Routing (Prefix-SID) and zero Internet BGP table in the core." },
+        { t: "TI-LFA (<50ms Local Protection)", d: "Pre-computes loop-free backup paths in hardware/software for sub-50ms link/node failover." }
+      );
+    } else if (id === "iiggw1" || id === "iiggw2") {
+      out.push(
+        { t: "Cisco IOS-XR Intl Border PE", d: "Peers with IIG1/2/3 via eBGP (TCP MD5 + max-prefix), validates prefixes with RPKI (10.100.100.250:3323), and enforces Valley-Free outbound policy." },
+        { t: "BMP Telemetry (TCP 11019 → .251)", d: "Streams real-time pre/post-policy BGP updates directly to OpenBMP/pmacct on the Monitoring Stack." },
+        { t: "SR-MPLS + TI-LFA & FlowSpec/RTBH", d: "Integrates with Plane A Segment Routing and drops DDoS floods at the international edge." }
+      );
+    } else if (id === "aggr1" || id === "aggr2") {
+      out.push(
+        { t: "Cisco IOS-XR Aggregation PE", d: "Bridges Plane A (SR-MPLS Metric 100 + TI-LFA) and Plane B (MikroTik Offload Metric 10) for optimal traffic steering." },
+        { t: "Isolated DMZ OSPF + IPFIX Export", d: "Runs OSPF Area 0 strictly with DMZ-FW (zero core leak) and exports IPFIX flow telemetry (UDP 2055) to FastNetMon (.251)." }
+      );
+    } else if (id === "rr1" || id === "rr2") {
+      out.push(
+        { t: "Juniper vMX Out-of-Path RR", d: "Reflects IPv4/IPv6, VPNv4/VPNv6, BGP EVPN signaling, and FlowSpec/RTBH routes across all PEs without carrying data traffic." },
+        { t: "BMP Monitoring Station (.251:11019)", d: "Exports real-time BGP RIB telemetry to the Monitoring Stack for route-leak and hijack visibility." }
+      );
+    } else if (id === "pop1" || id === "pop2") {
+      out.push(
+        { t: "Juniper vMX Corporate PE (EVPN + L3VPN)", d: "Terminates 4 isolated L3VPN VRFs (INTL/BDIX/NIX/PNI) alongside BGP EVPN-VPWS for modern corporate L2 transport." },
+        { t: id === "pop1" ? "Strict uRPF (rpf-check)" : "VRF OSPF PE-CE", d: id === "pop1" ? "Blocks spoofed source IPs on corporate customer-facing interfaces." : "Delivers non-BGP OSPF PE-CE routing inside VRF-INTL for CUST2." }
+      );
     }
-    return [...extra, ...items];
+    out.push({
+      t: ov.vendor === "iosxr" ? "OOB Management (MgmtEth0 → vrf-mgmt)" : "OOB Management (fxp0 → vrf-mgmt)",
+      d: `Management IP (${n.mgtIp}) is isolated inside vrf-mgmt with read-only Oxidized backups and SNMP restricted to .251.`
+    });
+    return out;
   }
-  return items;
+  return _origGetDeviceWhyItems(n);
 };
 
 function applyLabMode(mode) {
@@ -5444,7 +5467,7 @@ function applyLabMode(mode) {
     if (pBB) pBB.textContent = "PLANE B: Cache, IX & PNI Offload Plane (Same Internal IS-IS L2 — Metric 10 + MPLS + BFD | BUM/BPDU Guard | ~75% Domestic/Cache Traffic)";
   }
 
-  // Update live node objects + SVG text elements
+  // Update live node objects + cleanly rebuild & re-center SVG <text> lines
   NODES.forEach(n => {
     const src = (labMode === "carrier" && CARRIER_OVERRIDES[n.id]) ? CARRIER_OVERRIDES[n.id] : ORIGINAL_NODE_TEXT[n.id];
     n.title = src.title;
@@ -5454,10 +5477,19 @@ function applyLabMode(mode) {
 
     const g = document.querySelector(`.node[data-id="${n.id}"]`);
     if (g && n.type !== "cloud") {
-      const texts = g.querySelectorAll("text");
+      g.querySelectorAll("text").forEach(t => t.remove());
       const lines = [n.title, ...n.sub.split("\n")];
-      texts.forEach((t, idx) => {
-        if (lines[idx] !== undefined) t.textContent = lines[idx];
+      const startY = n.y + (n.h / 2) - ((lines.length - 1) * 6.5) + 3;
+      lines.forEach((line, idx) => {
+        const txt = document.createElementNS(SVG_NS, "text");
+        txt.setAttribute("x", n.x + n.w / 2);
+        txt.setAttribute("y", startY + idx * 13);
+        txt.setAttribute("text-anchor", "middle");
+        txt.setAttribute("font-size", idx === 0 ? "11" : "9.5");
+        txt.setAttribute("font-weight", idx === 0 ? "700" : "500");
+        txt.setAttribute("fill", n.text);
+        txt.textContent = line;
+        g.appendChild(txt);
       });
     }
   });
