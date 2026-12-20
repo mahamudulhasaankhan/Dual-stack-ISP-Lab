@@ -1301,32 +1301,41 @@
         <rect x="0" y="0" width="2180" height="1390" fill="url(#grid)"/>
 
         <!-- Main AS10 Unified Internal IS-IS L2 + MPLS Domain Container -->
+        <g class="scene-zone" data-groups="core,bypass,isis">
         <rect x="415" y="255" width="1350" height="750" rx="14" fill="#f8fafc" stroke="#2563eb" stroke-width="2.5"/>
         <text id="as10Banner" x="1090" y="992" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f172a">
           ISP1 — AS10 (10.10.0.0/22 | 2001:db8:10::/48)  •  LOOPBACKS: 10.99.99.0/24 &amp; 2001:db8:99::/64  •  IS-IS L2 + MPLS
         </text>
+        </g>
 
         <!-- Plane A Box -->
+        <g class="scene-zone" data-groups="core,isis">
         <rect x="645" y="275" width="890" height="335" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="6 4"/>
         <text id="planeABanner" x="1090" y="295" text-anchor="middle" font-size="11.5" font-weight="700" fill="#1d4ed8">
           PLANE A: BGP-Free MPLS Core &amp; Out-of-Path RRs (Same Internal IS-IS L2 — Metric 100 + LDP + BFD | ~25% Intl &amp; Corp L3VPN)
         </text>
+        </g>
 
         <!-- Plane B Box -->
+        <g class="scene-zone" data-groups="bypass,isis">
         <rect x="645" y="625" width="890" height="130" rx="10" fill="#f0fdfa" stroke="#0d9488" stroke-width="1.5" stroke-dasharray="6 4"/>
         <text id="planeBBanner" x="1090" y="645" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f766e">
           PLANE B: Cache, IX &amp; PNI Offload Plane (Same Internal IS-IS L2 — Metric 10 + MPLS + BFD | BUM/BPDU Guard | ~75% Domestic/Cache Traffic)
         </text>
+        </g>
 
         <!-- DMZ Container -->
+        <g class="scene-zone" data-groups="dmz">
         <rect x="370" y="1064" width="310" height="270" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
         <text x="525" y="1084" text-anchor="middle" font-size="11.5" font-weight="700" fill="#9a3412">DMZ &amp; CORE SERVICES (10.10.0.64/26)</text>
         <rect x="388" y="1264" width="274" height="56" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.2"/>
         <text x="525" y="1281" text-anchor="middle" font-size="10" font-weight="700" fill="#991b1b">STRICTLY NO MGT CLOUD0 ON DMZ VMs</text>
         <text x="525" y="1296" text-anchor="middle" font-size="9.5" fill="#7f1d1d">Direct OSPF Area 0: AGGR1/2 ↔ DMZ-FW ONLY</text>
         <text x="525" y="1310" text-anchor="middle" font-size="9.5" fill="#7f1d1d">(Completely isolated from POP2 / CUST2 &amp; SW1/2)</text>
+        </g>
 
         <!-- NOC / OFFICE ROUTER, MONITORING & OOB MGMT Container -->
+        <g class="scene-zone" data-groups="rtbh,mgt">
         <rect x="1625" y="1064" width="530" height="296" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
         <text x="1890" y="1084" text-anchor="middle" font-size="11.5" font-weight="700" fill="#5b21b6">NOC / OFFICE ROUTER (RTBH + MONITORING) &amp; DUAL-STACK OOB MGMT (10.100.100.0/24 | 2001:db8:100::/64)</text>
         <rect x="1642" y="1266" width="496" height="84" rx="6" fill="#ffffff" stroke="#475569" stroke-width="1"/>
@@ -1334,8 +1343,10 @@
         <text x="1652" y="1299" font-size="10" fill="#0f172a"><tspan font-weight="700">VRF Isolation:</tspan> Office Staff LAN (vrf-office) strictly separated from RTBH/Monitoring &amp; vrf-mgmt</text>
         <text x="1652" y="1315" font-size="10" fill="#0f172a"><tspan font-weight="700">All Devices OOB:</tspan> Every Router + OLT1/2 + IXP1/2-SW eth12 → MGT-CLOUD1–4 / NOC-SW (No Bridge, DHCP OFF)</text>
         <text x="1652" y="1331" font-size="10" fill="#0f172a"><tspan font-weight="700">Dual-Stack OOB:</tspan> v4 10.100.100.0/24 + v6 2001:db8:100::/64 (advertise=no); WinBox/SSH vrf-mgmt ONLY</text>
+        </g>
 
         <!-- Bottom-Left Policy & Chaos Testing Card -->
+        <g class="scene-zone" data-groups="none">
         <rect x="30" y="1064" width="320" height="270" rx="10" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
         <text x="44" y="1084" font-size="11.5" font-weight="700" fill="#0f172a">BGP Policy, Internal IS-IS &amp; Chaos Tests</text>
         <text x="44" y="1104" font-size="10" fill="#1e293b">• <tspan font-weight="700">Internal IS-IS L2:</tspan> Runs across ALL 20 AS10 routers (M:10/100/200)</text>
@@ -1350,6 +1361,7 @@
         <text x="44" y="1254" font-size="10" fill="#0f172a"><tspan font-weight="700">Chaos 3:</tspan> Cut SW1 → SW2 (M:10); SW1+SW2 offload down → Core M:200</text>
         <text x="44" y="1271" font-size="10" fill="#0f172a"><tspan font-weight="700">Chaos 4:</tspan> Trigger /32 RTBH/FS on OFFICE-RT → Drop at IIG + IXP + PNI + CDN</text>
         <text x="44" y="1288" font-size="10" fill="#0f172a"><tspan font-weight="700">Chaos 5:</tspan> OLT1 port flap + rogue RA → RA Guard + Syslog</text>
+        </g>
 
         <!-- In-Scene Top-Left Master IP Plan Button (Exact User Red-Box Spot — Zooms & Pans with Routers) -->
         <g id="ipPlanSceneBtn" transform="translate(42 32)">
@@ -4670,7 +4682,7 @@ document.querySelectorAll(".pill").forEach(btn => {
       svg.classList.remove("mgt-hidden");
       btnMgtToggle.classList.add("toggled");
     }
-    document.querySelectorAll(".node, .edge, .mgt-edge, .rtbh-overlay, .port-badge-group").forEach(el => {
+    document.querySelectorAll(".node, .edge, .mgt-edge, .rtbh-overlay, .port-badge-group, .scene-zone").forEach(el => {
       if (f === "all") {
         el.classList.remove("dimmed", "highlighted");
       } else {
