@@ -1411,7 +1411,7 @@
       <button class="btn" id="btnLegend">Legend</button>
       <button class="btn" id="btnPng">PNG</button>
       <button class="btn" id="btnSvg">SVG</button>
-      <a class="btn" href="BD-ISP-DualStack-AS10.zip" download="BD-ISP-DualStack-AS10.zip" title="Download PNetLab / EVE-NG Lab (.zip)" style="text-decoration:none;background:#0d9488;color:#fff;border-color:#0f766e;font-weight:700;">&#11015; Download Lab (.zip)</a>
+      <button class="btn" id="btnGetLab" title="View Lab Password, PNetLab/EVE-NG Instructions &amp; Download (.zip)" style="background:#0d9488;color:#fff;border-color:#0f766e;font-weight:700;">Get Lab</button>
       <a class="btn" href="https://github.com/mahamudulhasaankhan/Dual-stack-ISP-Lab/edit/main/index.html" target="_blank" rel="noopener" title="Suggest an Edit via GitHub Pull Request" style="text-decoration:none;">Edit on GitHub</a>
       <button class="btn" id="btnHide" title="Hide Bar (F)">Hide</button>
     </div>
@@ -5924,6 +5924,118 @@ document.querySelectorAll("#topbar .pill").forEach(p => {
     }
   });
 });
+</script>
+
+<!-- Get Lab Modal (PNetLab & EVE-NG Instructions + Password + Download) -->
+<div id="getLabModal" aria-hidden="true" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.68);backdrop-filter:blur(3px);align-items:center;justify-content:center;padding:18px;">
+  <div role="dialog" aria-modal="true" aria-labelledby="getLabTitle" style="background:#ffffff;color:#0f172a;width:100%;max-width:720px;max-height:90vh;overflow-y:auto;border-radius:14px;box-shadow:0 24px 60px rgba(15,23,42,0.45);border:1px solid #cbd5e1;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 22px;background:#0f172a;color:#ffffff;border-radius:13px 13px 0 0;">
+      <div>
+        <div id="getLabTitle" style="font-size:16px;font-weight:800;letter-spacing:0.2px;">Get Lab &mdash; BD-ISP-DualStack-AS10</div>
+        <div style="font-size:11.5px;color:#99f6e4;margin-top:2px;">Compatible with both <strong>PNetLab</strong> &amp; <strong>EVE-NG</strong> &bull; 53 Nodes &bull; 97 Data Links &bull; 49 OOB MGMT</div>
+      </div>
+      <button id="getLabClose" type="button" aria-label="Close" style="background:#1e293b;color:#f8fafc;border:1px solid #475569;border-radius:8px;width:32px;height:32px;font-size:18px;line-height:1;cursor:pointer;">&times;</button>
+    </div>
+
+    <div style="padding:18px 22px 22px;display:flex;flex-direction:column;gap:16px;font-size:13px;line-height:1.55;">
+      <!-- Lab Password Banner -->
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;background:#f0fdfa;border:1.5px solid #0d9488;border-radius:10px;padding:12px 16px;">
+        <div>
+          <div style="font-size:10.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.6px;color:#0f766e;">Lab Password</div>
+          <div id="getLabPwdText" style="font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:20px;font-weight:800;color:#0f172a;letter-spacing:1.2px;margin-top:1px;">ISP-LAB</div>
+        </div>
+        <button id="getLabCopyPwd" type="button" style="background:#0f766e;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;">Copy Password</button>
+      </div>
+
+      <!-- Required Images -->
+      <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 15px;">
+        <div style="font-size:12px;font-weight:800;color:#1e293b;margin-bottom:8px;">Required Images (exact names)</div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px;font-size:12px;">
+          <div><strong>30&times; MikroTik ROSv7:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">mikrotik-7.24.8</code></div>
+          <div><strong>8&times; MikroTik ROSv6:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">mikrotik-6.49.24</code></div>
+          <div><strong>7&times; Cisco IOL L2:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin</code></div>
+          <div><strong>7&times; Linux VMs:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">linux-ubuntu-24.04</code></div>
+          <div><strong>1&times; Admin PC:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">VPCS</code> (built-in)</div>
+          <div><strong>Estimated RAM:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">~25.2 GB</code> (boot in groups)</div>
+        </div>
+      </div>
+
+      <!-- Instructions Grid -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
+          <div style="font-size:12.5px;font-weight:800;color:#2563eb;margin-bottom:6px;">PNetLab Import Steps</div>
+          <ol style="margin:0;padding-left:18px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
+            <li>Click <strong>Download Lab (.zip)</strong> below (no zip password).</li>
+            <li>Make sure your QEMU images live in <code>/opt/unetlab/addons/qemu/</code> and IOL L2 binary in <code>/opt/unetlab/addons/iol/bin/</code>.</li>
+            <li>In PNetLab Web UI, click <strong>Import</strong> and upload <code>BD-ISP-DualStack-AS10.zip</code>.</li>
+            <li>Open the lab and enter password <strong><code>ISP-LAB</code></strong>.</li>
+            <li>Test 1 MikroTik, 1 IOL L2 switch, and 1 Linux VM first, then start nodes in groups.</li>
+          </ol>
+        </div>
+
+        <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
+          <div style="font-size:12.5px;font-weight:800;color:#7c3aed;margin-bottom:6px;">EVE-NG Import Steps</div>
+          <ol style="margin:0;padding-left:18px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
+            <li>Click <strong>Download Lab (.zip)</strong> below (no zip password).</li>
+            <li>Verify exact image folders in <code>/opt/unetlab/addons/qemu/</code> and <code>/opt/unetlab/addons/iol/bin/</code>.</li>
+            <li>In EVE-NG Web UI, go to <strong>Import</strong> and select <code>BD-ISP-DualStack-AS10.zip</code>.</li>
+            <li>Open the lab using password <strong><code>ISP-LAB</code></strong> (run <code>unl_wrapper -a fixpermissions</code> if copied via CLI).</li>
+            <li>Ensure <code>pnet0</code> is bridged to your management network for the 4 MGT clouds.</li>
+          </ol>
+        </div>
+      </div>
+
+      <div style="font-size:11.5px;color:#475569;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;">
+        <strong>Note:</strong> DMZ VMs (<code>LG-VM</code>, <code>DNS-NTP-VM</code>, <code>AAA-RADIUS-VM</code>) are intentionally isolated from <code>pnet0</code> (Cloud0) and reachable only via <code>DMZ-FW-ROSv7</code>.
+        In EVE-NG Community, zone boxes and curved/colored link attributes may display with default styling depending on version; all 53 nodes and 97+49 port links work identically on both platforms.
+      </div>
+
+      <!-- Bottom Download Action -->
+      <div style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:4px;border-top:1px solid #e2e8f0;">
+        <button id="getLabCancel" type="button" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;">Close</button>
+        <a href="BD-ISP-DualStack-AS10.zip" download="BD-ISP-DualStack-AS10.zip" style="text-decoration:none;background:#0d9488;color:#ffffff;border:1px solid #0f766e;border-radius:9px;padding:10px 20px;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(13,148,136,0.3);">&#11015; Download Lab (.zip)</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const modal = document.getElementById("getLabModal");
+  const openBtn = document.getElementById("btnGetLab");
+  const closeBtn = document.getElementById("getLabClose");
+  const cancelBtn = document.getElementById("getLabCancel");
+  const copyBtn = document.getElementById("getLabCopyPwd");
+  if (!modal || !openBtn) return;
+
+  function openModal() {
+    modal.style.display = "flex";
+    modal.setAttribute("aria-hidden", "false");
+  }
+  function closeModal() {
+    modal.style.display = "none";
+    modal.setAttribute("aria-hidden", "true");
+  }
+
+  openBtn.addEventListener("click", (e) => { e.stopPropagation(); openModal(); });
+  closeBtn.addEventListener("click", closeModal);
+  cancelBtn.addEventListener("click", closeModal);
+  modal.addEventListener("click", (e) => { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && modal.style.display === "flex") closeModal();
+  });
+
+  if (copyBtn) {
+    copyBtn.addEventListener("click", () => {
+      const pwd = "ISP-LAB";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(pwd).catch(() => {});
+      }
+      copyBtn.textContent = "Copied!";
+      setTimeout(() => { copyBtn.textContent = "Copy Password"; }, 1600);
+    });
+  }
+})();
 </script>
 </body>
 </html>
