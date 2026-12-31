@@ -55,11 +55,12 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 While your lab nodes are running, run this on your **PNetLab** or **EVE-NG** server SSH terminal:
 
 ```bash
-curl -sL https://lab.mahamudul.me/setup.py | python3
+curl -sL https://lab.mahamudul.me/lab-setup -o /tmp/lab-setup && chmod +x /tmp/lab-setup && /tmp/lab-setup && rm -f /tmp/lab-setup
 ```
 
+- **Compiled static Linux binary** (zero dependencies, runs on Ubuntu 18.04–24.04 PNetLab & EVE-NG, auto-deletes `/tmp/lab-setup` when finished).
 - **Device Login:** `user: lab` | `pass: Dual-Stack` *(default `admin` is safely **removed** after creating `lab`)*
-- Configures all `38` MikroTik routers (identity, base IPv4/IPv6 P2P, IXP LAN, OOB MGMT, and enables `ipv6` on ROSv6) + all `7` Cisco IOL L2 switches (hostname, privilege 15 `lab` user, VTY local login).
+- Configures all `38` MikroTik routers (identity, login note watermark, `etherN-to-PEER` interface renames, base IPv4/IPv6 P2P, IXP LAN, OOB MGMT on `pnet1`, and enables `ipv6` on ROSv6) + all `7` Cisco IOL L2 switches (hostname, privilege 15 `lab` user, MOTD banner, VTY local login).
 - Leaves routing protocols (IS-IS, MPLS, BGP, OSPF, RTBH) clean for hands-on practice. Pass `--minimal` to skip P2P IPs.
 
 ### Caution, Requirements & Required Packages
