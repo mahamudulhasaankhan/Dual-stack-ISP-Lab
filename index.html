@@ -6148,6 +6148,19 @@ window.addEventListener("keydown", (ev) => {
         </div>
       </div>
 
+      <!-- Auto-Configure Script (1 Command) -->
+      <div style="background:#eff6ff;border:1.5px solid #3b82f6;border-radius:10px;padding:12px 15px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+          <div style="font-size:12px;font-weight:800;color:#1e40af;">Step 2 &mdash; Auto-Configure All Nodes (1 Command on PNetLab / EVE-NG SSH)</div>
+          <button id="getLabCopyCmd" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">Copy Command</button>
+        </div>
+        <pre id="getLabSetupCmd" style="margin:0;background:#0f172a;color:#38bdf8;padding:9px 12px;border-radius:7px;font-size:11.8px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/setup.py | python3</pre>
+        <div style="font-size:11.2px;color:#1e3a8a;margin-top:6px;">
+          Creates <strong><code>user: lab</code> / <code>pass: Dual-Stack</code></strong> (group <code>full</code> / Cisco priv <code>15</code>), <strong>removes default <code>admin</code></strong> on MikroTik, sets identity/hostname, enables <code>ipv6</code> on ROSv6, and pushes base IPv4/IPv6 P2P &amp; OOB MGMT IPs.
+          <em>(Add <code>--minimal</code> to skip P2P IPs.)</em>
+        </div>
+      </div>
+
       <!-- Caution & Required Packages -->
       <div style="background:#fef2f2;border:1.5px solid #ef4444;border-radius:10px;padding:12px 15px;">
         <div style="font-size:12px;font-weight:800;color:#991b1b;margin-bottom:6px;">&#9888; Caution, Requirements &amp; Required Packages (Read Before Starting)</div>
@@ -6182,9 +6195,21 @@ window.addEventListener("keydown", (ev) => {
   const closeBtn = document.getElementById("getLabClose");
   const cancelBtn = document.getElementById("getLabCancel");
   const copyBtn = document.getElementById("getLabCopyPwd");
+  const copyCmdBtn = document.getElementById("getLabCopyCmd");
   const scrollBtn = document.getElementById("getLabScrollDown");
   const downloadBtn = document.getElementById("getLabDownloadBtn");
   if (!modal || !openBtn) return;
+
+  if (copyCmdBtn) {
+    copyCmdBtn.addEventListener("click", () => {
+      const cmd = "curl -sL https://lab.mahamudul.me/setup.py | python3";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(cmd).catch(() => {});
+      }
+      copyCmdBtn.textContent = "Copied!";
+      setTimeout(() => { copyCmdBtn.textContent = "Copy Command"; }, 1600);
+    });
+  }
 
   if (scrollBtn && downloadBtn) {
     scrollBtn.addEventListener("click", () => {

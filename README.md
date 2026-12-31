@@ -50,6 +50,18 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 5. Ensure `pnet0` is bridged to your management network for the 4 `MGT-CLOUD` nodes.
 6. Test booting 1 MikroTik, 1 Cisco IOL L2 switch, and 1 Linux VM first, then start the remaining nodes in groups of **10–12**.
 
+### Auto-Configure Nodes (1 Command)
+
+While your lab nodes are running, run this on your **PNetLab** or **EVE-NG** server SSH terminal:
+
+```bash
+curl -sL https://lab.mahamudul.me/setup.py | python3
+```
+
+- **Device Login:** `user: lab` | `pass: Dual-Stack` *(default `admin` is safely **removed** after creating `lab`)*
+- Configures all `38` MikroTik routers (identity, base IPv4/IPv6 P2P, IXP LAN, OOB MGMT, and enables `ipv6` on ROSv6) + all `7` Cisco IOL L2 switches (hostname, privilege 15 `lab` user, VTY local login).
+- Leaves routing protocols (IS-IS, MPLS, BGP, OSPF, RTBH) clean for hands-on practice. Pass `--minimal` to skip P2P IPs.
+
 ### Caution, Requirements & Required Packages
 
 > **Before configuring IPv6 on RouterOS v6:** The `ipv6` package is **disabled (`X`) by default** on `mikrotik-6.49.24` (8 nodes). Enable it and reboot on all 8 v6 routers:
