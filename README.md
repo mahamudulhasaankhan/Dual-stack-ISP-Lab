@@ -27,7 +27,7 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 - **Nodes:** `53` total (`38` MikroTik CHR + `7` Cisco IOL L2 + `7` Linux + `1` VPCS)
 - **Data Links:** `97` P2P / IXP / DMZ / Access links (styled with HTML colors, dashed/Flowchart routing & labels)
 - **OOB Management:** `49` links across `4` separate `pnet1` (`Cloud1`) zone clouds (`MGT-CLOUD1..4`) — Host PC: `10.100.100.1/24` | `2001:db8:100::1/64`; DMZ VMs are strictly excluded
-- **Total Allocated RAM:** **`~17.5 GB`** (`17,920 MB`)
+- **Total Allocated RAM:** **`~17.8 GB`** (`18,176 MB`)
 
 | Platform / Role | Count | Exact Image Name | RAM / Node | Total RAM |
 |---|---|---|---|---|
@@ -97,4 +97,4 @@ free -h
 ## Notes
 
 - **Startup configs** are not bundled inside the `.unl` archive; use the topology and Master IP Plan on [lab.mahamudul.me](https://lab.mahamudul.me) to configure and verify step by step.
-- In **EVE-NG Community**, colored zone boxes and Flowchart/dashed link attributes may fall back to default rendering depending on version; all 53 nodes and 97 + 49 port mappings work identically on both platforms.
+- In **EVE-NG Community**, colored zone boxes and Flowchart/dashed link attributes may fall back to default rendering depending on version; all 54 nodes and 98 + 50 port mappings work identically on both platforms.
