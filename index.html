@@ -227,6 +227,11 @@
     stroke-width: 3px;
     stroke-linejoin: round;
   }
+  /* Hide RTBH logical overlay in default All view (shows when RTBH filter is active) — matches clean .unl view */
+  #rtbhOverlayLayer .rtbh-overlay:not(.highlighted) {
+    opacity: 0;
+    pointer-events: none;
+  }
   body.dark-theme .edge text,
   body.dark-theme .mgt-edge text {
     stroke: #0b1120 !important;
@@ -3518,10 +3523,21 @@ function drawEdge(parent, e, cssClass="edge") {
   let allPts = [p0, p1];
   let d = "";
   if (cssClass === "mgt-edge" || !uStyle) {
+    allPts = [p0, p1];
     d = `M${p0[0]} ${p0[1]} L${p1[0]} ${p1[1]}`;
+  } else if (cssClass === "rtbh-overlay") {
+    allPts = [p0, ...(e.pts || []), p1];
+    d = allPts.map((pt, idx) => (idx === 0 ? "M" : "L") + pt[0] + " " + pt[1]).join(" ");
   } else if (uStyle[0] === "Flowchart") {
-    const midY = Math.round((p0[1] + p1[1]) / 2);
-    allPts = [p0, [p0[0], midY], [p1[0], midY], p1];
+    // True 90-degree orthogonal routing matching PNetLab jsPlumb Flowchart
+    const dx = Math.abs(p1[0] - p0[0]), dy = Math.abs(p1[1] - p0[1]);
+    if (dx > dy) {
+      const midX = Math.round((p0[0] + p1[0]) / 2);
+      allPts = [p0, [midX, p0[1]], [midX, p1[1]], p1];
+    } else {
+      const midY = Math.round((p0[1] + p1[1]) / 2);
+      allPts = [p0, [p0[0], midY], [p1[0], midY], p1];
+    }
     d = allPts.map((pt, idx) => (idx === 0 ? "M" : "L") + pt[0] + " " + pt[1]).join(" ");
   } else if (uStyle[0] === "Bezier") {
     const curv = (uStyle[1] || 0) * 0.8;
@@ -3530,6 +3546,7 @@ function drawEdge(parent, e, cssClass="edge") {
     allPts = [p0, [cx, cy], p1];
     d = `M${p0[0]} ${p0[1]} Q${cx} ${cy} ${p1[0]} ${p1[1]}`;
   } else {
+    allPts = [p0, p1];
     d = `M${p0[0]} ${p0[1]} L${p1[0]} ${p1[1]}`;
   }
 
