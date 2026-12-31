@@ -50,9 +50,19 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 5. Ensure `pnet0` is bridged to your management network for the 4 `MGT-CLOUD` nodes.
 6. Test booting 1 MikroTik, 1 Cisco IOL L2 switch, and 1 Linux VM first, then start the remaining nodes in groups of **10–12**.
 
-### Running on a 16 GB RAM Host
+### Caution, Requirements & Required Packages
 
-On **PNetLab**, verify **UKSM** is enabled (`1`) and add swap headroom (`swappiness=10`) so all 53 nodes run comfortably:
+> **Before configuring IPv6 on RouterOS v6:** The `ipv6` package is **disabled (`X`) by default** on `mikrotik-6.49.24` (8 nodes). Enable it and reboot on all 8 v6 routers:
+> ```routeros
+> /system package enable ipv6
+> /system reboot
+> ```
+> Also verify `mpls` and `routing` packages are enabled on v6. On **RouterOS v7** (`mikrotik-7.24.8`), IPv6/MPLS/Routing/BFD are built-in.
+
+- **Host Specs:** Minimum **16 GB RAM** (with `UKSM=1`, `12–16 GB` Swap & `vm.swappiness=10`), **4+ vCPUs**, and **30–40 GB** free disk (`32 GB+` RAM recommended for zero-swap comfort).
+- **Linux VMs:** Use **CLI-only Debian 12 minimal** (no GUI) to stay within the `256 / 512 / 1024 MB` RAM profile.
+- **NIC Driver:** `virtio-net-pci` is pre-set on all 45 QEMU nodes for lower CPU overhead (fallback to `e1000` only if an older image lacks virtio).
+- **Running on a 16 GB Host:** Verify **UKSM** is enabled (`1`) and check swap headroom before booting in groups of **10–12**:
 
 ```bash
 cat /sys/kernel/mm/uksm/run
