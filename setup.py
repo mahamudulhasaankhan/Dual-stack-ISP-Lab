@@ -148,18 +148,42 @@ P2P_EDGES = [
 ]
 
 
+def _clean_if_suffix(desc: str, is_src: bool = True) -> str:
+    """Turn 'ISP4<->TR1' into 'to-TR1' (for src) or 'to-ISP4' (for dst)."""
+    if "<->" in desc:
+        a, b = desc.split("<->", 1)
+        peer = b if is_src else a
+        return f"to-{re.sub(r'[^A-Za-z0-9-]+', '-', peer).strip('-')}"
+    return re.sub(r"[^A-Za-z0-9-]+", "-", desc).strip("-")
+
+
 def build_mikrotik_ip_map():
+    """Returns dict[node_name] -> list of (default_if, new_if_name, v4, v6, comment)."""
     ip_map = {}
     for name, v4 in OOB_MGMT_V4.items():
         octet = v4.split("/")[0].split(".")[-1]
         ip_map.setdefault(name, []).append(
-            ("ether12", v4, f"2001:db8:100::{octet}/64", "OOB MGMT pnet0")
+            ("ether12", "ether12-OOB-MGMT", v4, f"2001:db8:100::{octet}/64", "OOB MGMT pnet0")
         )
     for name, items in IXP_LAN_IPS.items():
-        ip_map.setdefault(name, []).extend(items)
+        for ifname, v4, v6, desc in items:
+            suffix = _clean_if_suffix(desc)
+            if suffix.startswith("DMZ-GW-"):
+                suffix = "DMZ-" + suffix[len("DMZ-GW-"):]
+            elif suffix == "BDIX-IXP-LAN":
+                suffix = "BDIX-IXP"
+            elif suffix == "NIX-IXP-LAN":
+                suffix = "NIX-IXP"
+            ip_map.setdefault(name, []).append(
+                (ifname, f"{ifname}-{suffix}", v4, v6, desc)
+            )
     for idx, (s, sif, t, tif, desc) in enumerate(P2P_EDGES, start=1):
-        ip_map.setdefault(s, []).append((sif, f"10.10.{idx}.1/30", f"2001:db8:10:{idx}::1/126", desc))
-        ip_map.setdefault(t, []).append((tif, f"10.10.{idx}.2/30", f"2001:db8:10:{idx}::2/126", desc))
+        ip_map.setdefault(s, []).append(
+            (sif, f"{sif}-{_clean_if_suffix(desc, True)}", f"10.10.{idx}.1/30", f"2001:db8:10:{idx}::1/126", desc)
+        )
+        ip_map.setdefault(t, []).append(
+            (tif, f"{tif}-{_clean_if_suffix(desc, False)}", f"10.10.{idx}.2/30", f"2001:db8:10:{idx}::2/126", desc)
+        )
     return ip_map
 
 
@@ -322,17 +346,16 @@ def configure_mikrotik(name: str, host: str, port: int, ip_entries, minimal: boo
                 rebooted = True
                 return "OK + REBOOTING (ROSv6 ipv6 enabled - re-run once booted for IPv6 IPs)"
 
-        # Step 7: Apply base IPv4 & IPv6 interface addresses (unless --minimal)
+        # Step 7: Rename interfaces using default-name (idempotent!) & apply base IPv4/IPv6
         if not minimal and ip_entries:
-            for ifname, v4, v6, desc in ip_entries:
-                if desc:
-                    tn.send(f'/interface set [find name="{ifname}"] comment="{desc}"')
-                    tn.read_until([r"\]\s*>"], timeout=4.0)
+            for default_if, new_if, v4, v6, desc in ip_entries:
+                tn.send(f'/interface ethernet set [find default-name="{default_if}"] name="{new_if}" comment="{desc}"')
+                tn.read_until([r"\]\s*>"], timeout=4.0)
                 if v4:
-                    tn.send(f'/ip address add address={v4} interface={ifname} comment="{desc}"')
+                    tn.send(f'/ip address add address={v4} interface="{new_if}" comment="{desc}"')
                     tn.read_until([r"\]\s*>"], timeout=4.0)
                 if v6:
-                    tn.send(f'/ipv6 address add address={v6} interface={ifname} advertise=no comment="{desc}"')
+                    tn.send(f'/ipv6 address add address={v6} interface="{new_if}" advertise=no comment="{desc}"')
                     tn.read_until([r"\]\s*>"], timeout=4.0)
 
         return "OK (admin removed, user=lab)" if not rebooted else "OK"
