@@ -45,8 +45,7 @@
     pointer-events: auto;
     width: 152px;
     height: 100%;
-    background: rgba(15, 23, 42, 0.94);
-    backdrop-filter: blur(10px);
+    background: transparent;
     display: flex;
     flex-direction: column;
     align-items: stretch;
@@ -54,30 +53,29 @@
     gap: 7px;
     padding: 12px 10px;
     overflow-y: auto;
-    box-shadow: 0 0 24px rgba(15, 23, 42, 0.25);
+    border: none;
+    box-shadow: none;
   }
-  .bar-group.bar-left {
-    border-right: 1px solid #1e293b;
-  }
+  .bar-group.bar-left,
   .bar-group.bar-right {
-    border-left: 1px solid #1e293b;
+    border: none;
   }
   .brand {
     font-weight: 800;
     font-size: 11px;
-    color: #94a3b8;
+    color: #475569;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     text-align: center;
     padding: 2px 0 6px;
-    border-bottom: 1px solid #1e293b;
+    border-bottom: 1px solid #e2e8f0;
     margin-bottom: 2px;
     white-space: nowrap;
   }
   .pill, .btn {
-    border: 1px solid #334155;
-    background: #1e293b;
-    color: #e2e8f0;
+    border: 1px solid #cbd5e1;
+    background: #f8fafc;
+    color: #0f172a;
     border-radius: 7px;
     padding: 0 8px;
     height: 36px;
@@ -95,18 +93,52 @@
     text-overflow: ellipsis;
     text-decoration: none;
     flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
   }
-  .bar-hide-btn {
+  .bar-hide-btn,
+  .bar-theme-btn {
     margin-top: auto;
-    height: 30px !important;
-    font-size: 10.5px !important;
-    opacity: 0.85;
+    height: 32px !important;
+    font-size: 10.8px !important;
+    font-weight: 700 !important;
   }
-  .pill:hover, .btn:hover { background: #334155; color: #ffffff; border-color: #475569; }
-  .pill.active { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
-  .pill.upstream.active { background: #dc2626; border-color: #ef4444; }
-  .pill.isis.active { background: #0284c7; border-color: #38bdf8; }
-  .pill.bypass.active { background: #0d9488; border-color: #14b8a6; }
+  .pill:hover, .btn:hover { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
+  .pill.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
+  .pill.upstream.active { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
+  .pill.isis.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
+  .pill.bypass.active { background: #0d9488; border-color: #0f766e; color: #ffffff; }
+
+  /* Dark Mode Theme */
+  body.dark-theme,
+  body.dark-theme #app,
+  body.dark-theme #viewport {
+    background: #020617 !important;
+    color: #f8fafc;
+  }
+  body.dark-theme .brand {
+    color: #94a3b8;
+    border-bottom-color: #1e293b;
+  }
+  body.dark-theme .pill,
+  body.dark-theme .btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  }
+  body.dark-theme .pill:hover,
+  body.dark-theme .btn:hover {
+    background: #334155;
+    border-color: #475569;
+    color: #ffffff;
+  }
+  body.dark-theme .pill.active { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
+  body.dark-theme .pill.upstream.active { background: #dc2626; border-color: #ef4444; color: #ffffff; }
+  body.dark-theme .pill.isis.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+  body.dark-theme .pill.bypass.active { background: #0d9488; border-color: #14b8a6; color: #ffffff; }
+  body.dark-theme #topo {
+    filter: invert(0.92) hue-rotate(180deg);
+  }
   #mainContent {
     margin-left: 152px;
     margin-right: 152px;
@@ -133,15 +165,8 @@
       overflow-y: hidden;
       padding: 6px 8px;
       gap: 6px;
+      background: transparent;
       -webkit-overflow-scrolling: touch;
-    }
-    .bar-group.bar-left {
-      border-right: none;
-      border-bottom: 1px solid #1e293b;
-    }
-    .bar-group.bar-right {
-      border-left: none;
-      border-top: 1px solid #1e293b;
     }
     .brand { display: none; }
     .pill, .btn {
@@ -151,10 +176,11 @@
       padding: 0 10px;
       font-size: 10.8px;
     }
-    .bar-hide-btn {
+    .bar-hide-btn,
+    .bar-theme-btn {
       margin-top: 0;
       height: 32px !important;
-      min-width: 68px;
+      min-width: 78px;
     }
     #mainContent {
       margin-left: 0;
@@ -1503,6 +1529,7 @@
       <button class="pill isis" data-filter="isis">IS-IS L2 (AS10)</button>
       <button class="pill dmz" data-filter="dmz">DMZ &amp; Services</button>
       <button class="pill rtbh" data-filter="rtbh">RTBH / FlowSpec</button>
+      <button class="btn bar-theme-btn" id="btnThemeToggle" title="Toggle Light / Dark Mode">&#127769; Dark</button>
     </div>
     <div class="bar-group bar-right">
       <span class="brand">Tools &amp; View</span>
@@ -6033,6 +6060,24 @@ window.addEventListener("keydown", (ev) => {
       }
       copyBtn.textContent = "Copied!";
       setTimeout(() => { copyBtn.textContent = "Copy Password"; }, 1600);
+    });
+  }
+
+  // Light / Dark theme toggle (persisted in localStorage)
+  const themeBtn = document.getElementById("btnThemeToggle");
+  function applyTheme(mode) {
+    const isDark = mode === "dark";
+    document.body.classList.toggle("dark-theme", isDark);
+    if (themeBtn) themeBtn.innerHTML = isDark ? "&#9728; Light" : "&#127769; Dark";
+  }
+  let savedTheme = "light";
+  try { savedTheme = localStorage.getItem("isp_lab_theme") || "light"; } catch (e) {}
+  applyTheme(savedTheme);
+  if (themeBtn) {
+    themeBtn.addEventListener("click", () => {
+      const next = document.body.classList.contains("dark-theme") ? "light" : "dark";
+      applyTheme(next);
+      try { localStorage.setItem("isp_lab_theme", next); } catch (e) {}
     });
   }
 })();
