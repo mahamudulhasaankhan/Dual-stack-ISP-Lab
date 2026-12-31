@@ -2376,19 +2376,19 @@
               <div class="step-head">
                 <div class="step-badge-wrap">
                   <span class="step-num">PHASE 2</span>
-                  <span class="step-title">Dual-Stack Loopbacks (<code>lo0</code>) &amp; Point-to-Point (<code>/30</code> &amp; <code>/126</code>) Addressing</span>
+                  <span class="step-title">Dual-Stack Loopbacks (<code>loopback0</code>) &amp; Point-to-Point (<code>/30</code> &amp; <code>/126</code>) Addressing</span>
                 </div>
                 <span class="step-target">All AS10 &amp; External Routers</span>
               </div>
               <div class="step-why">Why Second: IS-IS, MPLS LDP, BFD, ebong iBGP/eBGP peering-er foundation holo clean Loopback ebong P2P link IP।</div>
               <ul class="lm-cov-list">
-                <li><strong>2.1 Loopback Bridge (<code>lo0</code>):</strong> Shob router-e <code>lo0</code> bridge banano; AS10 internal router-e <code>10.99.99.1–22/32</code> + <code>2001:db8:99::1–22/128</code>, ar external router-e <code>10.99.99.25–94/32</code> + <code>2001:db8:99::25–94/128</code> bosano।</li>
+                <li><strong>2.1 Loopback Bridge (<code>loopback0</code>):</strong> Shob router-e <code>loopback0</code> bridge banano; AS10 internal router-e <code>10.99.99.1–22/32</code> + <code>2001:db8:99::1–22/128</code>, ar external router-e <code>10.99.99.25–94/32</code> + <code>2001:db8:99::25–94/128</code> bosano।</li>
                 <li><strong>2.2 Core &amp; Offload P2P Links:</strong> Prottek physical interface-e (diagram-er exact port map onujayi <code>eth1..eth15</code>) dual-stack <code>10.10.x.y/30</code> ebong <code>2001:db8:10:x::y/126</code> bosano + MTU <code>9000</code> (MPLS label overhead-er jonno)।</li>
                 <li><strong>2.3 External eBGP &amp; IXP Links:</strong> <code>IIG1–3</code>, <code>IXP1-SW (10.70.0.0/24)</code>, <code>IXP2-SW (10.80.0.0/24)</code>, <code>PNI</code>, o <code>CDN</code> P2P IP bosano।</li>
               </ul>
-              <div class="step-cli">/interface bridge add name=lo0
-/ip address add address=10.99.99.3/32 interface=lo0
-/ipv6 address add address=2001:db8:99::3/128 interface=lo0 advertise=no
+              <div class="step-cli">/interface bridge add name=loopback0
+/ip address add address=10.99.99.3/32 interface=loopback0
+/ipv6 address add address=2001:db8:99::3/128 interface=loopback0 advertise=no
 /ip address add address=10.10.21.1/30 interface=ether3
 /ipv6 address add address=2001:db8:10:21::1/126 interface=ether3 advertise=no</div>
             </div>
@@ -2405,11 +2405,11 @@
               <div class="step-why">Why Third: Before running BGP, all AS10 routers must have full Loopback reachability and active MPLS label-switched paths (LSPs).</div>
               <ul class="lm-cov-list">
                 <li><strong>3.1 IS-IS Level-2 Instance:</strong> Enable IS-IS area <code>49.0001</code> Level-2 across all 20 AS10 routers (<code>IIG-GW1/2</code>, <code>CORE1/2</code>, <code>RR1/2</code>, <code>AGGR1/2</code>, <code>OFFLOAD-SW1/2</code>, <code>CDN1/2</code>, <code>PNI-RT1/2</code>, <code>IX-RT1/2</code>, <code>POP1/2</code>, <code>BNG1/2</code>, <code>OFFICE-RT</code>).</li>
-                <li><strong>3.2 Metric Engineering &amp; BFD:</strong> Keep <code>lo0</code> passive; set <strong>Metric 10</strong> on Plane B (<code>OFFLOAD-SW1/2</code>), <strong>Metric 100</strong> on Plane A (<code>CORE1/2</code>), and <strong>Metric 200</strong> on the <code>CORE2 ↔ OFFLOAD-SW2</code> failover link with <code>BFD (100ms × 3)</code> on all P2P links.</li>
-                <li><strong>3.3 MPLS LDP:</strong> Enable <code>MPLS LDP</code> on <code>CORE1/2</code> and all PE routers (<code>lsr-id=lo0</code>, <code>transport-address=lo0</code>).</li>
+                <li><strong>3.2 Metric Engineering &amp; BFD:</strong> Keep <code>loopback0</code> passive; set <strong>Metric 10</strong> on Plane B (<code>OFFLOAD-SW1/2</code>), <strong>Metric 100</strong> on Plane A (<code>CORE1/2</code>), and <strong>Metric 200</strong> on the <code>CORE2 ↔ OFFLOAD-SW2</code> failover link with <code>BFD (100ms × 3)</code> on all P2P links.</li>
+                <li><strong>3.3 MPLS LDP:</strong> Enable <code>MPLS LDP</code> on <code>CORE1/2</code> and all PE routers (<code>lsr-id=loopback0</code>, <code>transport-address=loopback0</code>).</li>
               </ul>
               <div class="step-cli">/routing isis instance add name=isis-core areas=49.0001 system-id=0000.0000.0003
-/routing isis interface-template add instance=isis-core interfaces=lo0 passive=yes levels=l2
+/routing isis interface-template add instance=isis-core interfaces=loopback0 passive=yes levels=l2
 /routing isis interface-template add instance=isis-core interfaces=ether1,ether2,ether3 point-to-point=yes levels=l2 metric=100 bfd=yes
 /mpls ldp set enabled=yes lsr-id=10.99.99.3 transport-addresses=10.99.99.3</div>
             </div>
@@ -2971,10 +2971,10 @@ echo "User-Name=sub1,Mikrotik-Rate-Limit=50M/50M" | radclient -x 10.99.99.20:379
               </tr>
               <tr>
                 <td><span class="ipm-badge" style="background:#ede9fe;color:#6d28d9;">UNDERLAY &amp; OOB</span></td>
-                <td><strong>All Managed Devices</strong><br><code>lo0</code> &amp; <code>ether12</code></td>
+                <td><strong>All Managed Devices</strong><br><code>loopback0</code> &amp; <code>ether12</code></td>
                 <td>Lo: <code>10.99.99.0/24</code> (<code>/32</code>)<br>OOB: <code>10.100.100.0/24</code></td>
                 <td>Lo: <code>2001:db8:99::/64</code> (<code>/128</code>)<br>OOB: <code>2001:db8:100::/64</code></td>
-                <td><code>lo0</code> in IS-IS L2 + LDP; OOB strictly locked in <code>vrf-mgmt</code> (<code>advertise=no</code>).</td>
+                <td><code>loopback0</code> in IS-IS L2 + LDP; OOB strictly locked in <code>vrf-mgmt</code> (<code>advertise=no</code>).</td>
               </tr>
               <tr>
                 <td><span class="ipm-badge" style="background:#f3e8ff;color:#581c87;">RTBH / FLOWSPEC</span></td>
@@ -4587,14 +4587,14 @@ WinBox / SSH Targets:
     lines.push(`# === ${n.title} (${n.os} | ${n.asn}) — DIRECT PASTE-READY CONFIG ===`);
     if (svc) lines.push(`# Simulated Live Service: ${svc.name} -> ${svc.examples}`);
 
-    lines.push(`\n# [1] Identity, OOB Management (${sIfMgmt}) & Router Loopback (lo0)`);
+    lines.push(`\n# [1] Identity, OOB Management (${sIfMgmt}) & Router Loopback (loopback0)`);
     lines.push(`/system identity set name=${n.title}`);
     lines.push(`/ip dhcp-client disable [find]`);
     lines.push(`/ip address add address=${n.mgtIp} interface=${sIfMgmt}`);
     lines.push(`/ipv6 address add address=${n.mgtIp6} interface=${sIfMgmt} advertise=no`);
-    lines.push(`/interface bridge add name=lo0`);
-    lines.push(`/ip address add address=${n.lo} interface=lo0`);
-    lines.push(`/ipv6 address add address=${n.lo6} interface=lo0 advertise=no`);
+    lines.push(`/interface bridge add name=loopback0`);
+    lines.push(`/ip address add address=${n.lo} interface=loopback0`);
+    lines.push(`/ipv6 address add address=${n.lo6} interface=loopback0 advertise=no`);
 
     if (svc) {
       const svcIp4 = svc.v4Lo.split("/")[0];
@@ -4738,12 +4738,12 @@ WinBox / SSH Targets:
     return lines.join("\n");
   }
 
-  // Phase 2: Loopback (lo0) + Optional Service Loopback (lo-svc) + P2P /30 & /126
-  lines.push(`\n# [Phase 2] Dual-Stack Loopback (lo0) & /30 + /126 P2P Addressing`);
+  // Phase 2: Loopback (loopback0) + Optional Service Loopback (lo-svc) + P2P /30 & /126
+  lines.push(`\n# [Phase 2] Dual-Stack Loopback (loopback0) & /30 + /126 P2P Addressing`);
   if (n.lo && n.lo.includes("/32")) {
-    lines.push(`/interface bridge add name=lo0`);
-    lines.push(`/ip address add address=${n.lo} interface=lo0`);
-    if (n.lo6 && n.lo6.includes("/128")) lines.push(`/ipv6 address add address=${n.lo6} interface=lo0 advertise=no`);
+    lines.push(`/interface bridge add name=loopback0`);
+    lines.push(`/ip address add address=${n.lo} interface=loopback0`);
+    if (n.lo6 && n.lo6.includes("/128")) lines.push(`/ipv6 address add address=${n.lo6} interface=loopback0 advertise=no`);
   }
 
   // Live Service Simulation (lo-svc + Dual-Stack DST-NAT -> Ping ANY IP inside the advertised prefix!)
@@ -4764,12 +4764,12 @@ WinBox / SSH Targets:
     lines.push(`/ipv6 firewall nat add chain=dstnat dst-address=${svc.v6Adv} dst-address-type=!local action=dst-nat to-address=${svcIp6}/128 comment="SIMULATE-ANY-IP-V6"`);
   }
   if (n.id === "iiggw1") {
-    lines.push(`/ip address add address=10.10.0.1/32 interface=lo0 comment="AS10-OWN-PING-TEST-GW1"`);
+    lines.push(`/ip address add address=10.10.0.1/32 interface=loopback0 comment="AS10-OWN-PING-TEST-GW1"`);
     lines.push(`/ip route add dst-address=10.10.0.0/22 blackhole comment="AS10-AGGREGATE-V4"`);
     lines.push(`/ipv6 route add dst-address=2001:db8:10::/48 blackhole comment="AS10-AGGREGATE-V6"`);
   }
   if (n.id === "iiggw2") {
-    lines.push(`/ip address add address=10.10.0.2/32 interface=lo0 comment="AS10-OWN-PING-TEST-GW2"`);
+    lines.push(`/ip address add address=10.10.0.2/32 interface=loopback0 comment="AS10-OWN-PING-TEST-GW2"`);
     lines.push(`/ip route add dst-address=10.10.0.0/22 blackhole comment="AS10-AGGREGATE-V4"`);
     lines.push(`/ipv6 route add dst-address=2001:db8:10::/48 blackhole comment="AS10-AGGREGATE-V6"`);
   }
@@ -4796,7 +4796,7 @@ WinBox / SSH Targets:
 
     lines.push(`\n# [Phase 3] Internal IS-IS Level-2 Underlay + BFD (<300ms) + MPLS LDP`);
     lines.push(`/routing isis instance add name=isis-core afi=ip,ipv6 areas=49.0001 system-id=0000.0000.${sysNum} disabled=no`);
-    lines.push(`/routing isis interface-template add instance=isis-core interfaces=lo0 passive=yes levels=l2`);
+    lines.push(`/routing isis interface-template add instance=isis-core interfaces=loopback0 passive=yes levels=l2`);
     if (n.id === "pop1") {
       lines.push(`/routing isis interface-template add instance=isis-core interfaces=lo-rtbh passive=yes levels=l2`);
     }
