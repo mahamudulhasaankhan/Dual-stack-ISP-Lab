@@ -3509,64 +3509,6 @@ function placeEdgePortBadges(s, t, allPts, e) {
 }
 
 const UNL_LINK_STYLES = {"iig1|isp2": ["Flowchart", 0], "isp2|iig1": ["Flowchart", 0], "iig2|isp3": ["Flowchart", 0], "isp3|iig2": ["Flowchart", 0], "iig3|isp3": ["Flowchart", 0], "isp3|iig3": ["Flowchart", 0], "core1|sw1": ["Bezier", -165], "sw1|core1": ["Bezier", -165], "core2|sw2": ["Bezier", 165], "sw2|core2": ["Bezier", 165], "aggr1|dmz_fw": ["Flowchart", 0], "dmz_fw|aggr1": ["Flowchart", 0], "aggr1|office_rt": ["Flowchart", 0], "office_rt|aggr1": ["Flowchart", 0], "aggr2|dmz_fw": ["Flowchart", 0], "dmz_fw|aggr2": ["Flowchart", 0], "aggr2|office_rt": ["Flowchart", 0], "office_rt|aggr2": ["Flowchart", 0], "sw1|cdn2": ["Flowchart", 0], "cdn2|sw1": ["Flowchart", 0], "sw1|pni2": ["Flowchart", 0], "pni2|sw1": ["Flowchart", 0], "sw1|ix2": ["Flowchart", 0], "ix2|sw1": ["Flowchart", 0], "sw2|cdn1": ["Flowchart", 0], "cdn1|sw2": ["Flowchart", 0], "sw2|pni1": ["Flowchart", 0], "pni1|sw2": ["Flowchart", 0], "sw2|ix1": ["Flowchart", 0], "ix1|sw2": ["Flowchart", 0], "pni1|isp2": ["Flowchart", 0], "isp2|pni1": ["Flowchart", 0], "ixp1_sw|isp3": ["Flowchart", 0], "isp3|ixp1_sw": ["Flowchart", 0], "isp2|ixp2_sw": ["Flowchart", 0], "ixp2_sw|isp2": ["Flowchart", 0], "isp2|cust3": ["Flowchart", 0], "cust3|isp2": ["Flowchart", 0], "pni2|isp3": ["Flowchart", 0], "isp3|pni2": ["Flowchart", 0]};
-// Clean 90-degree orthogonal corridor + parallel lane-offset routing (HTML only — UNL untouched)
-const ORTHO_LANES = {
-  // Left border -> opposite Offload SW2 (3 separate non-overlapping lanes)
-  "cdn1|sw2":       [[620, null], [620, 736], [null, 736]],
-  "pni1|sw2":       [[632, null], [632, 748], [null, 748]],
-  "ix1|sw2":        [[626, null], [626, 852], [null, 852]],
-  // Right border -> opposite Offload SW1 (3 mirrored non-overlapping lanes)
-  "cdn2|sw1":       [[1560, null], [1560, 736], [null, 736]],
-  "pni2|sw1":       [[1548, null], [1548, 748], [null, 748]],
-  "ix2|sw1":        [[1554, null], [1554, 852], [null, 852]],
-  // AGGR1/2 -> DMZ-FW direct L3 OSPF Area 0
-  "aggr1|dmz_fw":   [[662, null], [662, 920], [null, 920]],
-  "aggr2|dmz_fw":   [[1190, 648], [674, 648], [674, 932], [null, 932]],
-  // OFFICE-RT -> AGGR1/2 NOC uplinks
-  "office_rt|aggr1": [[1718, null], [1718, 650], [null, 650]],
-  "office_rt|aggr2": [[1732, null], [1732, 664], [null, 664]],
-  // ISP2 / ISP3 outer corridors (never cross through Core routers)
-  "isp2|pni1":      [[392, null], [392, 500], [null, 500]],
-  "isp2|iig1":      [[376, null], [376, 182], [null, 182]],
-  "isp3|pni2":      [[1788, null], [1788, 500], [null, 500]],
-  "isp3|iig2":      [[1804, null], [1804, 170], [null, 170]],
-  "isp3|iig3":      [[1820, null], [1820, 194], [null, 194]],
-  "isp2|ixp2_sw":   [[null, 876], [1900, 876]],
-  "isp3|ixp1_sw":   [[null, 888], [280, 888]],
-  "isp2|cust3":     [[362, null], [362, 1134], [null, 1134]],
-};
-
-function anchorEdge(srcBox, dstPt) {
-  const cx = srcBox.x + srcBox.w / 2, cy = srcBox.y + srcBox.h / 2;
-  const dx = dstPt[0] - cx, dy = dstPt[1] - cy;
-  if (Math.abs(dx) * srcBox.h > Math.abs(dy) * srcBox.w) {
-    return [dx >= 0 ? srcBox.x + srcBox.w : srcBox.x, cy];
-  }
-  return [cx, dy >= 0 ? srcBox.y + srcBox.h : srcBox.y];
-}
-
-function buildOrthoPts(p0, p1, spec) {
-  const pts = [p0];
-  let cur = p0;
-  for (const [wx, wy] of spec) {
-    const nx = wx === null ? (cur[0] === p0[0] ? p0[0] : p1[0]) : wx;
-    const ny = wy === null ? (cur[1] === p0[1] ? p0[1] : p1[1]) : wy;
-    if (nx !== cur[0] || ny !== cur[1]) {
-      // Insert crisp 90-degree corner when both X and Y change
-      if (nx !== cur[0] && ny !== cur[1]) {
-        pts.push([nx, cur[1]]);
-      }
-      pts.push([nx, ny]);
-      cur = [nx, ny];
-    }
-  }
-  if (cur[0] !== p1[0] && cur[1] !== p1[1]) {
-    pts.push([p1[0], cur[1]]);
-  }
-  pts.push(p1);
-  return pts;
-}
-
 function drawEdge(parent, e, cssClass="edge") {
   const s = nodeMap[e.s], t = nodeMap[e.t];
   if (!s || !t) return;
@@ -3577,32 +3519,35 @@ function drawEdge(parent, e, cssClass="edge") {
   g.dataset.dst = e.t;
 
   const p0 = centerOf(s), p1 = centerOf(t);
-  const kFwd = e.s + "|" + e.t, kRev = e.t + "|" + e.s;
-  const orthoSpec = ORTHO_LANES[kFwd] || (ORTHO_LANES[kRev] ? [...ORTHO_LANES[kRev]].reverse() : null);
-  const uStyle = (typeof UNL_LINK_STYLES !== "undefined") ? UNL_LINK_STYLES[kFwd] : null;
+  const uStyle = (typeof UNL_LINK_STYLES !== "undefined") ? UNL_LINK_STYLES[e.s + "|" + e.t] : null;
   let allPts = [p0, p1];
   let d = "";
-  if (cssClass === "mgt-edge") {
+  if (cssClass === "mgt-edge" || !uStyle) {
     allPts = [p0, p1];
     d = `M${p0[0]} ${p0[1]} L${p1[0]} ${p1[1]}`;
   } else if (cssClass === "rtbh-overlay") {
     allPts = [p0, ...(e.pts || []), p1];
     d = allPts.map((pt, idx) => (idx === 0 ? "M" : "L") + pt[0] + " " + pt[1]).join(" ");
-  } else if (orthoSpec) {
-    allPts = buildOrthoPts(p0, p1, orthoSpec);
-    allPts[0] = anchorEdge(s, allPts[1]);
-    allPts[allPts.length - 1] = anchorEdge(t, allPts[allPts.length - 2]);
+  } else if (uStyle[0] === "Flowchart") {
+    // True 90-degree orthogonal routing matching PNetLab jsPlumb Flowchart
+    const dx = Math.abs(p1[0] - p0[0]), dy = Math.abs(p1[1] - p0[1]);
+    if (dx > dy) {
+      const midX = Math.round((p0[0] + p1[0]) / 2);
+      allPts = [p0, [midX, p0[1]], [midX, p1[1]], p1];
+    } else {
+      const midY = Math.round((p0[1] + p1[1]) / 2);
+      allPts = [p0, [p0[0], midY], [p1[0], midY], p1];
+    }
     d = allPts.map((pt, idx) => (idx === 0 ? "M" : "L") + pt[0] + " " + pt[1]).join(" ");
-  } else if (uStyle && uStyle[0] === "Bezier") {
+  } else if (uStyle[0] === "Bezier") {
     const curv = (uStyle[1] || 0) * 0.8;
     const cx = (p0[0] + p1[0]) / 2 + curv;
     const cy = (p0[1] + p1[1]) / 2;
     allPts = [p0, [cx, cy], p1];
     d = `M${p0[0]} ${p0[1]} Q${cx} ${cy} ${p1[0]} ${p1[1]}`;
   } else {
-    const a0 = anchorEdge(s, p1), a1 = anchorEdge(t, p0);
-    allPts = [a0, a1];
-    d = `M${a0[0]} ${a0[1]} L${a1[0]} ${a1[1]}`;
+    allPts = [p0, p1];
+    d = `M${p0[0]} ${p0[1]} L${p1[0]} ${p1[1]}`;
   }
 
   // Wide transparent hit-area path so any link is effortless to click
