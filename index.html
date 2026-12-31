@@ -28,114 +28,175 @@
     height: 100%;
     position: relative;
   }
+  /* =====================================================================
+     Floating Pill HUD Navigation (Figma / Miro / Excalidraw style)
+     100% full-screen topology canvas — zero sidebars!
+     ===================================================================== */
   #topbar {
     position: fixed;
     inset: 0;
     pointer-events: none;
     z-index: 30;
-    display: flex;
-    justify-content: space-between;
     background: transparent;
     border: none;
     height: auto;
     padding: 0;
   }
   #topbar.hidden { display: none; }
-  .bar-group {
+  .hud-pill {
     pointer-events: auto;
-    width: 152px;
-    height: 100%;
-    background: transparent;
+    position: fixed;
     display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    justify-content: flex-start;
-    gap: 7px;
-    padding: 12px 10px;
-    overflow-y: auto;
-    border: none;
-    box-shadow: none;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 6px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.88);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(148, 163, 184, 0.38);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06);
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
   }
-  .bar-group.bar-left,
-  .bar-group.bar-right {
-    border: none;
+  .hud-tl { top: 12px; left: 12px; }
+  .hud-tr { top: 12px; right: 12px; }
+  .hud-bc { bottom: 14px; left: 50%; transform: translateX(-50%); }
+  .hud-br { bottom: 14px; right: 12px; }
+  .hud-sep {
+    width: 1px;
+    height: 18px;
+    background: rgba(148, 163, 184, 0.4);
+    margin: 0 2px;
+    flex-shrink: 0;
   }
   .brand {
     font-weight: 800;
-    font-size: 11px;
-    color: #475569;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    text-align: center;
-    padding: 2px 0 6px;
-    border-bottom: 1px solid #e2e8f0;
-    margin-bottom: 2px;
+    font-size: 11.5px;
+    color: #0f172a;
+    letter-spacing: 0.3px;
+    padding: 0 8px 0 6px;
     white-space: nowrap;
+    border: none;
+    margin: 0;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .brand-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #0d9488;
+    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
   }
   .pill, .btn {
-    border: 1px solid #cbd5e1;
-    background: #f8fafc;
-    color: #0f172a;
-    border-radius: 7px;
-    padding: 0 8px;
-    height: 36px;
-    width: 100%;
-    font-size: 11.2px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #334155;
+    border-radius: 999px;
+    padding: 0 11px;
+    height: 30px;
+    width: auto;
+    font-size: 11.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.15s ease;
-    display: flex;
+    transition: all 0.14s ease;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    text-align: center;
     white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
     text-decoration: none;
     flex-shrink: 0;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+    box-shadow: none;
   }
-  .bar-hide-btn,
-  .bar-theme-btn {
-    margin-top: auto;
-    height: 32px !important;
-    font-size: 10.8px !important;
-    font-weight: 700 !important;
+  .pill:hover, .btn:hover { background: rgba(15, 23, 42, 0.08); color: #0f172a; }
+  .btn.btn-cta {
+    background: #0d9488;
+    color: #ffffff;
+    font-weight: 700;
+    padding: 0 13px;
+    box-shadow: 0 2px 8px rgba(13, 148, 136, 0.32);
   }
-  .pill:hover, .btn:hover { background: #e2e8f0; color: #0f172a; border-color: #94a3b8; }
-  .pill.active { background: #2563eb; border-color: #1d4ed8; color: #ffffff; }
-  .pill.upstream.active { background: #dc2626; border-color: #b91c1c; color: #ffffff; }
-  .pill.isis.active { background: #0284c7; border-color: #0369a1; color: #ffffff; }
-  .pill.bypass.active { background: #0d9488; border-color: #0f766e; color: #ffffff; }
+  .btn.btn-cta:hover { background: #0f766e; color: #ffffff; }
+  .btn.toggled {
+    background: rgba(37, 99, 235, 0.12);
+    color: #1d4ed8;
+    border-color: rgba(37, 99, 235, 0.25);
+  }
+  .btn.toggled-teal {
+    background: rgba(13, 148, 136, 0.12);
+    color: #0f766e;
+    border-color: rgba(13, 148, 136, 0.28);
+  }
+  .pill.active { background: #2563eb; color: #ffffff; box-shadow: 0 2px 8px rgba(37, 99, 235, 0.32); }
+  .pill.upstream.active { background: #dc2626; color: #ffffff; box-shadow: 0 2px 8px rgba(220, 38, 38, 0.32); }
+  .pill.isis.active { background: #0284c7; color: #ffffff; box-shadow: 0 2px 8px rgba(2, 132, 199, 0.32); }
+  .pill.bypass.active { background: #0d9488; color: #ffffff; box-shadow: 0 2px 8px rgba(13, 148, 136, 0.32); }
+  .pill.dmz.active { background: #ea580c; color: #ffffff; }
+  .pill.rtbh.active { background: #7c3aed; color: #ffffff; }
+  .pill.mgt.active { background: #475569; color: #ffffff; }
+  .hud-zoom-btn { min-width: 28px; padding: 0 8px !important; font-weight: 800 !important; }
 
-  /* Dark Mode Theme */
+  /* Dark Mode HUD Pills */
   body.dark-theme,
   body.dark-theme #app,
   body.dark-theme #viewport {
     background: #020617 !important;
     color: #f8fafc;
   }
-  body.dark-theme .brand {
-    color: #94a3b8;
-    border-bottom-color: #1e293b;
+  body.dark-theme .hud-pill {
+    background: rgba(15, 23, 42, 0.86);
+    border-color: rgba(71, 85, 105, 0.55);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
   }
+  body.dark-theme .brand { color: #f1f5f9; }
+  body.dark-theme .hud-sep { background: rgba(100, 116, 139, 0.45); }
   body.dark-theme .pill,
   body.dark-theme .btn {
-    background: #1e293b;
-    border-color: #334155;
-    color: #f1f5f9;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+    color: #cbd5e1;
+    background: transparent;
+    border-color: transparent;
+    box-shadow: none;
   }
   body.dark-theme .pill:hover,
-  body.dark-theme .btn:hover {
-    background: #334155;
-    border-color: #475569;
-    color: #ffffff;
+  body.dark-theme .btn:hover { background: rgba(148, 163, 184, 0.16); color: #ffffff; }
+  body.dark-theme .btn.btn-cta { background: #0d9488; color: #ffffff; }
+  body.dark-theme .btn.btn-cta:hover { background: #14b8a6; color: #042f2e; }
+  body.dark-theme .btn.toggled { background: rgba(59, 130, 246, 0.22); color: #93c5fd; border-color: rgba(59, 130, 246, 0.4); }
+  body.dark-theme .btn.toggled-teal { background: rgba(20, 184, 166, 0.22); color: #5eead4; border-color: rgba(20, 184, 166, 0.4); }
+  body.dark-theme .pill.active { background: #2563eb; color: #ffffff; }
+  body.dark-theme .pill.upstream.active { background: #dc2626; color: #ffffff; }
+  body.dark-theme .pill.isis.active { background: #0284c7; color: #ffffff; }
+  body.dark-theme .pill.bypass.active { background: #0d9488; color: #ffffff; }
+  body.dark-theme .pill.dmz.active { background: #ea580c; color: #ffffff; }
+  body.dark-theme .pill.rtbh.active { background: #7c3aed; color: #ffffff; }
+  body.dark-theme .pill.mgt.active { background: #475569; color: #ffffff; }
+
+  /* Full-screen topology canvas */
+  #mainContent {
+    margin: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    padding: 0 !important;
   }
-  body.dark-theme .pill.active { background: #2563eb; border-color: #3b82f6; color: #ffffff; }
-  body.dark-theme .pill.upstream.active { background: #dc2626; border-color: #ef4444; color: #ffffff; }
-  body.dark-theme .pill.isis.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
-  body.dark-theme .pill.bypass.active { background: #0d9488; border-color: #14b8a6; color: #ffffff; }
+
+  /* Responsive mobile layout (compact stacked floating pills, zero overlap) */
+  @media (max-width: 1080px) {
+    .hud-bc { left: 12px; right: 12px; bottom: 56px; transform: none; justify-content: flex-start; }
+    .hud-br { bottom: 10px; right: 12px; }
+  }
+  @media (max-width: 720px) {
+    .hud-tl { top: 8px; left: 8px; right: 8px; }
+    .hud-tr { top: 52px; left: 8px; right: 8px; }
+    .hud-bc { bottom: 52px; left: 8px; right: 8px; }
+    .hud-br { bottom: 8px; right: 8px; }
+    .brand { font-size: 10.5px; }
+    .pill, .btn { height: 28px; padding: 0 9px; font-size: 10.8px; }
+  }
   /* True Dark Mode (no invert hack — keeps every router & cable color crisp!) */
   body.dark-theme #topo {
     background: #0b1120;
@@ -1648,33 +1709,47 @@
 <body>
 <div id="app">
   <div id="topbar">
-    <div class="bar-group bar-left">
-      <span class="brand">BD-ISP AS10</span>
-      <button class="btn" id="btnGetLab" title="View Lab Password, PNetLab/EVE-NG Instructions &amp; Download (.zip)" style="background:#0d9488;color:#fff;border-color:#0f766e;font-weight:800;">Get Lab</button>
-      <button class="btn" id="btnModeToggle" title="Switch lab mode or compare Normal vs Advanced">Mode: Normal ▾</button>
-      <button class="btn" id="btnPortsToggle" title="Show/Hide Interface Port Labels (P)">Show Interfaces</button>
-      <button class="pill active" data-filter="all">All</button>
-      <button class="pill upstream" data-filter="upstream">Upstream / IIG</button>
-      <button class="pill" data-filter="core">Plane A: Core</button>
-      <button class="pill bypass" data-filter="bypass">Plane B: Offload</button>
-      <button class="pill isis" data-filter="isis">IS-IS L2 (AS10)</button>
-      <button class="pill dmz" data-filter="dmz">DMZ &amp; Services</button>
-      <button class="pill rtbh" data-filter="rtbh">RTBH / FlowSpec</button>
-      <button class="btn bar-theme-btn" id="btnThemeToggle" title="Toggle Light / Dark Mode">&#127769; Dark</button>
-    </div>
-    <div class="bar-group bar-right">
-      <span class="brand">Tools &amp; View</span>
-      <button class="pill mgt" data-filter="mgt">OOB MGMT</button>
-      <button class="btn" id="btnMgtToggle" title="Toggle Subtle MGMT Wires">MGMT Wires</button>
+    <!-- Top-Left Floating Pill: Brand + Primary Actions -->
+    <div class="hud-pill hud-tl">
+      <span class="brand"><span class="brand-dot"></span>BD-ISP AS10</span>
+      <span class="hud-sep"></span>
+      <button class="btn btn-cta" id="btnGetLab" title="View Lab Password, Auto-Setup Command &amp; Download (.zip)">Get Lab</button>
       <button class="btn toggled-teal" id="btnTopIpPlan" title="Open Master IP Plan &amp; Service Test IPs (I)">IP Plan</button>
+    </div>
+
+    <!-- Top-Right Floating Pill: Mode, Docs, Export & Theme -->
+    <div class="hud-pill hud-tr">
+      <button class="btn" id="btnModeToggle" title="Switch lab mode or compare Normal vs Advanced">Mode: Normal &#9662;</button>
+      <span class="hud-sep"></span>
       <button class="btn" id="btnLegend">Legend</button>
-      <button class="btn" id="btnPng">PNG</button>
-      <button class="btn" id="btnSvg">SVG</button>
-      <button class="btn" id="btnZoomIn" title="Zoom In">Zoom In (+)</button>
-      <button class="btn" id="btnZoomOut" title="Zoom Out">Zoom Out (&minus;)</button>
-      <button class="btn" id="btnFit" title="Fit to Screen">Fit to Screen</button>
-      <a class="btn" href="https://github.com/mahamudulhasaankhan/Dual-stack-ISP-Lab/edit/main/index.html" target="_blank" rel="noopener" title="Suggest an Edit via GitHub Pull Request">Edit on GitHub</a>
-      <button class="btn bar-hide-btn" id="btnHide" title="Hide Side Bars (F)">Hide (F)</button>
+      <button class="btn" id="btnPng" title="Export PNG">PNG</button>
+      <button class="btn" id="btnSvg" title="Export SVG">SVG</button>
+      <a class="btn" href="https://github.com/mahamudulhasaankhan/Dual-stack-ISP-Lab/edit/main/index.html" target="_blank" rel="noopener" title="Edit on GitHub">GitHub</a>
+      <span class="hud-sep"></span>
+      <button class="btn" id="btnThemeToggle" title="Toggle Light / Dark Mode">&#127769; Dark</button>
+      <button class="btn" id="btnHide" title="Hide Controls (F)">Hide</button>
+    </div>
+
+    <!-- Bottom-Center Floating Pill: Protocol & Zone Filters -->
+    <div class="hud-pill hud-bc">
+      <button class="pill active" data-filter="all">All</button>
+      <button class="pill upstream" data-filter="upstream">Upstream</button>
+      <button class="pill" data-filter="core">Core</button>
+      <button class="pill bypass" data-filter="bypass">Offload</button>
+      <button class="pill isis" data-filter="isis">IS-IS</button>
+      <button class="pill dmz" data-filter="dmz">DMZ</button>
+      <button class="pill rtbh" data-filter="rtbh">RTBH</button>
+      <button class="pill mgt" data-filter="mgt">MGMT</button>
+    </div>
+
+    <!-- Bottom-Right Floating Pill: Toggles & Zoom -->
+    <div class="hud-pill hud-br">
+      <button class="btn" id="btnPortsToggle" title="Show/Hide Interface Port Labels (P)">Ports</button>
+      <button class="btn" id="btnMgtToggle" title="Toggle Subtle MGMT Wires">MGMT Wires</button>
+      <span class="hud-sep"></span>
+      <button class="btn hud-zoom-btn" id="btnZoomOut" title="Zoom Out">&minus;</button>
+      <button class="btn hud-zoom-btn" id="btnFit" title="Fit to Screen">Fit</button>
+      <button class="btn hud-zoom-btn" id="btnZoomIn" title="Zoom In">+</button>
     </div>
   </div>
 
