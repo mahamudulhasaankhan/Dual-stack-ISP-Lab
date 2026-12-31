@@ -76,7 +76,7 @@ free -h
 - **Get Lab modal** — lab password with one-click copy, required image list, PNetLab & EVE-NG import steps, and direct `.zip` download
 - **Master IP Plan** — IPv4/IPv6 P2P (`/30` & `/126`), loopbacks, IXP LANs, and OOB MGMT map
 - **Normal vs Advanced Mode** — mode comparison and lab execution guide
-- **Layer Filters & Path Tracing** — filter by Core, Offload, IS-IS, DMZ, RTBH/FlowSpec, OOB MGMT; trace CPE → GGC / FNA / Internet / ISP2 / RTBH
+- **Layer Filters** — filter by Core, Offload, IS-IS, DMZ, RTBH/FlowSpec, and OOB MGMT
 - **Export** — PNG & SVG topology export
 
 ---
