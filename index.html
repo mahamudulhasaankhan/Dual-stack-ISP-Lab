@@ -3316,6 +3316,8 @@ const DATA_EDGES = [
   { s:"office_rt", t:"aggr2", sp:"eth4", tp:"eth8", color:"#4f46e5", w:2.2, label:"NOC Uplink (Backup)", desc:"Redundant L3 NOC Uplink to AGGR2 (RTBH iBGP & Monitoring)", pts:[[1746,1096],[1746,774],[1488,774],[1488,568]], groups:["rtbh"] },
   { s:"office_rt", t:"noc_sw", sp:"eth2", tp:"eth1", color:"#4f46e5", w:2.2, label:"NOC Trunk", desc:"OFFICE-RT Downlink to NOC-SW (NOC Operations & Telemetry Switch)", groups:["rtbh","mgt"] },
   { s:"mgmt_vpn", t:"noc_sw", label:"VPN Trunk", cls:"mgt", sIf:"eth1", tIf:"e1/1", color:"#0f766e", w:2, desc:"Dedicated WireGuard VPN Gateway uplink to NOC-SW" },
+  { s:"mgmt_vpn", t:"aggr1", label:"VPN Uplink (Primary)", cls:"mgt", sIf:"eth2", tIf:"eth9", color:"#0f766e", w:2, v4:"10.10.51.0/30", v6:"2001:db8:10:51::/126", sIp:"10.10.51.2/30", tIp:"10.10.51.1/30", sIp6:"2001:db8:10:51::2/126", tIp6:"2001:db8:10:51::1/126", desc:"MGMT-VPN-ROSv7 primary uplink to AGGR1-ROSv7" },
+  { s:"mgmt_vpn", t:"aggr2", label:"VPN Uplink (Backup)", cls:"mgt", sIf:"eth3", tIf:"eth9", color:"#0f766e", w:2, v4:"10.10.52.0/30", v6:"2001:db8:10:52::/126", sIp:"10.10.52.2/30", tIp:"10.10.52.1/30", sIp6:"2001:db8:10:52::2/126", tIp6:"2001:db8:10:52::1/126", desc:"MGMT-VPN-ROSv7 backup uplink to AGGR2-ROSv7" },
   { s:"noc_sw", t:"host_pc", sp:"eth2", tp:"eth0", color:"#0284c7", w:2, desc:"NOC Room Admin PC NIC → NOC-SW (WinBox/SSH/NetBox/Grafana)", groups:["mgt"] },
   { s:"noc_sw", t:"ops_vm", sp:"eth3", tp:"eth1", color:"#4f46e5", w:2, desc:"NOC-SW → OPS-VM (RPKI, bgpq4, ExaBGP, NetBox, Oxidized, Ansible)", groups:["rtbh","mgt"] },
   { s:"noc_sw", t:"obs_vm", sp:"eth4", tp:"eth1", color:"#4f46e5", w:2, label:"Telemetry/DDoS Feed", desc:"NOC-SW → MONITORING STACK (FastNetMon, Prometheus/Grafana, Smokeping, Syslog, Zabbix)", groups:["rtbh","mgt"] },
@@ -6264,7 +6266,7 @@ window.addEventListener("keydown", (ev) => {
 
       <div style="font-size:11.5px;color:#475569;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:9px 12px;">
         <strong>Note:</strong> DMZ VMs (<code>LG-VM</code>, <code>DNS-NTP-VM</code>, <code>AAA-RADIUS-VM</code>) are intentionally isolated from <code>pnet1</code> (Cloud1) and reachable only via <code>DMZ-FW-ROSv7</code>.
-        In EVE-NG Community, zone boxes and curved/colored link attributes may display with default styling depending on version; all 54 nodes and 98+50 port links work identically on both platforms.
+        In EVE-NG Community, zone boxes and curved/colored link attributes may display with default styling depending on version; all 54 nodes and 100+50 port links work identically on both platforms.
       </div>
 
       <!-- Bottom Download Action -->

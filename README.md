@@ -97,4 +97,4 @@ free -h
 ## Notes
 
 - **Startup configs** are not bundled inside the `.unl` archive; use the topology and Master IP Plan on [lab.mahamudul.me](https://lab.mahamudul.me) to configure and verify step by step.
-- In **EVE-NG Community**, colored zone boxes and Flowchart/dashed link attributes may fall back to default rendering depending on version; all 54 nodes and 98 + 50 port mappings work identically on both platforms.
+- In **EVE-NG Community**, colored zone boxes and Flowchart/dashed link attributes may fall back to default rendering depending on version; all 54 nodes and 100 + 50 port mappings work identically on both platforms.
