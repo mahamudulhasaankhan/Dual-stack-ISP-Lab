@@ -207,6 +207,54 @@
   body.dark-theme .node text[fill="#64748b"] {
     fill: #cbd5e1 !important;
   }
+  /* Dark Mode Cable Contrast Boost + Clean Label Halo */
+  body.dark-theme .edge path[stroke="#1d4ed8"] { stroke: #60a5fa !important; }
+  body.dark-theme .edge path[stroke="#4f46e5"] { stroke: #818cf8 !important; }
+  body.dark-theme .edge path[stroke="#6366f1"] { stroke: #a5b4fc !important; }
+  body.dark-theme .edge path[stroke="#7c3aed"],
+  body.dark-theme .rtbh-overlay path[stroke="#7c3aed"] { stroke: #c084fc !important; }
+  body.dark-theme .edge path[stroke="#0d9488"] { stroke: #2dd4bf !important; }
+  body.dark-theme .edge path[stroke="#0284c7"],
+  body.dark-theme .edge path[stroke="#0891b2"] { stroke: #38bdf8 !important; }
+  body.dark-theme .edge path[stroke="#ea580c"],
+  body.dark-theme .edge path[stroke="#f97316"] { stroke: #fb923c !important; }
+  body.dark-theme .edge path[stroke="#dc2626"] { stroke: #f87171 !important; }
+  body.dark-theme .edge path[stroke="#16a34a"] { stroke: #4ade80 !important; }
+  body.dark-theme .edge path[stroke="#ca8a04"] { stroke: #facc15 !important; }
+  .edge text, .mgt-edge text {
+    paint-order: stroke;
+    stroke: #ffffff;
+    stroke-width: 3px;
+    stroke-linejoin: round;
+  }
+  body.dark-theme .edge text,
+  body.dark-theme .mgt-edge text {
+    stroke: #0b1120 !important;
+    stroke-width: 3.5px !important;
+    fill: #f1f5f9 !important;
+  }
+  body.dark-theme .edge rect[fill="#ffffff"] {
+    fill: #0f172a !important;
+  }
+  /* Hover / Focus Mode */
+  .node, .edge, .mgt-edge {
+    transition: opacity 0.14s ease;
+  }
+  #topo.focus-active .node:not(.focus-hit),
+  #topo.focus-active .edge:not(.focus-hit),
+  #topo.focus-active .mgt-edge:not(.focus-hit),
+  #topo.focus-active .rtbh-overlay:not(.focus-hit),
+  #topo.focus-active .port-badge-group {
+    opacity: 0.11 !important;
+  }
+  #topo.focus-active .edge.focus-hit path,
+  #topo.focus-active .mgt-edge.focus-hit path {
+    stroke-width: 3.2px !important;
+    filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
+  }
+  #topo.focus-active .node.focus-hit {
+    opacity: 1 !important;
+  }
   #mainContent {
     margin-left: 152px;
     margin-right: 152px;
@@ -1602,7 +1650,7 @@
     <div class="bar-group bar-right">
       <span class="brand">Tools &amp; View</span>
       <button class="pill mgt" data-filter="mgt">OOB MGMT</button>
-      <button class="btn toggled" id="btnMgtToggle" title="Toggle Subtle MGMT Wires">MGMT Wires</button>
+      <button class="btn" id="btnMgtToggle" title="Toggle Subtle MGMT Wires">MGMT Wires</button>
       <button class="btn toggled-teal" id="btnTopIpPlan" title="Open Master IP Plan &amp; Service Test IPs (I)">IP Plan</button>
       <button class="btn" id="btnLegend">Legend</button>
       <button class="btn" id="btnPng">PNG</button>
@@ -3466,6 +3514,8 @@ function drawEdge(parent, e, cssClass="edge") {
   const g = document.createElementNS(SVG_NS, "g");
   g.classList.add(cssClass);
   g.dataset.groups = (e.groups || []).join(",");
+  g.dataset.src = e.s;
+  g.dataset.dst = e.t;
 
   const p0 = centerOf(s), p1 = centerOf(t);
   const allPts = [p0, ...(e.pts || []), p1];
@@ -5094,9 +5144,11 @@ function togglePorts() {
 }
 btnPortsToggle.onclick = togglePorts;
 
-// MGMT Wires Toggle
+// MGMT Wires Toggle (default OFF for cleaner topology view)
 const btnMgtToggle = document.getElementById("btnMgtToggle");
-let mgtVisible = true;
+let mgtVisible = false;
+svg.classList.add("mgt-hidden");
+btnMgtToggle.classList.remove("toggled");
 btnMgtToggle.onclick = () => {
   mgtVisible = !mgtVisible;
   svg.classList.toggle("mgt-hidden", !mgtVisible);
@@ -6146,6 +6198,47 @@ window.addEventListener("keydown", (ev) => {
       const next = document.body.classList.contains("dark-theme") ? "light" : "dark";
       applyTheme(next);
       try { localStorage.setItem("isp_lab_theme", next); } catch (e) {}
+    });
+  }
+
+  // Hover / Focus mode for nodes and cables (dims unrelated wires to opacity 0.11)
+  const topoSvg = document.getElementById("topo");
+  if (topoSvg) {
+    function clearFocus() {
+      topoSvg.classList.remove("focus-active");
+      topoSvg.querySelectorAll(".focus-hit").forEach(el => el.classList.remove("focus-hit"));
+    }
+    function focusNode(nid) {
+      clearFocus();
+      topoSvg.classList.add("focus-active");
+      const hitNodes = new Set([nid]);
+      topoSvg.querySelectorAll(".edge, .mgt-edge").forEach(el => {
+        if (el.dataset.src === nid || el.dataset.dst === nid) {
+          el.classList.add("focus-hit");
+          if (el.dataset.src) hitNodes.add(el.dataset.src);
+          if (el.dataset.dst) hitNodes.add(el.dataset.dst);
+        }
+      });
+      topoSvg.querySelectorAll(".node").forEach(el => {
+        if (hitNodes.has(el.dataset.id)) el.classList.add("focus-hit");
+      });
+    }
+    function focusEdge(edgeEl) {
+      clearFocus();
+      topoSvg.classList.add("focus-active");
+      edgeEl.classList.add("focus-hit");
+      const s = edgeEl.dataset.src, d = edgeEl.dataset.dst;
+      topoSvg.querySelectorAll(".node").forEach(el => {
+        if (el.dataset.id === s || el.dataset.id === d) el.classList.add("focus-hit");
+      });
+    }
+    topoSvg.querySelectorAll(".node").forEach(nEl => {
+      nEl.addEventListener("mouseenter", () => focusNode(nEl.dataset.id));
+      nEl.addEventListener("mouseleave", clearFocus);
+    });
+    topoSvg.querySelectorAll(".edge, .mgt-edge").forEach(eEl => {
+      eEl.addEventListener("mouseenter", () => focusEdge(eEl));
+      eEl.addEventListener("mouseleave", clearFocus);
     });
   }
 })();
