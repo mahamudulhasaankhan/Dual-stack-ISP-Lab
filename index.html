@@ -6242,7 +6242,7 @@ window.addEventListener("keydown", (ev) => {
         </div>
         <pre id="getLabSetupCmd" style="margin:0;background:#0f172a;color:#38bdf8;padding:9px 12px;border-radius:7px;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run | sh</pre>
         <div style="font-size:11.2px;color:#1e3a8a;margin-top:6px;">
-          Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). Creates <strong><code>user: lab</code> / <code>pass: Dual-Stack</code></strong> (group <code>full</code> / Cisco priv <code>15</code>), <strong>removes default <code>admin</code></strong> on MikroTik, sets identity/hostname + watermark banner, enables <code>ipv6</code> on ROSv6, renames interfaces (<code>etherN-to-PEER</code>), and pushes base IPv4/IPv6 P2P &amp; OOB MGMT (<code>pnet1</code>) IPs.
+          Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). Configures <strong>all 53/53 nodes</strong> (38 MikroTik, 7 Cisco IOL L2, 7 Debian 12 Linux, 1 VPCS): creates <strong><code>user: lab</code> / <code>pass: Dual-Stack</code></strong>, <strong>removes default <code>admin</code></strong> on MikroTik, sets identity/hostname + watermark banner, enables <code>ipv6</code> on ROSv6, renames interfaces (<code>etherN-to-PEER</code>), and pushes base IPv4/IPv6 P2P &amp; OOB MGMT (<code>pnet1</code>) IPs.
           <em>(Add <code>--minimal</code> to skip P2P IPs.)</em>
         </div>
       </div>

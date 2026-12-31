@@ -60,7 +60,7 @@ curl -sL https://lab.mahamudul.me/run | sh
 
 - **Compiled static Linux binary** (zero dependencies, runs on Ubuntu 18.04–24.04 PNetLab & EVE-NG, auto-deletes `/tmp/lab-setup` when finished).
 - **Device Login:** `user: lab` | `pass: Dual-Stack` *(default `admin` is safely **removed** after creating `lab`)*
-- Configures all `38` MikroTik routers (identity, login note watermark, `etherN-to-PEER` interface renames, base IPv4/IPv6 P2P, IXP LAN, OOB MGMT on `pnet1`, and enables `ipv6` on ROSv6) + all `7` Cisco IOL L2 switches (hostname, privilege 15 `lab` user, MOTD banner, VTY local login).
+- Configures **all `53/53` nodes**: `38` MikroTik routers (identity, login note watermark, `etherN-to-PEER` interface renames, base IPv4/IPv6 P2P, IXP LAN, OOB MGMT on `pnet1`, and enables `ipv6` on ROSv6) + `7` Cisco IOL L2 switches (hostname, privilege 15 `lab` user, MOTD banner, VTY local login) + `7` Debian 12 Linux VMs (serial `telnet`, hostname, `lab` user, persistent IPv4/IPv6, MOTD) + `1` VPCS (`Host-PC-VPCS`).
 - Leaves routing protocols (IS-IS, MPLS, BGP, OSPF, RTBH) clean for hands-on practice. Pass `--minimal` to skip P2P IPs.
 
 ### Caution, Requirements & Required Packages
