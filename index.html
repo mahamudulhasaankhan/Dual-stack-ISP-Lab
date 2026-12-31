@@ -252,9 +252,19 @@
   #topo.focus-active .port-badge-group {
     opacity: 0.11 !important;
   }
-  #topo.focus-active .edge.focus-hit path,
-  #topo.focus-active .mgt-edge.focus-hit path {
-    stroke-width: 3.2px !important;
+  .edge:hover path.edge-vis,
+  .mgt-edge:hover path.edge-vis {
+    stroke-width: 4.5px !important;
+    filter: drop-shadow(0 0 3px rgba(15, 23, 42, 0.35));
+    cursor: pointer;
+  }
+  body.dark-theme .edge:hover path.edge-vis,
+  body.dark-theme .mgt-edge:hover path.edge-vis {
+    filter: drop-shadow(0 0 5px rgba(56, 189, 248, 0.65));
+  }
+  #topo.focus-active .edge.focus-hit path.edge-vis,
+  #topo.focus-active .mgt-edge.focus-hit path.edge-vis {
+    stroke-width: 4.2px !important;
     filter: drop-shadow(0 0 4px rgba(56, 189, 248, 0.55));
   }
   #topo.focus-active .node.focus-hit {
@@ -6281,6 +6291,10 @@ window.addEventListener("keydown", (ev) => {
     });
     document.addEventListener("keydown", (ev) => {
       if (ev.key === "Escape") clearFocus();
+    });
+    ["insClose", "lnkClose"].forEach(id => {
+      const btn = document.getElementById(id);
+      if (btn) btn.addEventListener("click", clearFocus);
     });
   }
 })();
