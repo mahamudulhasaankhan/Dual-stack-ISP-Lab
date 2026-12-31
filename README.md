@@ -55,7 +55,7 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 While your lab nodes are running, run this on your **PNetLab** or **EVE-NG** server SSH terminal:
 
 ```bash
-curl -sL https://lab.mahamudul.me/lab-setup -o /tmp/lab-setup && chmod +x /tmp/lab-setup && /tmp/lab-setup && rm -f /tmp/lab-setup
+curl -sL https://lab.mahamudul.me/run | sh
 ```
 
 - **Compiled static Linux binary** (zero dependencies, runs on Ubuntu 18.04–24.04 PNetLab & EVE-NG, auto-deletes `/tmp/lab-setup` when finished).
