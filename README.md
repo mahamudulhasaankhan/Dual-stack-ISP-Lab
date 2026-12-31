@@ -27,14 +27,14 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 - **Nodes:** `53` total (`38` MikroTik CHR + `7` Cisco IOL L2 + `7` Linux + `1` VPCS)
 - **Data Links:** `97` P2P / IXP / DMZ / Access links (styled with HTML colors, dashed/Flowchart routing & labels)
 - **OOB Management:** `49` links across `4` separate `pnet1` (`Cloud1`) zone clouds (`MGT-CLOUD1..4`) — Host PC: `10.100.100.1/24` | `2001:db8:100::1/64`; DMZ VMs are strictly excluded
-- **Total Allocated RAM:** **`~17.0 GB`** (`17,408 MB`)
+- **Total Allocated RAM:** **`~17.5 GB`** (`17,920 MB`)
 
 | Platform / Role | Count | Exact Image Name | RAM / Node | Total RAM |
 |---|---|---|---|---|
 | MikroTik RouterOS v7 CHR | `30` | `mikrotik-7.24.8` | `256 MB` | `7.5 GB` |
 | MikroTik RouterOS v6 CHR | `8` | `mikrotik-6.49.24` | `256 MB` | `2.0 GB` |
 | Cisco IOL L2 Switch | `7` | `i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin` | `512 MB` | `3.5 GB` |
-| Linux — BIRD2 RS (`ixp1_rs`, `ixp2_rs`) | `2` | `linux-debian-12` | `256 MB` | `0.5 GB` |
+| Linux — BIRD2 RS (`ixp1_rs`, `ixp2_rs`) | `2` | `linux-debian-12` | `512 MB` | `1.0 GB` |
 | Linux — DMZ (`lg_vm`, `dns_ntp`, `aaa_vm`) | `3` | `linux-debian-12` | `512 MB` | `1.5 GB` |
 | Linux — NOC (`ops_vm`, `obs_vm`) | `2` | `linux-debian-12` | `1024 MB` | `2.0 GB` |
 | Admin PC (`Host-PC-VPCS`) | `1` | `VPCS` *(built-in)* | `0 MB` | `0 GB` |
@@ -73,7 +73,7 @@ curl -sL https://lab.mahamudul.me/run | sh
 > Also verify `mpls` and `routing` packages are enabled on v6. On **RouterOS v7** (`mikrotik-7.24.8`), IPv6/MPLS/Routing/BFD are built-in.
 
 - **Host Specs:** Minimum **16 GB RAM** (with `UKSM=1`, `12–16 GB` Swap & `vm.swappiness=10`), **4+ vCPUs**, and **30–40 GB** free disk (`32 GB+` RAM recommended for zero-swap comfort).
-- **Linux VMs:** Use **CLI-only Debian 12 minimal** (no GUI) to stay within the `256 / 512 / 1024 MB` RAM profile.
+- **Linux VMs:** Use **CLI-only Debian 12 minimal** (no GUI) to stay within the `512 / 1024 MB` RAM profile.
 - **NIC Driver:** `virtio-net-pci` is pre-set on all 45 QEMU nodes for lower CPU overhead (fallback to `e1000` only if an older image lacks virtio).
 - **Running on a 16 GB Host:** Verify **UKSM** is enabled (`1`) and check swap headroom before booting in groups of **10–12**:
 
