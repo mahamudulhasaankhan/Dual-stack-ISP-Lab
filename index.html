@@ -48,60 +48,61 @@
     position: fixed;
     display: flex;
     align-items: center;
-    gap: 4px;
-    padding: 5px 6px;
+    gap: 3px;
+    padding: 3px 5px;
     border-radius: 999px;
     background: rgba(255, 255, 255, 0.88);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
     border: 1px solid rgba(148, 163, 184, 0.38);
-    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 1px 2px rgba(15, 23, 42, 0.06);
-    max-width: calc(100vw - 24px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10), 0 1px 2px rgba(15, 23, 42, 0.05);
+    max-width: calc(100vw - 20px);
     overflow-x: auto;
     overflow-y: hidden;
     white-space: nowrap;
     -webkit-overflow-scrolling: touch;
   }
-  .hud-tl { top: 12px; left: 12px; }
-  .hud-tr { top: 12px; right: 12px; }
-  .hud-bc { bottom: 14px; left: 50%; transform: translateX(-50%); }
-  .hud-br { bottom: 14px; right: 12px; }
+  .hud-tl { top: 8px; left: 10px; }
+  .hud-tc { top: 8px; left: 50%; transform: translateX(-50%); }
+  .hud-tr { top: 8px; right: 10px; }
+  .hud-bc { bottom: 8px; left: 50%; transform: translateX(-50%); }
+  .hud-br { bottom: 8px; right: 10px; }
   .hud-sep {
     width: 1px;
-    height: 18px;
+    height: 14px;
     background: rgba(148, 163, 184, 0.4);
     margin: 0 2px;
     flex-shrink: 0;
   }
   .brand {
     font-weight: 800;
-    font-size: 11.5px;
+    font-size: 10.6px;
     color: #0f172a;
     letter-spacing: 0.3px;
-    padding: 0 8px 0 6px;
+    padding: 0 6px 0 5px;
     white-space: nowrap;
     border: none;
     margin: 0;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .brand-dot {
-    width: 8px;
-    height: 8px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
     background: #0d9488;
-    box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.2);
+    box-shadow: 0 0 0 2.5px rgba(13, 148, 136, 0.2);
   }
   .pill, .btn {
     border: 1px solid transparent;
     background: transparent;
     color: #334155;
     border-radius: 999px;
-    padding: 0 11px;
-    height: 30px;
+    padding: 0 9px;
+    height: 25px;
     width: auto;
-    font-size: 11.5px;
+    font-size: 10.6px;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.14s ease;
@@ -176,12 +177,12 @@
   body.dark-theme .pill.rtbh.active { background: #7c3aed; color: #ffffff; }
   body.dark-theme .pill.mgt.active { background: #475569; color: #ffffff; }
 
-  /* Full-screen topology canvas with clean breathing room for floating pills */
+  /* Full-screen topology canvas with compact breathing room for slim floating pills */
   #mainContent {
     margin: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    padding: 56px 0 58px 0 !important;
+    padding: 38px 0 40px 0 !important;
     transition: padding 0.15s ease;
   }
   #app.bars-hidden #mainContent {
@@ -190,18 +191,20 @@
 
   /* Responsive mobile layout (compact stacked floating pills, zero overlap) */
   @media (max-width: 1080px) {
-    #mainContent { padding: 56px 0 102px 0 !important; }
-    .hud-bc { left: 12px; right: 12px; bottom: 56px; transform: none; justify-content: flex-start; }
-    .hud-br { bottom: 10px; right: 12px; }
+    #mainContent { padding: 42px 0 82px 0 !important; }
+    .hud-tc { top: 44px; }
+    .hud-bc { left: 10px; right: 10px; bottom: 44px; transform: none; justify-content: flex-start; }
+    .hud-br { bottom: 8px; right: 10px; }
   }
   @media (max-width: 720px) {
-    #mainContent { padding: 92px 0 92px 0 !important; }
-    .hud-tl { top: 8px; left: 8px; right: 8px; }
-    .hud-tr { top: 52px; left: 8px; right: 8px; }
-    .hud-bc { bottom: 52px; left: 8px; right: 8px; }
-    .hud-br { bottom: 8px; right: 8px; }
-    .brand { font-size: 10.5px; }
-    .pill, .btn { height: 28px; padding: 0 9px; font-size: 10.8px; }
+    #mainContent { padding: 112px 0 80px 0 !important; }
+    .hud-tl { top: 6px; left: 8px; right: 8px; }
+    .hud-tc { top: 41px; left: 8px; right: 8px; transform: none; justify-content: flex-start; }
+    .hud-tr { top: 76px; left: 8px; right: 8px; }
+    .hud-bc { bottom: 42px; left: 8px; right: 8px; }
+    .hud-br { bottom: 6px; right: 8px; }
+    .brand { font-size: 10px; }
+    .pill, .btn { height: 24px; padding: 0 8px; font-size: 10.2px; }
   }
   /* True Dark Mode (no invert hack — keeps every router & cable color crisp!) */
   body.dark-theme #topo {
@@ -1723,10 +1726,16 @@
       <button class="btn toggled-teal" id="btnTopIpPlan" title="Open Master IP Plan &amp; Service Test IPs (I)">IP Plan</button>
     </div>
 
-    <!-- Top-Right Floating Pill: Mode, Docs, Export & Theme -->
-    <div class="hud-pill hud-tr">
+    <!-- Top-Center Floating Pill: Mode + Ports + MGMT Wires -->
+    <div class="hud-pill hud-tc">
       <button class="btn" id="btnModeToggle" title="Switch lab mode or compare Normal vs Advanced">Mode: Normal &#9662;</button>
       <span class="hud-sep"></span>
+      <button class="btn" id="btnPortsToggle" title="Show/Hide Interface Port Labels (P)">Ports</button>
+      <button class="btn" id="btnMgtToggle" title="Toggle Subtle MGMT Wires">MGMT Wires</button>
+    </div>
+
+    <!-- Top-Right Floating Pill: Docs, Export & Theme -->
+    <div class="hud-pill hud-tr">
       <button class="btn" id="btnLegend">Legend</button>
       <button class="btn" id="btnPng" title="Export PNG">PNG</button>
       <button class="btn" id="btnSvg" title="Export SVG">SVG</button>
@@ -1748,11 +1757,8 @@
       <button class="pill mgt" data-filter="mgt">MGMT</button>
     </div>
 
-    <!-- Bottom-Right Floating Pill: Toggles & Zoom -->
+    <!-- Bottom-Right Floating Pill: Compact Zoom -->
     <div class="hud-pill hud-br">
-      <button class="btn" id="btnPortsToggle" title="Show/Hide Interface Port Labels (P)">Ports</button>
-      <button class="btn" id="btnMgtToggle" title="Toggle Subtle MGMT Wires">MGMT Wires</button>
-      <span class="hud-sep"></span>
       <button class="btn hud-zoom-btn" id="btnZoomOut" title="Zoom Out">&minus;</button>
       <button class="btn hud-zoom-btn" id="btnFit" title="Fit to Screen">Fit</button>
       <button class="btn hud-zoom-btn" id="btnZoomIn" title="Zoom In">+</button>
