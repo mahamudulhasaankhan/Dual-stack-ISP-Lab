@@ -169,11 +169,12 @@ def build_mikrotik_ip_map():
         for ifname, v4, v6, desc in items:
             suffix = _clean_if_suffix(desc)
             if suffix.startswith("DMZ-GW-"):
-                suffix = "DMZ-" + suffix[len("DMZ-GW-"):]
+                suffix = "DMZ-" + suffix[len("DMZ-GW-"):].lstrip("-")
             elif suffix == "BDIX-IXP-LAN":
                 suffix = "BDIX-IXP"
             elif suffix == "NIX-IXP-LAN":
                 suffix = "NIX-IXP"
+            suffix = re.sub(r"-+", "-", suffix)
             ip_map.setdefault(name, []).append(
                 (ifname, f"{ifname}-{suffix}", v4, v6, desc)
             )
