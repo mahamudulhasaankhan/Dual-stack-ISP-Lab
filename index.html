@@ -6201,15 +6201,20 @@ window.addEventListener("keydown", (ev) => {
     });
   }
 
-  // Hover / Focus mode for nodes and cables (dims unrelated wires to opacity 0.11)
+  // Click-to-Focus mode for nodes and cables (no jitter on mouse hover!)
   const topoSvg = document.getElementById("topo");
   if (topoSvg) {
+    let focusedTarget = null;
     function clearFocus() {
+      focusedTarget = null;
       topoSvg.classList.remove("focus-active");
       topoSvg.querySelectorAll(".focus-hit").forEach(el => el.classList.remove("focus-hit"));
     }
-    function focusNode(nid) {
+    function focusNode(nEl) {
+      if (focusedTarget === nEl) { clearFocus(); return; }
       clearFocus();
+      focusedTarget = nEl;
+      const nid = nEl.dataset.id;
       topoSvg.classList.add("focus-active");
       const hitNodes = new Set([nid]);
       topoSvg.querySelectorAll(".edge, .mgt-edge").forEach(el => {
@@ -6224,7 +6229,9 @@ window.addEventListener("keydown", (ev) => {
       });
     }
     function focusEdge(edgeEl) {
+      if (focusedTarget === edgeEl) { clearFocus(); return; }
       clearFocus();
+      focusedTarget = edgeEl;
       topoSvg.classList.add("focus-active");
       edgeEl.classList.add("focus-hit");
       const s = edgeEl.dataset.src, d = edgeEl.dataset.dst;
@@ -6233,12 +6240,18 @@ window.addEventListener("keydown", (ev) => {
       });
     }
     topoSvg.querySelectorAll(".node").forEach(nEl => {
-      nEl.addEventListener("mouseenter", () => focusNode(nEl.dataset.id));
-      nEl.addEventListener("mouseleave", clearFocus);
+      nEl.addEventListener("click", () => focusNode(nEl));
     });
     topoSvg.querySelectorAll(".edge, .mgt-edge").forEach(eEl => {
-      eEl.addEventListener("mouseenter", () => focusEdge(eEl));
-      eEl.addEventListener("mouseleave", clearFocus);
+      eEl.addEventListener("click", () => focusEdge(eEl));
+    });
+    topoSvg.addEventListener("click", (ev) => {
+      if (!ev.target.closest(".node") && !ev.target.closest(".edge") && !ev.target.closest(".mgt-edge")) {
+        clearFocus();
+      }
+    });
+    document.addEventListener("keydown", (ev) => {
+      if (ev.key === "Escape") clearFocus();
     });
   }
 })();
