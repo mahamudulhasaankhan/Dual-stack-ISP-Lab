@@ -26,7 +26,7 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 
 - **Nodes:** `53` total (`38` MikroTik CHR + `7` Cisco IOL L2 + `7` Linux + `1` VPCS)
 - **Data Links:** `97` P2P / IXP / DMZ / Access links (styled with HTML colors, dashed/Flowchart routing & labels)
-- **OOB Management:** `49` links across `4` separate `pnet0` zone clouds (`MGT-CLOUD1..4`) — DMZ VMs are strictly excluded
+- **OOB Management:** `49` links across `4` separate `pnet1` (`Cloud1`) zone clouds (`MGT-CLOUD1..4`) — Host PC: `10.100.100.1/24` | `2001:db8:100::1/64`; DMZ VMs are strictly excluded
 - **Total Allocated RAM:** **`~17.0 GB`** (`17,408 MB`)
 
 | Platform / Role | Count | Exact Image Name | RAM / Node | Total RAM |
@@ -47,7 +47,7 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 2. Download **`Dual-Stack_LAB.zip`** from this repository or via the **Get Lab** button at [lab.mahamudul.me](https://lab.mahamudul.me).
 3. In the **PNetLab** or **EVE-NG** Web UI, click **Import** and upload `Dual-Stack_LAB.zip`.
 4. Open the lab using password **`ISP-LAB`**. *(If you upload via CLI in EVE-NG, run `unl_wrapper -a fixpermissions`.)*
-5. Ensure `pnet0` is bridged to your management network for the 4 `MGT-CLOUD` nodes.
+5. Ensure `pnet1` (`Cloud1`) is bridged to your management network (`10.100.100.1/24` | `2001:db8:100::1/64`) for the 4 `MGT-CLOUD` nodes.
 6. Test booting 1 MikroTik, 1 Cisco IOL L2 switch, and 1 Linux VM first, then start the remaining nodes in groups of **10–12**.
 
 ### Auto-Configure Nodes (1 Command)

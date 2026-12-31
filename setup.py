@@ -60,7 +60,7 @@ CISCO_IOL_SWITCHES = {
 # Format: "NODE-NAME": [ (interface_name, ipv4_cidr_or_None, ipv6_cidr_or_None, comment), ... ]
 # ==============================================================================
 OOB_MGMT_V4 = {
-    "ISP4-ROSv6": "10.100.100.1/24",   "ISP5-ROSv6": "10.100.100.2/24",
+    "ISP4-ROSv6": "10.100.100.5/24",   "ISP5-ROSv6": "10.100.100.2/24",
     "TRANSIT1-SMW": "10.100.100.3/24", "TRANSIT2-ITC": "10.100.100.4/24",
     "IIG1-ROSv7": "10.100.100.11/24",  "IIG2-ROSv7": "10.100.100.12/24",
     "IIG3-ROSv7": "10.100.100.13/24",  "IIG-GW1-ROSv7": "10.100.100.21/24",
@@ -163,7 +163,7 @@ def build_mikrotik_ip_map():
     for name, v4 in OOB_MGMT_V4.items():
         octet = v4.split("/")[0].split(".")[-1]
         ip_map.setdefault(name, []).append(
-            ("ether12", "ether12-OOB-MGMT", v4, f"2001:db8:100::{octet}/64", "OOB MGMT pnet0")
+            ("ether12", "ether12-OOB-MGMT", v4, f"2001:db8:100::{octet}/64", "OOB MGMT pnet1")
         )
     for name, items in IXP_LAN_IPS.items():
         for ifname, v4, v6, desc in items:
