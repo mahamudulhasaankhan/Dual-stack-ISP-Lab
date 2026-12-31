@@ -1,1 +1,77 @@
-# Dual-stack-ISP-Lab
+# Dual-Stack ISP Lab (`BD-ISP AS10`)
+
+A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab designed for **PNetLab** and **EVE-NG**, paired with an interactive topology visualizer and master IP plan.
+
+- **Live Interactive Topology:** [https://lab.mahamudul.me](https://lab.mahamudul.me)
+- **Lab Import Archive:** [`Dual-Stack_LAB.zip`](Dual-Stack_LAB.zip) *(also available via the **Get Lab** button on the site)*
+- **Lab Password (Web UI):** `ISP-LAB` *(zip archive has no password)*
+
+---
+
+## Architecture Overview
+
+| Zone | Role | Key Devices / Protocols |
+|---|---|---|
+| **External Upstream & IIGs** | Dual-transit global connectivity | `ISP4/5`, `TRANSIT1-SMW`, `TRANSIT2-ITC`, `IIG1–3` (eBGP) |
+| **Plane A: Core** | BGP-Free MPLS Core & out-of-path RRs | `IIG-GW1/2`, `CORE1/2`, `AGGR1/2`, `RR1/2` (IS-IS L2, MPLS/LDP, BFD) |
+| **Plane B: Offload Fabric** | Cache, IX & PNI offload switching | `OFFLOAD-SW1/2` (Cisco IOL L2, 16-port) |
+| **Borders, CDNs & IXPs** | Local peering & on-net cache offload | `CDN1-FNA`, `CDN2-GGC`, `PNI-RT1/2`, `IX-RT1-BDIX`, `IX-RT2-NIX`, `BIRD2` Route Servers, `ISP2/3` |
+| **Access PE, BNG & FTTH** | Enterprise & broadband subscribers | `POP1/2`, `BNG1/2` (PPPoE, IPv6 PD, CGNAT, QinQ), `OLT1/2-SW`, `CUST1–3`, `ONU1/2-CPE` |
+| **DMZ & Core Services** | Isolated internal services *(no `pnet0`)* | `DMZ-FW` (OSPF Area 0 to `AGGR1/2` only), `LG-VM`, `DNS-NTP-VM`, `AAA-RADIUS-VM` |
+| **NOC, RTBH & Telemetry** | Automation, DDoS mitigation & monitoring | `OFFICE-RT`, `NOC-SW`, `Host-PC-VPCS`, `OPS-VM-250` (RPKI, bgpq4, ExaBGP, NetBox, Oxidized, Ansible), `MONITORING-251` (FastNetMon, Prometheus/Grafana, Smokeping, Zabbix) |
+
+---
+
+## Topology Stats & Required Images
+
+- **Nodes:** `53` total (`38` MikroTik CHR + `7` Cisco IOL L2 + `7` Linux + `1` VPCS)
+- **Data Links:** `97` P2P / IXP / DMZ / Access links (styled with HTML colors, dashed/Flowchart routing & labels)
+- **OOB Management:** `49` links across `4` separate `pnet0` zone clouds (`MGT-CLOUD1..4`) — DMZ VMs are strictly excluded
+- **Total Allocated RAM:** **`~17.0 GB`** (`17,408 MB`)
+
+| Platform / Role | Count | Exact Image Name | RAM / Node | Total RAM |
+|---|---|---|---|---|
+| MikroTik RouterOS v7 CHR | `30` | `mikrotik-7.24.8` | `256 MB` | `7.5 GB` |
+| MikroTik RouterOS v6 CHR | `8` | `mikrotik-6.49.24` | `256 MB` | `2.0 GB` |
+| Cisco IOL L2 Switch | `7` | `i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin` | `512 MB` | `3.5 GB` |
+| Linux — BIRD2 RS (`ixp1_rs`, `ixp2_rs`) | `2` | `linux-debian-12` | `256 MB` | `0.5 GB` |
+| Linux — DMZ (`lg_vm`, `dns_ntp`, `aaa_vm`) | `3` | `linux-debian-12` | `512 MB` | `1.5 GB` |
+| Linux — NOC (`ops_vm`, `obs_vm`) | `2` | `linux-debian-12` | `1024 MB` | `2.0 GB` |
+| Admin PC (`Host-PC-VPCS`) | `1` | `VPCS` *(built-in)* | `0 MB` | `0 GB` |
+
+---
+
+## Quick Start (PNetLab & EVE-NG)
+
+1. Place your QEMU images in `/opt/unetlab/addons/qemu/` and the Cisco IOL L2 binary in `/opt/unetlab/addons/iol/bin/` matching the exact names above.
+2. Download **`Dual-Stack_LAB.zip`** from this repository or via the **Get Lab** button at [lab.mahamudul.me](https://lab.mahamudul.me).
+3. In the **PNetLab** or **EVE-NG** Web UI, click **Import** and upload `Dual-Stack_LAB.zip`.
+4. Open the lab using password **`ISP-LAB`**. *(If you upload via CLI in EVE-NG, run `unl_wrapper -a fixpermissions`.)*
+5. Ensure `pnet0` is bridged to your management network for the 4 `MGT-CLOUD` nodes.
+6. Test booting 1 MikroTik, 1 Cisco IOL L2 switch, and 1 Linux VM first, then start the remaining nodes in groups of **10–12**.
+
+### Running on a 16 GB RAM Host
+
+On **PNetLab**, verify **UKSM** is enabled (`1`) and add swap headroom (`swappiness=10`) so all 53 nodes run comfortably:
+
+```bash
+cat /sys/kernel/mm/uksm/run
+free -h
+```
+
+---
+
+## Interactive Web Features ([lab.mahamudul.me](https://lab.mahamudul.me))
+
+- **Get Lab modal** — lab password with one-click copy, required image list, PNetLab & EVE-NG import steps, and direct `.zip` download
+- **Master IP Plan** — IPv4/IPv6 P2P (`/30` & `/126`), loopbacks, IXP LANs, and OOB MGMT map
+- **Normal vs Advanced Mode** — mode comparison and lab execution guide
+- **Layer Filters & Path Tracing** — filter by Core, Offload, IS-IS, DMZ, RTBH/FlowSpec, OOB MGMT; trace CPE → GGC / FNA / Internet / ISP2 / RTBH
+- **Export** — PNG & SVG topology export
+
+---
+
+## Notes
+
+- **Startup configs** are not bundled inside the `.unl` archive; use the topology and Master IP Plan on [lab.mahamudul.me](https://lab.mahamudul.me) to configure and verify step by step.
+- In **EVE-NG Community**, colored zone boxes and Flowchart/dashed link attributes may fall back to default rendering depending on version; all 53 nodes and 97 + 49 port mappings work identically on both platforms.
