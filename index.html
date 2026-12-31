@@ -136,8 +136,76 @@
   body.dark-theme .pill.upstream.active { background: #dc2626; border-color: #ef4444; color: #ffffff; }
   body.dark-theme .pill.isis.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
   body.dark-theme .pill.bypass.active { background: #0d9488; border-color: #14b8a6; color: #ffffff; }
+  /* True Dark Mode (no invert hack — keeps every router & cable color crisp!) */
   body.dark-theme #topo {
-    filter: invert(0.92) hue-rotate(180deg);
+    background: #0b1120;
+  }
+  body.dark-theme #grid path {
+    stroke: #1e293b !important;
+  }
+  body.dark-theme #scene > rect[fill="url(#grid)"] {
+    fill: url(#grid);
+  }
+  body.dark-theme .scene-zone rect[fill="#f8fafc"],
+  body.dark-theme .scene-zone rect[fill="#ffffff"] {
+    fill: #0f172a !important;
+  }
+  body.dark-theme .scene-zone rect[fill="#eff6ff"] {
+    fill: #0c1a33 !important;
+  }
+  body.dark-theme .scene-zone rect[fill="#f0fdfa"] {
+    fill: #082422 !important;
+  }
+  body.dark-theme .scene-zone rect[fill="#fff7ed"] {
+    fill: #241409 !important;
+  }
+  body.dark-theme .scene-zone rect[fill="#fee2e2"] {
+    fill: #2d0d0d !important;
+  }
+  body.dark-theme .scene-zone rect[fill="#f5f3ff"] {
+    fill: #1b1033 !important;
+  }
+  body.dark-theme .scene-zone text[fill="#0f172a"],
+  body.dark-theme .scene-zone text[fill="#1e293b"],
+  body.dark-theme .scene-zone text[fill="#334155"] {
+    fill: #e2e8f0 !important;
+  }
+  body.dark-theme .scene-zone text[fill="#475569"] {
+    fill: #cbd5e1 !important;
+  }
+  body.dark-theme .scene-zone text[fill="#1d4ed8"] {
+    fill: #93c5fd !important;
+  }
+  body.dark-theme .scene-zone text[fill="#0f766e"] {
+    fill: #5eead4 !important;
+  }
+  body.dark-theme .scene-zone text[fill="#9a3412"],
+  body.dark-theme .scene-zone text[fill="#7c2d12"] {
+    fill: #fdba74 !important;
+  }
+  body.dark-theme .scene-zone text[fill="#5b21b6"] {
+    fill: #c4b5fd !important;
+  }
+  body.dark-theme .scene-zone text[fill="#991b1b"],
+  body.dark-theme .scene-zone text[fill="#b91c1c"] {
+    fill: #fca5a5 !important;
+  }
+  body.dark-theme #legendBox {
+    background: #0f172a !important;
+    border-color: #334155 !important;
+    color: #e2e8f0 !important;
+  }
+  body.dark-theme .node rect[fill="#ffffff"] {
+    fill: #1e293b !important;
+  }
+  body.dark-theme .node text[fill="#0f172a"],
+  body.dark-theme .node text[fill="#1e293b"] {
+    fill: #f8fafc !important;
+  }
+  body.dark-theme .node text[fill="#334155"],
+  body.dark-theme .node text[fill="#475569"],
+  body.dark-theme .node text[fill="#64748b"] {
+    fill: #cbd5e1 !important;
   }
   #mainContent {
     margin-left: 152px;
