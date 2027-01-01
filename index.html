@@ -6204,7 +6204,7 @@ window.addEventListener("keydown", (ev) => {
       <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:12px 15px;">
         <div style="font-size:12px;font-weight:800;color:#1e293b;margin-bottom:8px;">Required Images (exact names)</div>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px;font-size:12px;">
-          <div><strong>30&times; MikroTik ROSv7:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">mikrotik-7.24.8</code></div>
+          <div><strong>31&times; MikroTik ROSv7:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">mikrotik-7.24.8</code></div>
           <div><strong>8&times; MikroTik ROSv6:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">mikrotik-6.49.24</code></div>
           <div><strong>7&times; Cisco IOL L2:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin</code></div>
           <div><strong>7&times; Linux VMs:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">linux-debian-12</code> (512/1024 MB)</div>
@@ -6246,8 +6246,35 @@ window.addEventListener("keydown", (ev) => {
         </div>
         <pre id="getLabSetupCmd" style="margin:0;background:#0f172a;color:#38bdf8;padding:9px 12px;border-radius:7px;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run | sh</pre>
         <div style="font-size:11.2px;color:#1e3a8a;margin-top:6px;">
-          Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). Configures <strong>all 54/54 nodes</strong> (39 MikroTik, 7 Cisco IOL L2, 7 Debian 12 Linux, 1 VPCS): creates <strong><code>user: lab</code> / <code>pass: Dual-Stack</code></strong>, <strong>removes default <code>admin</code></strong> on MikroTik, sets identity/hostname + watermark banner, enables <code>ipv6</code> on ROSv6, renames interfaces (<code>etherN-to-PEER</code>), and pushes base IPv4/IPv6 P2P &amp; OOB MGMT (<code>pnet1</code>) IPs.
-          <em>(Add <code>--minimal</code> to skip P2P IPs.)</em>
+          Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). Configures <strong>all 54/54 nodes</strong> (39 MikroTik, 7 Cisco IOL L2, 7 Debian 12 Linux, 1 VPCS). <em>(Add <code>--minimal</code> to skip P2P/loopback IPs.)</em>
+        </div>
+      </div>
+
+      <!-- Auto vs Manual Config Separation -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
+        <div style="background:#f0fdf4;border:1.5px solid #22c55e;border-radius:10px;padding:12px 14px;">
+          <div style="font-size:12.2px;font-weight:800;color:#166534;margin-bottom:6px;">&#9989; Auto-Configured by Script (<code>lab-setup</code>)</div>
+          <ul style="margin:0;padding-left:18px;font-size:11.6px;color:#14532d;display:flex;flex-direction:column;gap:3.5px;">
+            <li><strong>Login &amp; Security:</strong> <code>user: lab</code> / <code>pass: Dual-Stack</code>, removes default <code>admin</code> (MikroTik), sets identity/hostname + watermark banner.</li>
+            <li><strong>ROSv6 IPv6:</strong> Enables <code>ipv6</code> package + auto-reboots on all 8 ROSv6 routers.</li>
+            <li><strong>Interfaces:</strong> Renames via <code>default-name</code> (<code>etherN-to-PEER</code>, <code>ether12-OOB-MGMT</code>) + link comments.</li>
+            <li><strong>Base Dual-Stack IPs:</strong> OOB MGMT (<code>pnet1</code>), P2P <code>/30</code> &amp; <code>/126</code>, IXP LANs, DMZ GW.</li>
+            <li><strong>Loopback &amp; Clock:</strong> <code>loopback0</code> bridge + exact <code>/32</code> &amp; <code>/128</code> IPs, timezone <code>Asia/Dhaka</code>.</li>
+            <li><strong>VPN Base:</strong> <code>MGMT-VPN-ROSv7</code> WireGuard (<code>wg-mgmt</code>, <code>10.200.200.1/24</code> | <code>2001:db8:200::1/64</code>), No-NAT return routes &amp; safe ACL (<code>10.200.200.0/24,10.100.100.0/24</code>).</li>
+            <li><strong>IOL L2 (7), Linux (7) &amp; VPCS (1):</strong> Hostname, <code>lab</code> user, banner/motd, persistent IPv4/IPv6 (<code>10.100.100.240/24</code> on VPCS).</li>
+          </ul>
+        </div>
+
+        <div style="background:#fffbeb;border:1.5px solid #f59e0b;border-radius:10px;padding:12px 14px;">
+          <div style="font-size:12.2px;font-weight:800;color:#92400e;margin-bottom:6px;">&#128736; You Configure Manually (Hands-On Lab)</div>
+          <ul style="margin:0;padding-left:18px;font-size:11.6px;color:#78350f;display:flex;flex-direction:column;gap:3.5px;">
+            <li><strong>IGP &amp; MPLS Underlay:</strong> IS-IS L2 (<code>49.0001</code>), Metric <code>10/100/200</code>, BFD, MPLS LDP, DMZ OSPF Area 0.</li>
+            <li><strong>BGP &amp; Policy:</strong> iBGP Route Reflectors (<code>RR1/2</code>), eBGP (<code>SMW</code>, <code>ITC</code>, <code>BDIX</code>, <code>NIX</code>, <code>PNI</code>, <code>CDN</code>, Customers), Communities, Local-Pref, AS-Prepend, Valley-Free.</li>
+            <li><strong>DDoS &amp; Filtering:</strong> RPKI RTR validation, IRR (<code>bgpq4</code>), RTBH (<code>10:666</code>), FlowSpec, Firewall rules.</li>
+            <li><strong>Access &amp; BNG:</strong> PPPoE Server, CGNAT, DHCPv6-PD, FreeRADIUS Auth/Acct/CoA, OLT VLAN/QinQ.</li>
+            <li><strong>VPN Final Lock:</strong> Add PC WireGuard <code>public-key</code> peer on <code>MGMT-VPN-ROSv7</code>, then lock <code>/ip service</code> strictly to <code>10.200.200.0/24</code>.</li>
+            <li><strong>Linux Apps:</strong> BIRD2 Route Servers, Looking Glass, Unbound/Chrony, FreeRADIUS &amp; Docker stacks (NetBox, Grafana, FastNetMon, Oxidized).</li>
+          </ul>
         </div>
       </div>
 
@@ -6256,7 +6283,7 @@ window.addEventListener("keydown", (ev) => {
         <div style="font-size:12px;font-weight:800;color:#991b1b;margin-bottom:6px;">&#9888; Caution, Requirements &amp; Required Packages (Read Before Starting)</div>
         <ul style="margin:0;padding-left:18px;font-size:11.8px;color:#7f1d1d;display:flex;flex-direction:column;gap:4px;">
           <li><strong>RouterOS v6 (<code>mikrotik-6.49.24</code>, 8 nodes):</strong> The <code>ipv6</code> package is <strong>disabled (<code>X</code>) by default</strong>. Run <code>/system package enable ipv6</code> then <code>/system reboot</code> on all 8 v6 routers (also verify <code>mpls</code> &amp; <code>routing</code> packages are enabled).</li>
-          <li><strong>RouterOS v7 (<code>mikrotik-7.24.8</code>, 30 nodes):</strong> IPv6, MPLS, Routing &amp; BFD are built-in &mdash; no extra packages needed.</li>
+          <li><strong>RouterOS v7 (<code>mikrotik-7.24.8</code>, 31 nodes):</strong> IPv6, MPLS, Routing &amp; BFD are built-in &mdash; no extra packages needed.</li>
           <li><strong>Linux VMs (<code>linux-debian-12</code>, 7 nodes):</strong> Use <strong>CLI-only minimal Debian 12</strong> (no desktop GUI) to fit the <code>512 / 1024 MB</code> RAM profile.</li>
           <li><strong>Host Specs:</strong> Minimum <strong>16 GB RAM</strong> (with <strong><code>UKSM=1</code></strong>, <strong>12&ndash;16 GB Swap</strong> &amp; <code>vm.swappiness=10</code>), <strong>4+ vCPUs</strong>, and <strong>30&ndash;40 GB free disk</strong>. <em>32 GB+ RAM</em> recommended for zero-swap comfort.</li>
           <li><strong>NIC Driver:</strong> <code>virtio-net-pci</code> is pre-set on all 45 QEMU nodes for low CPU usage (fallback to <code>e1000</code> only if an image lacks virtio).</li>
