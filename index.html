@@ -1940,6 +1940,7 @@
           <button class="cfg-tab active" data-pane="paneFull">Full Config</button>
           <button class="cfg-tab" data-pane="paneSingle">Single Command</button>
           <button class="cfg-tab" data-pane="paneP2p">P2P IPs (/30 &amp; /126)</button>
+          <button class="cfg-tab" data-pane="paneVerify">Verify</button>
         </div>
 
         <div class="cfg-pane active" id="paneFull">
@@ -1970,6 +1971,14 @@
             <button class="copy-btn" id="btnCopyAllP2p">Copy All P2P CLI</button>
           </div>
           <div class="p2p-ip-list" id="insP2pIpList"></div>
+        </div>
+
+        <div class="cfg-pane" id="paneVerify">
+          <div class="ins-sec-head">
+            <span class="ins-sec-title" id="insVerifyTitle">BASE &amp; SERVICE VERIFICATION</span>
+            <button class="copy-btn" id="btnCopyVerify">Copy Verify</button>
+          </div>
+          <div class="ins-code" id="insVerifyCode" style="margin-bottom:16px;border-left:3px solid #10b981;"></div>
         </div>
 
         <div class="ins-sec-head">
@@ -4083,6 +4092,9 @@ function openInspector(n) {
     document.getElementById("insCode").textContent = buildSingleCommandForNode(n);
     document.getElementById("btnCopyConfig").textContent = "Copy Single Command";
   }
+  if (typeof renderVerifyPane === "function") {
+    renderVerifyPane(n);
+  }
   inspector.classList.add("open");
   if (typeof invalidateSvgRect === "function") invalidateSvgRect();
 }
@@ -4297,6 +4309,19 @@ document.getElementById("btnCopyManualConfig").onclick = () => {
   const btn = document.getElementById("btnCopyManualConfig");
   btn.textContent = "Copied!";
   setTimeout(() => { btn.textContent = "Copy Manual"; }, 1400);
+};
+
+document.getElementById("btnCopyVerify").onclick = () => {
+  const txt = document.getElementById("insVerifyCode").textContent;
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+  });
+  const btn = document.getElementById("btnCopyVerify");
+  btn.textContent = "Copied!";
+  setTimeout(() => { btn.textContent = "Copy Verify"; }, 1400);
 };
 
 
@@ -5184,6 +5209,160 @@ function renderSingleCommandPane(n) {
   }
 }
 
+function buildVerifyCommandsForNode(n) {
+  const links = (NODE_P2P_IPS[n.id] || []).filter(x => x.kind === "p2p" || x.kind === "lan" || x.kind === "dmz");
+  const os = n.os || "";
+  const id = n.id || "";
+  const out = [];
+  out.push(`# === ${n.title} — VERIFICATION CHECKLIST ===`);
+
+  // Cisco IOL L2 Switches
+  if (["sw1","sw2","ixp1_sw","ixp2_sw","olt1","olt2","noc_sw"].includes(id)) {
+    out.push(`\n# [1] Base Switch Check`);
+    out.push(`show ip interface brief`);
+    out.push(`show vlan brief`);
+    out.push(`show interfaces trunk`);
+    out.push(`\n# [2] Service Check`);
+    out.push(`show mac address-table dynamic`);
+    out.push(`show spanning-tree summary`);
+    if (id === "olt1" || id === "olt2") {
+      out.push(`show ip dhcp snooping`);
+      out.push(`show ipv6 nd inspection`);
+    }
+    return out.join("\n");
+  }
+
+  // VPCS
+  if (id === "host_pc") {
+    out.push(`\n# [1] Base Check`);
+    out.push(`show ip`);
+    out.push(`\n# [2] Service Check`);
+    out.push(`ping 10.100.100.1 -c 3`);
+    out.push(`ping 10.100.100.201 -c 3   # MGMT-VPN-ROSv7`);
+    return out.join("\n");
+  }
+
+  // Debian 12 Linux VMs
+  if (os.includes("Debian") || os.includes("Linux")) {
+    out.push(`\n# [1] Base Network Check`);
+    out.push(`ip -br a`);
+    out.push(`ip route`);
+    out.push(`ip -6 route`);
+    out.push(`\n# [2] Service Check`);
+    if (id === "ixp1_rs" || id === "ixp2_rs") {
+      out.push(`birdc show status`);
+      out.push(`birdc show protocols`);
+      out.push(`birdc show route count`);
+    } else if (id === "lg_vm") {
+      out.push(`ping -c 3 10.10.0.65       # DMZ-FW GW`);
+      out.push(`ss -tulpn | grep -E '80|443|8080'`);
+    } else if (id === "dns_vm") {
+      out.push(`dig @127.0.0.1 localhost`);
+      out.push(`chronyc sources -v`);
+    } else if (id === "aaa_vm") {
+      out.push(`systemctl status freeradius --no-pager`);
+      out.push(`radtest test test 127.0.0.1 0 testing123`);
+    } else if (id === "ops_vm") {
+      out.push(`ss -tulpn | grep -E '3323|8000'   # RPKI RTR & NetBox`);
+      out.push(`docker ps`);
+    } else if (id === "obs_vm") {
+      out.push(`ss -tulpn | grep -E '2055|3000|9090'   # NetFlow/Grafana/Prometheus`);
+      out.push(`docker ps`);
+    }
+    return out.join("\n");
+  }
+
+  // MikroTik RouterOS (v7 & v6)
+  out.push(`\n# [1] Base Check (Identity, Loopback0, Interfaces & OOB)`);
+  out.push(`/system identity print`);
+  out.push(`/system clock print`);
+  out.push(`/interface print brief`);
+  out.push(`/ip address print`);
+  out.push(`/ipv6 address print`);
+  if (os.includes("RouterOS v6")) {
+    out.push(`/system package print where name="ipv6"`);
+  }
+
+  // Direct P2P Peer Pings
+  if (links.length) {
+    out.push(`\n# [2] Directly Connected P2P Peer Pings`);
+    links.forEach(item => {
+      const peer = nodeMap[item.peerId];
+      const pname = peer ? peer.title : item.peerId;
+      const r4 = (item.remoteIp4 || "").split("/")[0];
+      const r6 = (item.remoteIp6 || "").split("/")[0];
+      if (r4) out.push(`/ping ${r4} count=3   # ${pname} (${item.localPort})`);
+      if (r6) out.push(`/ping ${r6} count=3   # ${pname} v6`);
+    });
+  }
+
+  // Role-Specific Service Verification
+  out.push(`\n# [3] Role-Specific Service Verification`);
+  if (id === "mgmt_vpn") {
+    out.push(`/interface wireguard print`);
+    out.push(`/interface wireguard peers print`);
+    out.push(`/ip service print`);
+    out.push(`/ping 10.100.100.1 count=3    # Host PC OOB`);
+    out.push(`/ping 10.100.100.31 count=3   # CORE1 OOB`);
+  } else if (id === "office_rt") {
+    out.push(`/routing bgp session print`);
+    out.push(`/ip route print where dst-address="10.10.1.99/32"   # RTBH Trigger`);
+    out.push(`/ping 10.100.100.250 count=3  # OPS-VM`);
+    out.push(`/ping 10.100.100.251 count=3  # MONITORING`);
+  } else if (id === "dmz_fw") {
+    out.push(`/routing ospf neighbor print`);
+    out.push(`/ping 10.10.0.66 count=3   # LG-VM`);
+    out.push(`/ping 10.10.0.67 count=3   # DNS-NTP-VM`);
+    out.push(`/ping 10.10.0.68 count=3   # AAA-RADIUS-VM`);
+  } else if (id === "bng1" || id === "bng2") {
+    out.push(`/ppp active print`);
+    out.push(`/ip firewall nat print stats   # CGNAT`);
+    out.push(`/ipv6 dhcp-server binding print   # DHCPv6-PD`);
+    out.push(`/radius monitor [find] once`);
+  } else if (id === "cpe1" || id === "cpe2") {
+    out.push(`/interface pppoe-client monitor pppoe-out1 once`);
+    out.push(`/ipv6 dhcp-client print`);
+    out.push(`/ping 1.1.1.1 count=3     # Internet (SMW)`);
+    out.push(`/ping 10.91.0.1 count=3   # FNA Cache (Offload)`);
+    out.push(`/ping 10.92.0.1 count=3   # GGC Cache (Offload)`);
+    out.push(`/ping 10.10.0.67 count=3  # DMZ DNS/NTP`);
+  } else if (["iig1","iig2","iig3","iiggw1","iiggw2","tr1","tr2"].includes(id)) {
+    out.push(`/routing bgp session print`);
+    out.push(`/ip route print where dst-address="0.0.0.0/0"`);
+    out.push(`/ping 1.1.1.1 count=3`);
+    out.push(`/ping 8.8.8.8 count=3`);
+    out.push(`/tool traceroute 1.1.1.1 count=1`);
+  } else if (["core1","core2","rr1","rr2","aggr1","aggr2"].includes(id)) {
+    out.push(`/routing isis adjacency print`);
+    out.push(`/routing bfd session print`);
+    out.push(`/mpls ldp neighbor print`);
+    out.push(`/routing bgp session print`);
+  } else if (["cdn1","cdn2","pni1","pni2","ix1","ix2"].includes(id)) {
+    out.push(`/routing isis adjacency print   # Verify Metric 10 via OFFLOAD-SW`);
+    out.push(`/routing bgp session print`);
+    out.push(`/tool traceroute 10.91.0.1 count=1   # FNA via Plane B`);
+    out.push(`/tool traceroute 10.92.0.1 count=1   # GGC via Plane B`);
+  } else if (os.includes("RouterOS v6")) {
+    out.push(`/routing bgp peer print status`);
+    out.push(`/ip route print`);
+    out.push(`/ipv6 route print`);
+  } else {
+    out.push(`/ip route print`);
+    out.push(`/ipv6 route print`);
+    out.push(`/routing bgp session print`);
+  }
+  return out.join("\n");
+}
+
+function renderVerifyPane(n) {
+  const title = document.getElementById("insVerifyTitle");
+  const box = document.getElementById("insVerifyCode");
+  if (!title || !box) return;
+  title.textContent = `VERIFY — ${n.title} (Base + Service Check)`;
+  box.textContent = buildVerifyCommandsForNode(n);
+  document.getElementById("btnCopyVerify").textContent = "Copy Verify";
+}
+
 // Patch DATA_EDGES with exact IPv4 (/30) & IPv6 (/126) metadata and attach to ADJ
 DATA_EDGES.forEach((e, idx) => {
   const meta = EDGE_IP_META[idx];
@@ -5316,6 +5495,9 @@ openInspector = function(n) {
     document.getElementById("insCodeTitle").textContent = "FULL CONFIG SINGLE-COMMAND (DIRECT TERMINAL PASTE)";
     document.getElementById("insCode").textContent = buildSingleCommandForNode(n);
     document.getElementById("btnCopyConfig").textContent = "Copy Single Command";
+  }
+  if (typeof renderVerifyPane === "function") {
+    renderVerifyPane(n);
   }
 };
 
