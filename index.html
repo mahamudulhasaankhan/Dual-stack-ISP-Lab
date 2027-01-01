@@ -1951,6 +1951,12 @@
         </div>
 
         <div class="cfg-pane" id="paneSingle">
+          <div class="ins-sec-head" id="insManualHead" style="display:none;">
+            <span class="ins-sec-title" style="color:#b45309;">&#128736; MANUAL ONLY — SINGLE COMMAND (Paste After lab-setup)</span>
+            <button class="copy-btn" id="btnCopyManualConfig">Copy Manual</button>
+          </div>
+          <div class="ins-code" id="insManualCode" style="display:none;margin-bottom:14px;border-left:3px solid #f59e0b;"></div>
+
           <div class="ins-sec-head">
             <span class="ins-sec-title" id="insCodeTitle">FULL CONFIG SINGLE-COMMAND (DIRECT TERMINAL PASTE)</span>
             <button class="copy-btn" id="btnCopyConfig">Copy Single Command</button>
@@ -4070,9 +4076,13 @@ function openInspector(n) {
   document.getElementById("insFullTitle").textContent = `FULL PRODUCTION CONFIG (${n.title})`;
   document.getElementById("insFullCode").textContent = buildFullProductionConfig(n);
   document.getElementById("btnCopyFullConfig").textContent = "Copy Full Config";
-  document.getElementById("insCodeTitle").textContent = "FULL CONFIG SINGLE-COMMAND (DIRECT TERMINAL PASTE)";
-  document.getElementById("insCode").textContent = buildSingleCommandForNode(n);
-  document.getElementById("btnCopyConfig").textContent = "Copy Single Command";
+  if (typeof renderSingleCommandPane === "function") {
+    renderSingleCommandPane(n);
+  } else {
+    document.getElementById("insCodeTitle").textContent = "FULL CONFIG SINGLE-COMMAND (DIRECT TERMINAL PASTE)";
+    document.getElementById("insCode").textContent = buildSingleCommandForNode(n);
+    document.getElementById("btnCopyConfig").textContent = "Copy Single Command";
+  }
   inspector.classList.add("open");
   if (typeof invalidateSvgRect === "function") invalidateSvgRect();
 }
@@ -4271,8 +4281,22 @@ document.getElementById("btnCopyConfig").onclick = () => {
     document.execCommand("copy"); document.body.removeChild(ta);
   });
   const btn = document.getElementById("btnCopyConfig");
+  const prev = btn.textContent;
   btn.textContent = "Copied!";
-  setTimeout(() => { btn.textContent = "Copy Single Command"; }, 1400);
+  setTimeout(() => { btn.textContent = prev; }, 1400);
+};
+
+document.getElementById("btnCopyManualConfig").onclick = () => {
+  const txt = document.getElementById("insManualCode").textContent;
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).catch(() => {
+    const ta = document.createElement("textarea");
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand("copy"); document.body.removeChild(ta);
+  });
+  const btn = document.getElementById("btnCopyManualConfig");
+  btn.textContent = "Copied!";
+  setTimeout(() => { btn.textContent = "Copy Manual"; }, 1400);
 };
 
 
@@ -5128,6 +5152,38 @@ function buildSingleCommandForNode(n) {
   return cmdLines.join(" && ");
 }
 
+function renderSingleCommandPane(n) {
+  const full = buildFullProductionConfig(n);
+  const sep = "# [MANUAL — YOU CONFIGURE]";
+  const joiner = (n.os && n.os.includes("RouterOS")) ? "; " : " && ";
+  const toCmd = txt => txt.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#")).join(joiner);
+
+  const mHead = document.getElementById("insManualHead");
+  const mBox = document.getElementById("insManualCode");
+  const aTitle = document.getElementById("insCodeTitle");
+  const aBox = document.getElementById("insCode");
+  const aBtn = document.getElementById("btnCopyConfig");
+
+  if (full.includes(sep)) {
+    const parts = full.split(sep);
+    const autoCmd = toCmd(parts[0]);
+    const manualCmd = toCmd(parts.slice(1).join("\n"));
+    mHead.style.display = "flex";
+    mBox.style.display = "block";
+    mBox.textContent = manualCmd || "# No manual commands";
+    document.getElementById("btnCopyManualConfig").textContent = "Copy Manual";
+    aTitle.textContent = "✅ AUTO BY SCRIPT — SINGLE COMMAND (Skip if you ran lab-setup)";
+    aBox.textContent = autoCmd;
+    aBtn.textContent = "Copy Auto";
+  } else {
+    mHead.style.display = "none";
+    mBox.style.display = "none";
+    aTitle.textContent = "FULL CONFIG SINGLE-COMMAND (DIRECT TERMINAL PASTE)";
+    aBox.textContent = toCmd(full) || full;
+    aBtn.textContent = "Copy Single Command";
+  }
+}
+
 // Patch DATA_EDGES with exact IPv4 (/30) & IPv6 (/126) metadata and attach to ADJ
 DATA_EDGES.forEach((e, idx) => {
   const meta = EDGE_IP_META[idx];
@@ -5254,9 +5310,13 @@ openInspector = function(n) {
     });
   }
 
-  document.getElementById("insCodeTitle").textContent = "FULL CONFIG SINGLE-COMMAND (DIRECT TERMINAL PASTE)";
-  document.getElementById("insCode").textContent = buildSingleCommandForNode(n);
-  document.getElementById("btnCopyConfig").textContent = "Copy Single Command";
+  if (typeof renderSingleCommandPane === "function") {
+    renderSingleCommandPane(n);
+  } else {
+    document.getElementById("insCodeTitle").textContent = "FULL CONFIG SINGLE-COMMAND (DIRECT TERMINAL PASTE)";
+    document.getElementById("insCode").textContent = buildSingleCommandForNode(n);
+    document.getElementById("btnCopyConfig").textContent = "Copy Single Command";
+  }
 };
 
 document.getElementById("btnCopyAllP2p").onclick = () => {
