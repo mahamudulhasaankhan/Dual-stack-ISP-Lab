@@ -4591,7 +4591,10 @@ WinBox / SSH Targets:
     lines.push(`# === ${n.title} (${n.os} | ${n.asn}) — DIRECT PASTE-READY CONFIG ===`);
     if (svc) lines.push(`# Simulated Live Service: ${svc.name} -> ${svc.examples}`);
 
-    lines.push(`\n# [1] Identity, OOB Management (${sIfMgmt}) & Router Loopback (loopback0)`);
+    lines.push(`\n# =====================================================================`);
+    lines.push(`# [AUTO BY SCRIPT] lab-setup already configures [1] & [3] below:`);
+    lines.push(`# =====================================================================`);
+    lines.push(`# [1] Identity, OOB Management (${sIfMgmt}) & Router Loopback (loopback0)`);
     lines.push(`/system identity set name=${n.title}`);
     lines.push(`/ip dhcp-client disable [find]`);
     lines.push(`/ip address add address=${n.mgtIp} interface=${sIfMgmt}`);
@@ -4600,6 +4603,18 @@ WinBox / SSH Targets:
     lines.push(`/ip address add address=${n.lo} interface=loopback0`);
     lines.push(`/ipv6 address add address=${n.lo6} interface=loopback0 advertise=no`);
 
+    lines.push(`\n# [3] Dual-Stack P2P / IXP Interface Addressing (/30 & /126) — [AUTO BY SCRIPT]`);
+    p2pLinks.forEach(item => {
+      const lif = toRosIfName(item.localPort);
+      const peer = nodeMap[item.peerId];
+      lines.push(`# ${lif} -> ${peer ? peer.title : item.peerId} (${item.remotePort})`);
+      if (item.localIp4 && item.localIp4.includes("/")) lines.push(`/ip address add address=${item.localIp4} interface=${lif}`);
+      if (item.localIp6 && item.localIp6.includes("/")) lines.push(`/ipv6 address add address=${item.localIp6} interface=${lif} advertise=no`);
+    });
+
+    lines.push(`\n# =====================================================================`);
+    lines.push(`# [MANUAL — YOU CONFIGURE] Paste [2] & [4] below yourself:`);
+    lines.push(`# =====================================================================`);
     if (svc) {
       const svcIp4 = svc.v4Lo.split("/")[0];
       lines.push(`\n# [2] Live Service Simulation (lo-svc + DST-NAT -> Ping ANY IP inside ${svc.v4Adv.join(", ")}!)`);
@@ -4618,15 +4633,6 @@ WinBox / SSH Targets:
         lines.push(`/ip firewall nat add chain=dstnat in-interface=ether1 dst-address=!10.0.0.0/8 dst-address-type=!local action=dst-nat to-addresses=${svcIp4} comment="SIMULATE-ANY-GLOBAL-INTERNET-IP"`);
       }
     }
-
-    lines.push(`\n# [3] Dual-Stack P2P / IXP Interface Addressing (/30 & /126)`);
-    p2pLinks.forEach(item => {
-      const lif = toRosIfName(item.localPort);
-      const peer = nodeMap[item.peerId];
-      lines.push(`# ${lif} -> ${peer ? peer.title : item.peerId} (${item.remotePort})`);
-      if (item.localIp4 && item.localIp4.includes("/")) lines.push(`/ip address add address=${item.localIp4} interface=${lif}`);
-      if (item.localIp6 && item.localIp6.includes("/")) lines.push(`/ipv6 address add address=${item.localIp6} interface=${lif} advertise=no`);
-    });
 
     lines.push(`\n# [4] Dual-Stack eBGP Peering & Service Prefix Advertisement (${n.asn})`);
     lines.push(`/routing bgp instance set default as=${asnNum} router-id=${lo4}`);
@@ -4702,7 +4708,7 @@ WinBox / SSH Targets:
     lines.push(`/interface bridge port add bridge=br-ixp interface=ether2 comment="AS10-IX-Border-PE"`);
     lines.push(`/interface bridge port add bridge=br-ixp interface=ether3 comment="Local-ISP-Primary"`);
     lines.push(`/interface bridge port add bridge=br-ixp interface=ether4 comment="Local-ISP-CrossIXP"`);
-    lines.push(`# Note: ether12 remains strictly isolated in vrf-mgmt`);
+    lines.push(`# Note: ether12 remains in main table (ACL allowed via VPN/OOB)`);
     return lines.join("\n");
   }
 
@@ -4742,13 +4748,29 @@ WinBox / SSH Targets:
     return lines.join("\n");
   }
 
-  // Phase 2: Loopback (loopback0) + Optional Service Loopback (lo-svc) + P2P /30 & /126
-  lines.push(`\n# [Phase 2] Dual-Stack Loopback (loopback0) & /30 + /126 P2P Addressing`);
+  // Phase 2: Loopback (loopback0) + P2P /30 & /126 [AUTO BY SCRIPT]
+  lines.push(`\n# =====================================================================`);
+  lines.push(`# [AUTO BY SCRIPT] lab-setup already configures loopback0 & P2P IPs:`);
+  lines.push(`# =====================================================================`);
+  lines.push(`# [Phase 2] Dual-Stack Loopback (loopback0) & /30 + /126 P2P Addressing`);
   if (n.lo && n.lo.includes("/32")) {
     lines.push(`/interface bridge add name=loopback0`);
     lines.push(`/ip address add address=${n.lo} interface=loopback0`);
     if (n.lo6 && n.lo6.includes("/128")) lines.push(`/ipv6 address add address=${n.lo6} interface=loopback0 advertise=no`);
   }
+
+  // All P2P & Shared LAN Interfaces [AUTO BY SCRIPT]
+  p2pLinks.forEach(item => {
+    const lif = toRosIfName(item.localPort);
+    const peer = nodeMap[item.peerId];
+    lines.push(`# ${lif} -> ${peer ? peer.title : item.peerId} (${item.remotePort})`);
+    if (item.localIp4 && item.localIp4.includes("/")) lines.push(`/ip address add address=${item.localIp4} interface=${lif}`);
+    if (item.localIp6 && item.localIp6.includes("/")) lines.push(`/ipv6 address add address=${item.localIp6} interface=${lif} advertise=no`);
+  });
+
+  lines.push(`\n# =====================================================================`);
+  lines.push(`# [MANUAL — YOU CONFIGURE] Paste everything below yourself:`);
+  lines.push(`# =====================================================================`);
 
   // Live Service Simulation (lo-svc + Dual-Stack DST-NAT -> Ping ANY IP inside the advertised prefix!)
   if (svc) {
@@ -4782,15 +4804,6 @@ WinBox / SSH Targets:
     lines.push(`/ip address add address=10.10.1.99/32 interface=lo-rtbh comment="DDOS-RTBH-VICTIM-TEST-V4"`);
     lines.push(`/ipv6 address add address=2001:db8:10:1::99/128 interface=lo-rtbh advertise=no comment="DDOS-RTBH-VICTIM-TEST-V6"`);
   }
-
-  // All P2P & Shared LAN Interfaces
-  p2pLinks.forEach(item => {
-    const lif = toRosIfName(item.localPort);
-    const peer = nodeMap[item.peerId];
-    lines.push(`# ${lif} -> ${peer ? peer.title : item.peerId} (${item.remotePort})`);
-    if (item.localIp4 && item.localIp4.includes("/")) lines.push(`/ip address add address=${item.localIp4} interface=${lif}`);
-    if (item.localIp6 && item.localIp6.includes("/")) lines.push(`/ipv6 address add address=${item.localIp6} interface=${lif} advertise=no`);
-  });
 
   // Phase 3: Internal IS-IS Level-2 + BFD + MPLS LDP (All 20 AS10 Internal Routers)
   const isAs10 = n.asn === "AS10";
