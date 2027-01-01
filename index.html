@@ -5179,7 +5179,7 @@ function buildSingleCommandForNode(n) {
 
 function renderSingleCommandPane(n) {
   const full = buildFullProductionConfig(n);
-  const sep = "# [MANUAL — YOU CONFIGURE]";
+  const sepRe = /^# \[MANUAL — YOU CONFIGURE\].*$/m;
   const joiner = (n.os && n.os.includes("RouterOS")) ? "; " : " && ";
   const toCmd = txt => txt.split("\n").map(l => l.trim()).filter(l => l && !l.startsWith("#")).join(joiner);
 
@@ -5189,8 +5189,8 @@ function renderSingleCommandPane(n) {
   const aBox = document.getElementById("insCode");
   const aBtn = document.getElementById("btnCopyConfig");
 
-  if (full.includes(sep)) {
-    const parts = full.split(sep);
+  if (sepRe.test(full)) {
+    const parts = full.split(sepRe);
     const autoCmd = toCmd(parts[0]);
     const manualCmd = toCmd(parts.slice(1).join("\n"));
     mHead.style.display = "flex";
