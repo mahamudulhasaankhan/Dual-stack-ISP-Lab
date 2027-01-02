@@ -6468,23 +6468,24 @@ window.addEventListener("keydown", (ev) => {
         </div>
       </div>
 
-      <!-- Instructions Grid -->
+      <!-- Option 2: Manual Setup Header & Instructions Grid -->
+      <div style="font-size:12.5px;font-weight:800;color:#0f172a;padding-top:4px;border-top:1px dashed #cbd5e1;">Option 2 &mdash; Manual Setup (Download <code>.zip</code> &amp; Import Manually)</div>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;">
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
-          <div style="font-size:12.5px;font-weight:800;color:#2563eb;margin-bottom:6px;">PNetLab Import Steps</div>
+          <div style="font-size:12.5px;font-weight:800;color:#2563eb;margin-bottom:6px;">PNetLab Manual Import Steps</div>
           <ol style="margin:0;padding-left:18px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
-            <li>Run <code>curl -sL https://lab.mahamudul.me/run-prereq | sh</code> on PNetLab SSH (auto-downloads, SHA-256 verifies &amp; imports <code>Dual-Stack_LAB.unl</code>).</li>
+            <li>Click <strong>Download Lab (.zip)</strong> below (no zip password).</li>
             <li>Make sure your QEMU images live in <code>/opt/unetlab/addons/qemu/</code> and IOL L2 binary in <code>/opt/unetlab/addons/iol/bin/</code>.</li>
             <li>In PNetLab Web UI, click <strong>Import</strong> and upload <code>Dual-Stack_LAB.zip</code>.</li>
             <li>Open the lab and enter password <strong><code>ISP-LAB</code></strong>.</li>
-            <li>Test 1 MikroTik, 1 IOL L2 switch, and 1 Linux VM first, then start nodes in groups.</li>
+            <li>Test 1 MikroTik, 1 IOL L2 switch, and 1 Linux VM first, then start nodes in groups of 10&ndash;12.</li>
           </ol>
         </div>
 
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
-          <div style="font-size:12.5px;font-weight:800;color:#7c3aed;margin-bottom:6px;">EVE-NG Import Steps</div>
+          <div style="font-size:12.5px;font-weight:800;color:#7c3aed;margin-bottom:6px;">EVE-NG Manual Import Steps</div>
           <ol style="margin:0;padding-left:18px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
-            <li>Run <code>curl -sL https://lab.mahamudul.me/run-prereq | sh</code> on PNetLab SSH (auto-downloads, SHA-256 verifies &amp; imports <code>Dual-Stack_LAB.unl</code>).</li>
+            <li>Click <strong>Download Lab (.zip)</strong> below (no zip password).</li>
             <li>Verify exact image folders in <code>/opt/unetlab/addons/qemu/</code> and <code>/opt/unetlab/addons/iol/bin/</code>.</li>
             <li>In EVE-NG Web UI, go to <strong>Import</strong> and select <code>Dual-Stack_LAB.zip</code>.</li>
             <li>Open the lab using password <strong><code>ISP-LAB</code></strong> (run <code>unl_wrapper -a fixpermissions</code> if copied via CLI).</li>
@@ -6493,10 +6494,10 @@ window.addEventListener("keydown", (ev) => {
         </div>
       </div>
 
-      <!-- Auto-Configure Scripts (Pre-Check + Partial vs Full) -->
+      <!-- Option 1: Automated Setup Scripts (Pre-Check + Partial vs Full) -->
       <div style="background:#eff6ff;border:1.5px solid #3b82f6;border-radius:10px;padding:12px 15px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <div style="font-size:12px;font-weight:800;color:#1e40af;">Step 2 &mdash; Pre-Check &amp; Auto-Configure All Nodes</div>
+          <div style="font-size:12px;font-weight:800;color:#1e40af;">Option 1 &mdash; Automated Setup (Recommended &mdash; No Manual Download Needed)</div>
           <button id="getLabCopyCmd" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">Copy Partial</button>
         </div>
         <div style="font-size:11.2px;font-weight:700;color:#7c2d12;margin:4px 0 3px;">Pre-Check (Run BEFORE starting nodes &mdash; checks RAM/images, sets Debian root=<code>Dual-Stack</code>, fixpermissions):</div>
@@ -6556,9 +6557,10 @@ window.addEventListener("keydown", (ev) => {
         In EVE-NG Community, zone boxes and curved/colored link attributes may display with default styling depending on version; all 54 nodes and 100+50 port links work identically on both platforms.
       </div>
 
-      <!-- Bottom Download Action -->
+      <!-- Bottom Manual Download Action -->
       <div id="getLabDownloadFooter" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid #e2e8f0;border-radius:8px;transition:box-shadow 0.3s ease;">
         <button id="getLabCancel" type="button" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;">Close</button>
+        <a id="getLabDownloadBtn" href="Dual-Stack_LAB.zip" download="Dual-Stack_LAB.zip" style="text-decoration:none;background:#0d9488;color:#ffffff;border:1px solid #0f766e;border-radius:9px;padding:10px 20px;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(13,148,136,0.3);">&#11015; Download Lab (.zip)</a>
       </div>
     </div>
   </div>
