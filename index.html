@@ -6451,7 +6451,7 @@ window.addEventListener("keydown", (ev) => {
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
           <button id="getLabCopyPwd" type="button" style="background:#f1f5f9;color:#0f172a;border:1px solid #cbd5e1;border-radius:8px;padding:8px 14px;font-size:12px;font-weight:700;cursor:pointer;">Copy Password</button>
-          <button id="getLabScrollDown" type="button" style="background:#0d9488;color:#ffffff;border:1px solid #0f766e;border-radius:8px;padding:8px 15px;font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:5px;cursor:pointer;box-shadow:0 3px 10px rgba(13,148,136,0.28);">Click here to Get Lab &#8595;</button>
+          <button id="getLabScrollDown" type="button" style="display:none;"></button>
         </div>
       </div>
 
@@ -6473,7 +6473,7 @@ window.addEventListener("keydown", (ev) => {
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
           <div style="font-size:12.5px;font-weight:800;color:#2563eb;margin-bottom:6px;">PNetLab Import Steps</div>
           <ol style="margin:0;padding-left:18px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
-            <li>Click <strong>Download Lab (.zip)</strong> below (no zip password).</li>
+            <li>Run <code>curl -sL https://lab.mahamudul.me/run-prereq | sh</code> on PNetLab SSH (auto-downloads, SHA-256 verifies &amp; imports <code>Dual-Stack_LAB.unl</code>).</li>
             <li>Make sure your QEMU images live in <code>/opt/unetlab/addons/qemu/</code> and IOL L2 binary in <code>/opt/unetlab/addons/iol/bin/</code>.</li>
             <li>In PNetLab Web UI, click <strong>Import</strong> and upload <code>Dual-Stack_LAB.zip</code>.</li>
             <li>Open the lab and enter password <strong><code>ISP-LAB</code></strong>.</li>
@@ -6484,7 +6484,7 @@ window.addEventListener("keydown", (ev) => {
         <div style="border:1px solid #cbd5e1;border-radius:10px;padding:12px 14px;">
           <div style="font-size:12.5px;font-weight:800;color:#7c3aed;margin-bottom:6px;">EVE-NG Import Steps</div>
           <ol style="margin:0;padding-left:18px;font-size:12px;color:#334155;display:flex;flex-direction:column;gap:4px;">
-            <li>Click <strong>Download Lab (.zip)</strong> below (no zip password).</li>
+            <li>Run <code>curl -sL https://lab.mahamudul.me/run-prereq | sh</code> on PNetLab SSH (auto-downloads, SHA-256 verifies &amp; imports <code>Dual-Stack_LAB.unl</code>).</li>
             <li>Verify exact image folders in <code>/opt/unetlab/addons/qemu/</code> and <code>/opt/unetlab/addons/iol/bin/</code>.</li>
             <li>In EVE-NG Web UI, go to <strong>Import</strong> and select <code>Dual-Stack_LAB.zip</code>.</li>
             <li>Open the lab using password <strong><code>ISP-LAB</code></strong> (run <code>unl_wrapper -a fixpermissions</code> if copied via CLI).</li>
@@ -6559,7 +6559,6 @@ window.addEventListener("keydown", (ev) => {
       <!-- Bottom Download Action -->
       <div id="getLabDownloadFooter" style="display:flex;align-items:center;justify-content:flex-end;gap:10px;padding-top:8px;border-top:1px solid #e2e8f0;border-radius:8px;transition:box-shadow 0.3s ease;">
         <button id="getLabCancel" type="button" style="background:#f1f5f9;color:#334155;border:1px solid #cbd5e1;border-radius:9px;padding:10px 16px;font-size:13px;font-weight:700;cursor:pointer;">Close</button>
-        <a id="getLabDownloadBtn" href="Dual-Stack_LAB.zip" download="Dual-Stack_LAB.zip" style="text-decoration:none;background:#0d9488;color:#ffffff;border:1px solid #0f766e;border-radius:9px;padding:10px 20px;font-size:13.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;box-shadow:0 4px 12px rgba(13,148,136,0.3);">&#11015; Download Lab (.zip)</a>
       </div>
     </div>
   </div>
