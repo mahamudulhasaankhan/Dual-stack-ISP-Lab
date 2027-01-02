@@ -34,9 +34,9 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 | MikroTik RouterOS v7 CHR | `30` | `mikrotik-7.24.8` | `256 MB` | `7.5 GB` |
 | MikroTik RouterOS v6 CHR | `8` | `mikrotik-6.49.24` | `256 MB` | `2.0 GB` |
 | Cisco IOL L2 Switch | `7` | `i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin` | `512 MB` | `3.5 GB` |
-| Linux — BIRD2 RS (`ixp1_rs`, `ixp2_rs`) | `2` | `linux-debian-12` | `512 MB` | `1.0 GB` |
-| Linux — DMZ (`lg_vm`, `dns_ntp`, `aaa_vm`) | `3` | `linux-debian-12` | `512 MB` | `1.5 GB` |
-| Linux — NOC (`ops_vm`, `obs_vm`) | `2` | `linux-debian-12` | `1024 MB` | `2.0 GB` |
+| Linux — BIRD2 RS (`ixp1_rs`, `ixp2_rs`) | `2` | `linux-debian-12-lab` | `512 MB` | `1.0 GB` |
+| Linux — DMZ (`lg_vm`, `dns_ntp`, `aaa_vm`) | `3` | `linux-debian-12-lab` | `512 MB` | `1.5 GB` |
+| Linux — NOC (`ops_vm`, `obs_vm`) | `2` | `linux-debian-12-lab` | `1024 MB` | `2.0 GB` |
 | Admin PC (`Host-PC-VPCS`) | `1` | `VPCS` *(built-in)* | `0 MB` | `0 GB` |
 
 ---
@@ -80,9 +80,9 @@ curl -sL https://lab.mahamudul.me/run-full | sh
 > Also verify `mpls` and `routing` packages are enabled on v6. On **RouterOS v7** (`mikrotik-7.24.8`), IPv6/MPLS/Routing/BFD are built-in.
 
 - **Host Specs:** Minimum **16 GB RAM** (with `UKSM=1`, `12–16 GB` Swap & `vm.swappiness=10`), **4+ vCPUs**, and **30–40 GB** free disk (`32 GB+` RAM recommended for zero-swap comfort).
-- **Linux VMs (`linux-debian-12`):** Use **CLI-only Debian 12 minimal** (no GUI) to stay within the `512 / 1024 MB` RAM profile. If using the ~433 MB Debian 12 Cloud Image (no default root password), run once while VMs are stopped:
+- **Linux VMs (`linux-debian-12-lab`):** Uses an isolated copy so your original `linux-debian-12` image is never modified. `run-prereq` sets this up automatically, or manually run:
   ```bash
-  LIBGUESTFS_BACKEND=direct virt-customize -a /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2 --root-password password:Dual-Stack
+  LIBGUESTFS_BACKEND=direct virt-customize -a /opt/unetlab/addons/qemu/linux-debian-12-lab/hda.qcow2 --root-password password:Dual-Stack
   ```
 - **NIC Driver:** `virtio-net-pci` is pre-set on all 45 QEMU nodes for lower CPU overhead (fallback to `e1000` only if an older image lacks virtio).
 - **Running on a 16 GB Host:** Verify **UKSM** is enabled (`1`) and check swap headroom before booting in groups of **10–12**:

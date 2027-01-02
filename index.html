@@ -6462,7 +6462,7 @@ window.addEventListener("keydown", (ev) => {
           <div><strong>31&times; MikroTik ROSv7:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">mikrotik-7.24.8</code></div>
           <div><strong>8&times; MikroTik ROSv6:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">mikrotik-6.49.24</code></div>
           <div><strong>7&times; Cisco IOL L2:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin</code></div>
-          <div><strong>7&times; Linux VMs:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">linux-debian-12</code> (512/1024 MB)</div>
+          <div><strong>7&times; Linux VMs:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">linux-debian-12-lab</code> (512/1024 MB)</div>
           <div><strong>1&times; Admin PC:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">VPCS</code> (built-in)</div>
           <div><strong>Estimated RAM:</strong> <code style="background:#e2e8f0;padding:1px 5px;border-radius:4px;">~17.8 GB</code> (ROS 256MB, IOL 512MB)</div>
         </div>
@@ -6553,7 +6553,7 @@ window.addEventListener("keydown", (ev) => {
         <ul style="margin:0;padding-left:18px;font-size:11.8px;color:#7f1d1d;display:flex;flex-direction:column;gap:4px;">
           <li><strong>RouterOS v6 (<code>mikrotik-6.49.24</code>, 8 nodes):</strong> The <code>ipv6</code> package is <strong>disabled (<code>X</code>) by default</strong>. Run <code>/system package enable ipv6</code> then <code>/system reboot</code> on all 8 v6 routers (also verify <code>mpls</code> &amp; <code>routing</code> packages are enabled).</li>
           <li><strong>RouterOS v7 (<code>mikrotik-7.24.8</code>, 31 nodes):</strong> IPv6, MPLS, Routing &amp; BFD are built-in &mdash; no extra packages needed.</li>
-          <li><strong>Linux VMs (<code>linux-debian-12</code>, 7 nodes):</strong> Use <strong>CLI-only minimal Debian 12</strong> (no desktop GUI) to fit the <code>512 / 1024 MB</code> RAM profile. <em>If using the official 433MB Debian 12 Cloud Image (no default root password), run once on PNetLab host while VMs are stopped:</em> <code>LIBGUESTFS_BACKEND=direct virt-customize -a /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2 --root-password password:Dual-Stack</code></li>
+          <li><strong>Linux VMs (<code>linux-debian-12-lab</code>, 7 nodes):</strong> Uses an <strong>isolated copy</strong> so your original <code>linux-debian-12</code> image is never modified. <code>run-prereq</code> handles this automatically, or run manually: <code>LIBGUESTFS_BACKEND=direct virt-customize -a /opt/unetlab/addons/qemu/linux-debian-12-lab/hda.qcow2 --root-password password:Dual-Stack</code></li>
           <li><strong>Host Specs:</strong> Minimum <strong>16 GB RAM</strong> (with <strong><code>UKSM=1</code></strong>, <strong>12&ndash;16 GB Swap</strong> &amp; <code>vm.swappiness=10</code>), <strong>4+ vCPUs</strong>, and <strong>30&ndash;40 GB free disk</strong>. <em>32 GB+ RAM</em> recommended for zero-swap comfort.</li>
           <li><strong>NIC Driver:</strong> <code>virtio-net-pci</code> is pre-set on all 45 QEMU nodes for low CPU usage (fallback to <code>e1000</code> only if an image lacks virtio).</li>
           <li><strong>Boot Strategy:</strong> Do <strong>not</strong> start all 54 nodes at once &mdash; start in groups of <strong>10&ndash;12</strong> (wait 20&ndash;30s between groups).</li>

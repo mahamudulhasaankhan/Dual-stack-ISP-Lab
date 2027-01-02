@@ -4,7 +4,7 @@
 set -e
 
 LAB_ZIP_URL="https://lab.mahamudul.me/Dual-Stack_LAB.zip"
-LAB_ZIP_SHA256="dc45b00b15d70ef3940b7a26c35ea820335179c83db5d8e7c6a4464df96012e8"
+LAB_ZIP_SHA256="cf68f5ed08b83df5416b755e49c938bc27f1437c0ebbe100d5f7e069967bc3ab"
 LAB_DEST="/opt/unetlab/labs/Dual-Stack_LAB.unl"
 TMP_ZIP="/tmp/Dual-Stack_LAB.$$.zip"
 TMP_DIR="/tmp/Dual-Stack_LAB.$$.dir"
@@ -132,28 +132,42 @@ if ! check_path "/opt/unetlab/addons/iol/bin/i86bi_Linux-L2-AdvEnterpriseK9-M_15
   echo "     [NOTE] Proprietary image — place your own licensed binary + iourc in /opt/unetlab/addons/iol/bin/"
 fi
 
+DEB_DIR="/opt/unetlab/addons/qemu/linux-debian-12-lab"
 DEB_IMG=""
-if [ -f "/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2" ]; then
-  DEB_IMG="/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
-elif [ -f "/opt/unetlab/addons/qemu/linux-debian-12/virtioa.qcow2" ]; then
-  DEB_IMG="/opt/unetlab/addons/qemu/linux-debian-12/virtioa.qcow2"
+if [ -f "$DEB_DIR/hda.qcow2" ]; then
+  DEB_IMG="$DEB_DIR/hda.qcow2"
+elif [ -f "$DEB_DIR/virtioa.qcow2" ]; then
+  DEB_IMG="$DEB_DIR/virtioa.qcow2"
 fi
+
 if [ -n "$DEB_IMG" ]; then
   DEB_SIZE=$(du -m "$DEB_IMG" | awk '{print $1}')
-  echo "  [OK]      Debian 12 Linux (7x) -> $DEB_IMG (${DEB_SIZE} MB)"
+  echo "  [OK]      Debian 12 Lab (7x) -> $DEB_IMG (${DEB_SIZE} MB)"
+elif [ -f "/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2" ]; then
+  echo "  [INFO]    Found original linux-debian-12 — copying to isolated $DEB_DIR (original untouched!)"
+  mkdir -p "$DEB_DIR"
+  cp "/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2" "$DEB_DIR/hda.qcow2"
+  DEB_IMG="$DEB_DIR/hda.qcow2"
+  echo "  [OK]      Debian 12 Lab (7x) -> $DEB_IMG"
+elif [ -f "/opt/unetlab/addons/qemu/linux-debian-12/virtioa.qcow2" ]; then
+  echo "  [INFO]    Found original linux-debian-12 — copying to isolated $DEB_DIR (original untouched!)"
+  mkdir -p "$DEB_DIR"
+  cp "/opt/unetlab/addons/qemu/linux-debian-12/virtioa.qcow2" "$DEB_DIR/hda.qcow2"
+  DEB_IMG="$DEB_DIR/hda.qcow2"
+  echo "  [OK]      Debian 12 Lab (7x) -> $DEB_IMG"
 else
-  echo "  [MISSING] Debian 12 Linux (7x) -> /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
-  printf "     Download official Debian 12 Cloud Image (~433MB) now? [Y/n]: "
+  echo "  [MISSING] Debian 12 Lab (7x) -> $DEB_DIR/hda.qcow2"
+  printf "     Download official Debian 12 Cloud Image (~433MB) into linux-debian-12-lab? [Y/n]: "
   ANS="y"
   [ -r /dev/tty ] && read -r ANS </dev/tty || ANS="n"
   case "$ANS" in
     n|N|no|NO) ;;
     *)
-      mkdir -p /opt/unetlab/addons/qemu/linux-debian-12
+      mkdir -p "$DEB_DIR"
       echo "  -> Downloading official Debian 12 Cloud Image from cloud.debian.org..."
-      if curl -fsSL "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2" -o /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2; then
-        DEB_IMG="/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
-        echo "  [INSTALLED] Debian 12 -> $DEB_IMG"
+      if curl -fsSL "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2" -o "$DEB_DIR/hda.qcow2"; then
+        DEB_IMG="$DEB_DIR/hda.qcow2"
+        echo "  [INSTALLED] Debian 12 Lab -> $DEB_IMG (original linux-debian-12 untouched!)"
       else
         echo "  [WARN] Could not download Debian 12 image from cloud.debian.org"
       fi
@@ -167,7 +181,7 @@ if [ "$SKIP_DEBIAN" = "1" ]; then
   echo "  [SKIP] --skip-debian passed"
 elif [ -z "$DEB_IMG" ]; then
   echo "  [SKIP] Debian 12 image not found"
-elif ps aux 2>/dev/null | grep -q "[l]inux-debian-12"; then
+elif ps aux 2>/dev/null | grep -q "[l]inux-debian-12-lab"; then
   echo "  [WARN] Debian 12 VM appears to be running! Stop all Linux VMs and re-run."
 else
   if ! command -v virt-customize >/dev/null 2>&1; then
