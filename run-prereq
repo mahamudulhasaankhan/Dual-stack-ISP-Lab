@@ -1,0 +1,109 @@
+#!/bin/sh
+# Dual-Stack_LAB Pre-Requirements Check & Auto-Prep — https://lab.mahamudul.me
+# Run BEFORE starting any lab nodes on PNetLab / EVE-NG host CLI.
+set -e
+
+SKIP_DEBIAN=0
+for arg in "$@"; do
+  [ "$arg" = "--skip-debian" ] && SKIP_DEBIAN=1
+done
+
+echo "======================================================================"
+echo "  Dual-Stack_LAB Pre-Requirements Check & Auto-Prep"
+echo "  Dual-Stack_LAB by Mahamudul Hasan Khan | https://lab.mahamudul.me"
+echo "======================================================================"
+
+# 1. Host Resources
+echo "\n[1/4] Host Resource Check:"
+CPUS=$(nproc 2>/dev/null || echo "?")
+RAM_MB=$(awk '/MemTotal/ {print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+SWAP_MB=$(awk '/SwapTotal/ {print int($2/1024)}' /proc/meminfo 2>/dev/null || echo 0)
+DISK_FREE=$(df -h /opt 2>/dev/null | awk 'NR==2 {print $4}' || echo "?")
+SWAPPINESS=$(cat /proc/sys/vm/swappiness 2>/dev/null || echo "?")
+
+echo "  vCPUs      : $CPUS"
+if [ "$RAM_MB" -ge 14500 ] 2>/dev/null; then
+  echo "  RAM        : ${RAM_MB} MB [OK]"
+else
+  echo "  RAM        : ${RAM_MB} MB [WARN - 16 GB+ recommended]"
+fi
+if [ "$SWAP_MB" -ge 10000 ] 2>/dev/null; then
+  echo "  Swap       : ${SWAP_MB} MB [OK]"
+else
+  echo "  Swap       : ${SWAP_MB} MB [WARN - 12-16 GB swap recommended]"
+fi
+echo "  Free (/opt): $DISK_FREE"
+echo "  swappiness : $SWAPPINESS (recommended: 10)"
+if [ -f /sys/kernel/mm/uksm/run ]; then
+  echo "  UKSM       : $(cat /sys/kernel/mm/uksm/run) (1 = enabled)"
+elif [ -f /sys/kernel/mm/ksm/run ]; then
+  echo "  KSM        : $(cat /sys/kernel/mm/ksm/run) (1 = enabled)"
+else
+  echo "  UKSM/KSM   : not detected"
+fi
+
+# 2. Required Images Check
+echo "\n[2/4] Required Images Check:"
+check_path() {
+  if [ -e "$1" ]; then
+    echo "  [OK]      $2"
+  else
+    echo "  [MISSING] $2 -> $1"
+  fi
+}
+check_path "/opt/unetlab/addons/qemu/mikrotik-7.24.8" "MikroTik ROSv7 (31x)"
+check_path "/opt/unetlab/addons/qemu/mikrotik-6.49.24" "MikroTik ROSv6 (8x)"
+check_path "/opt/unetlab/addons/iol/bin/i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin" "Cisco IOL L2 (7x)"
+DEB_IMG=""
+if [ -f "/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2" ]; then
+  DEB_IMG="/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
+elif [ -f "/opt/unetlab/addons/qemu/linux-debian-12/virtioa.qcow2" ]; then
+  DEB_IMG="/opt/unetlab/addons/qemu/linux-debian-12/virtioa.qcow2"
+fi
+if [ -n "$DEB_IMG" ]; then
+  DEB_SIZE=$(du -m "$DEB_IMG" | awk '{print $1}')
+  echo "  [OK]      Debian 12 Linux (7x) -> $DEB_IMG (${DEB_SIZE} MB)"
+else
+  echo "  [MISSING] Debian 12 Linux (7x) -> /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
+fi
+
+# 3. Debian 12 Cloud Image Root Password Prep (only if VMs are stopped)
+echo "\n[3/4] Debian 12 Cloud Image Password Prep:"
+if [ "$SKIP_DEBIAN" = "1" ]; then
+  echo "  [SKIP] --skip-debian passed"
+elif [ -z "$DEB_IMG" ]; then
+  echo "  [SKIP] Debian 12 image not found"
+elif ps aux 2>/dev/null | grep -q "[l]inux-debian-12"; then
+  echo "  [WARN] Debian 12 VM appears to be running! Stop all Linux VMs and re-run."
+else
+  if ! command -v virt-customize >/dev/null 2>&1; then
+    echo "  Installing libguestfs-tools..."
+    apt-get update -qq && apt-get install -y -qq libguestfs-tools >/dev/null 2>&1 || true
+  fi
+  if command -v virt-customize >/dev/null 2>&1; then
+    echo "  Setting root password to 'Dual-Stack' on $DEB_IMG..."
+    if LIBGUESTFS_BACKEND=direct virt-customize -a "$DEB_IMG" --root-password password:Dual-Stack; then
+      echo "  [FIXED] Debian 12 root password set to: Dual-Stack"
+    else
+      echo "  [WARN] virt-customize failed — check image format/permissions"
+    fi
+  else
+    echo "  [WARN] virt-customize not available (install libguestfs-tools manually)"
+  fi
+fi
+
+# 4. Fix Permissions
+echo "\n[4/4] Fixing PNetLab / EVE-NG Permissions:"
+if [ -x /opt/unetlab/wrappers/unl_wrapper ]; then
+  /opt/unetlab/wrappers/unl_wrapper -a fixpermissions && echo "  [OK] fixpermissions completed"
+else
+  echo "  [SKIP] unl_wrapper not found"
+fi
+
+echo "\n======================================================================"
+echo "  Pre-Check Complete! Next Steps:"
+echo "  1. Start nodes in groups of 10-12 (wait 20-30s between groups)."
+echo "  2. Once booted, run ONE of the following:"
+echo "     Partial (Day-0 Base) : curl -sL https://lab.mahamudul.me/run | sh"
+echo "     Full ISP Stack       : curl -sL https://lab.mahamudul.me/run-full | sh"
+echo "======================================================================"

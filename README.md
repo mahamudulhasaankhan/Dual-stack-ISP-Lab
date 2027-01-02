@@ -55,6 +55,9 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 While your lab nodes are running, run this on your **PNetLab** or **EVE-NG** server SSH terminal:
 
 ```bash
+# Pre-Check (run BEFORE starting nodes — checks RAM/images, sets Debian root=Dual-Stack, fixpermissions)
+curl -sL https://lab.mahamudul.me/run-prereq | sh
+
 # Option A — Partial (Day-0 Base Only: Identity, lab user, IPs, loopback0, VPN base)
 curl -sL https://lab.mahamudul.me/run | sh
 
