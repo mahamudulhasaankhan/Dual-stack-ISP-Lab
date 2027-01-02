@@ -2,18 +2,32 @@
 # Dual-Stack_LAB FULL Auto-Configurator Launcher — https://lab.mahamudul.me
 set -e
 TMP_BIN="/tmp/lab-setup.$$"
+DEF_IF="$(ip route 2>/dev/null | awk '/^default / {print $5; exit}')"
+ADDED_IP=0
+ADDED_NAT=0
 
 cleanup_temp_nat() {
   rm -f "$TMP_BIN"
-  # Safely remove any leftover temporary pnet1 -> pnet0 NAT rule & .254 alias
-  if command -v iptables >/dev/null 2>&1; then
-    while iptables -t nat -D POSTROUTING -s 10.100.100.0/24 -o pnet0 -j MASQUERADE 2>/dev/null; do :; done
+  if command -v iptables >/dev/null 2>&1 && [ -n "$DEF_IF" ]; then
+    while iptables -t nat -D POSTROUTING -s 10.100.100.0/24 -o "$DEF_IF" -j MASQUERADE 2>/dev/null; do :; done
   fi
-  if command -v ip >/dev/null 2>&1; then
+  if command -v ip >/dev/null 2>&1 && [ "$ADDED_IP" = "1" ]; then
     ip addr del 10.100.100.254/24 dev pnet1 2>/dev/null || true
   fi
 }
 trap cleanup_temp_nat EXIT INT TERM
+
+# Enable temporary pnet1 -> host internet NAT so pnet1 VMs (IXP1/2, OPS) can auto-install bird2/rsyslog
+if [ -n "$DEF_IF" ] && ip link show pnet1 >/dev/null 2>&1; then
+  sysctl -w net.ipv4.ip_forward=1 >/dev/null 2>&1 || true
+  if ! ip addr show pnet1 2>/dev/null | grep -q "10.100.100.254/24"; then
+    ip addr add 10.100.100.254/24 dev pnet1 2>/dev/null && ADDED_IP=1 || true
+  fi
+  if command -v iptables >/dev/null 2>&1; then
+    iptables -t nat -C POSTROUTING -s 10.100.100.0/24 -o "$DEF_IF" -j MASQUERADE 2>/dev/null \
+      || (iptables -t nat -A POSTROUTING -s 10.100.100.0/24 -o "$DEF_IF" -j MASQUERADE 2>/dev/null && ADDED_NAT=1 || true)
+  fi
+fi
 
 curl -fsSL https://lab.mahamudul.me/lab-setup -o "$TMP_BIN"
 chmod +x "$TMP_BIN"
