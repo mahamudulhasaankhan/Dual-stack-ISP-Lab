@@ -6498,14 +6498,22 @@ window.addEventListener("keydown", (ev) => {
       <div style="background:#eff6ff;border:1.5px solid #3b82f6;border-radius:10px;padding:12px 15px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
           <div style="font-size:12px;font-weight:800;color:#1e40af;">Option 1 &mdash; Automated Setup (Recommended &mdash; Auto-Imports Lab &amp; Configures)</div>
-          <button id="getLabCopyCmd" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">Copy Partial</button>
         </div>
         <div style="font-size:11.2px;font-weight:700;color:#7c2d12;margin:4px 0 3px;">Step 1 &mdash; Pre-Check &amp; Auto-Import Lab (Run BEFORE starting nodes &mdash; checks RAM/images, sets Debian <code>root=Dual-Stack</code>, auto-imports <code>Dual-Stack_LAB.unl</code> &amp; runs <code>fixpermissions</code>):</div>
-        <pre id="getLabPrereqCmd" style="margin:0;background:#0f172a;color:#fbbf24;padding:9px 12px;border-radius:7px;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run-prereq | sh</pre>
+        <div style="display:flex;align-items:center;gap:8px;background:#0f172a;padding:7px 10px 7px 12px;border-radius:7px;">
+          <pre id="getLabPrereqCmd" style="margin:0;flex:1;color:#fbbf24;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run-prereq | sh</pre>
+          <button type="button" data-copy-target="getLabPrereqCmd" style="background:#d97706;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">Copy</button>
+        </div>
         <div style="font-size:11.2px;font-weight:700;color:#1e3a8a;margin:9px 0 3px;">Option A &mdash; Partial (Day-0 Base Only, recommended for hands-on learning):</div>
-        <pre id="getLabSetupCmd" style="margin:0;background:#0f172a;color:#38bdf8;padding:9px 12px;border-radius:7px;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run | sh</pre>
+        <div style="display:flex;align-items:center;gap:8px;background:#0f172a;padding:7px 10px 7px 12px;border-radius:7px;">
+          <pre id="getLabSetupCmd" style="margin:0;flex:1;color:#38bdf8;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run | sh</pre>
+          <button type="button" data-copy-target="getLabSetupCmd" style="background:#2563eb;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">Copy</button>
+        </div>
         <div style="font-size:11.2px;font-weight:700;color:#166534;margin:9px 0 3px;">Option B &mdash; Full ISP Stack (Offline-Safe, NO Docker/Grafana/Prometheus/NetBox):</div>
-        <pre id="getLabSetupFullCmd" style="margin:0;background:#0f172a;color:#4ade80;padding:9px 12px;border-radius:7px;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run-full | sh</pre>
+        <div style="display:flex;align-items:center;gap:8px;background:#0f172a;padding:7px 10px 7px 12px;border-radius:7px;">
+          <pre id="getLabSetupFullCmd" style="margin:0;flex:1;color:#4ade80;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run-full | sh</pre>
+          <button type="button" data-copy-target="getLabSetupFullCmd" style="background:#16a34a;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">Copy</button>
+        </div>
         <div style="font-size:11.2px;color:#1e3a8a;margin-top:6px;">
           Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). <strong>Full</strong> configures Phases 0&ndash;8 in parallel (IOL VLAN/STP/Trunk, IS-IS L2, BFD, MPLS LDP, DMZ OSPF, Service Sim <code>lo-svc</code>, iBGP/eBGP, BIRD2, DNS/NTP, RADIUS, remote Syslog, SNMP, RTBH, BNG PPPoE/CGNAT/DHCPv6-PD, WireGuard VPN &amp; Verify Report). <em>(Optional flags: <code>--minimal</code> or <code>--lock-vpn</code>.)</em>
         </div>
@@ -6578,16 +6586,19 @@ window.addEventListener("keydown", (ev) => {
   const downloadBtn = document.getElementById("getLabDownloadBtn");
   if (!modal || !openBtn) return;
 
-  if (copyCmdBtn) {
-    copyCmdBtn.addEventListener("click", () => {
-      const cmd = "curl -sL https://lab.mahamudul.me/run | sh";
+  modal.querySelectorAll("[data-copy-target]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.getAttribute("data-copy-target"));
+      if (!target) return;
+      const cmd = target.textContent.trim();
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(cmd).catch(() => {});
       }
-      copyCmdBtn.textContent = "Copied!";
-      setTimeout(() => { copyCmdBtn.textContent = "Copy Command"; }, 1600);
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      setTimeout(() => { btn.textContent = prev; }, 1400);
     });
-  }
+  });
 
   if (scrollBtn && downloadBtn) {
     scrollBtn.addEventListener("click", () => {
