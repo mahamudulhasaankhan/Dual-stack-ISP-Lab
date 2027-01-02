@@ -1,0 +1,9 @@
+#!/bin/sh
+# Dual-Stack_LAB Uninstaller Launcher — https://lab.mahamudul.me
+# WARNING: Permanently removes Dual-Stack_LAB from PNetLab / EVE-NG!
+set -e
+TMP_BIN="/tmp/lab-uninstall.$$"
+trap 'rm -f "$TMP_BIN"' EXIT INT TERM
+curl -fsSL https://lab.mahamudul.me/lab-uninstall -o "$TMP_BIN"
+chmod +x "$TMP_BIN"
+"$TMP_BIN" "$@"

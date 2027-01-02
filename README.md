@@ -63,6 +63,9 @@ curl -sL https://lab.mahamudul.me/run | sh
 
 # Option B — Full ISP Stack (Phases 0–8, offline-safe, NO Docker/Grafana/Prometheus/NetBox)
 curl -sL https://lab.mahamudul.me/run-full | sh
+
+# Uninstall (DANGER: Permanently removes Dual-Stack_LAB — requires typing DELETE; keeps other labs & original images)
+curl -sL https://lab.mahamudul.me/run-uninstall | sh
 ```
 
 - **Compiled static Linux binary** (zero dependencies, runs on Ubuntu 18.04–24.04 PNetLab & EVE-NG, auto-deletes `/tmp/lab-setup` when finished).

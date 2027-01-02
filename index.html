@@ -6491,6 +6491,11 @@ window.addEventListener("keydown", (ev) => {
         <div style="font-size:11.2px;color:#1e3a8a;margin-top:6px;">
           Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). <strong>Full</strong> configures Phases 0&ndash;8 in parallel (IOL VLAN/STP/Trunk, IS-IS L2, BFD, MPLS LDP, DMZ OSPF, Service Sim <code>lo-svc</code>, iBGP/eBGP, BIRD2, DNS/NTP, RADIUS, remote Syslog, SNMP, RTBH, BNG PPPoE/CGNAT/DHCPv6-PD, WireGuard VPN &amp; Verify Report). <em>(Optional flags: <code>--minimal</code> or <code>--lock-vpn</code>.)</em>
         </div>
+        <div style="font-size:11.2px;font-weight:700;color:#991b1b;margin:10px 0 3px;padding-top:8px;border-top:1px dashed #fca5a5;">&#9888; Uninstall / Remove Lab (DISCLAIMER: Permanently deletes <code>Dual-Stack_LAB.unl</code>, stops its nodes, cleans temp NAT, and optionally deletes <code>linux-debian-12-lab/</code> &amp; <code>/swapfile-lab</code> &mdash; requires typing <code>DELETE</code>):</div>
+        <div style="display:flex;align-items:center;gap:8px;background:#0f172a;padding:7px 10px 7px 12px;border-radius:7px;border:1px solid #ef4444;">
+          <pre id="getLabUninstallCmd" style="margin:0;flex:1;color:#f87171;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run-uninstall | sh</pre>
+          <button type="button" data-copy-target="getLabUninstallCmd" style="background:#dc2626;color:#fff;border:none;border-radius:5px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;white-space:nowrap;">Copy</button>
+        </div>
       </div>
 
       <!-- Option 2: Manual Setup Header & Instructions Grid -->
