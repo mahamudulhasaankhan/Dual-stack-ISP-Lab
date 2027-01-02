@@ -79,7 +79,7 @@ curl -sL https://lab.mahamudul.me/run-full | sh
 - **Host Specs:** Minimum **16 GB RAM** (with `UKSM=1`, `12–16 GB` Swap & `vm.swappiness=10`), **4+ vCPUs**, and **30–40 GB** free disk (`32 GB+` RAM recommended for zero-swap comfort).
 - **Linux VMs (`linux-debian-12`):** Use **CLI-only Debian 12 minimal** (no GUI) to stay within the `512 / 1024 MB` RAM profile. If using the ~433 MB Debian 12 Cloud Image (no default root password), run once while VMs are stopped:
   ```bash
-  LIBGUESTFS_BACKEND=direct virt-customize -a /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2 --root-password password:eve
+  LIBGUESTFS_BACKEND=direct virt-customize -a /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2 --root-password password:Dual-Stack
   ```
 - **NIC Driver:** `virtio-net-pci` is pre-set on all 45 QEMU nodes for lower CPU overhead (fallback to `e1000` only if an older image lacks virtio).
 - **Running on a 16 GB Host:** Verify **UKSM** is enabled (`1`) and check swap headroom before booting in groups of **10–12**:
