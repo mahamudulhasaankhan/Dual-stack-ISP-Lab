@@ -64,7 +64,7 @@ curl -sL https://lab.mahamudul.me/run-full | sh
 
 - **Compiled static Linux binary** (zero dependencies, runs on Ubuntu 18.04–24.04 PNetLab & EVE-NG, auto-deletes `/tmp/lab-setup` when finished).
 - **Device Login:** `user: lab` | `pass: Dual-Stack` *(default `admin` is safely **removed** after creating `lab`)*
-- Configures **all `53/53` nodes**: `38` MikroTik routers (identity, login note watermark, `etherN-to-PEER` interface renames, base IPv4/IPv6 P2P, IXP LAN, OOB MGMT on `pnet1`, and enables `ipv6` on ROSv6) + `7` Cisco IOL L2 switches (hostname, privilege 15 `lab` user, MOTD banner, VTY local login) + `7` Debian 12 Linux VMs (serial `telnet`, hostname, `lab` user, persistent IPv4/IPv6, MOTD) + `1` VPCS (`Host-PC-VPCS`).
+- Configures **all `54/54` nodes**: `39` MikroTik routers (identity, login note watermark, `etherN-to-PEER` interface renames, base IPv4/IPv6 P2P, IXP LAN, OOB MGMT on `pnet1`, `loopback0`, `Asia/Dhaka`, `MGMT-VPN-ROSv7` WireGuard, and enables `ipv6` on ROSv6) + `7` Cisco IOL L2 switches (hostname, privilege 15 `lab` user, MOTD banner, VTY local login) + `7` Debian 12 Linux VMs (serial `telnet`, hostname, `lab` user, persistent IPv4/IPv6, MOTD) + `1` VPCS (`Host-PC-VPCS`).
 - Leaves routing protocols (IS-IS, MPLS, BGP, OSPF, RTBH) clean for hands-on practice. Pass `--minimal` to skip P2P IPs.
 
 ### Caution, Requirements & Required Packages
@@ -77,7 +77,10 @@ curl -sL https://lab.mahamudul.me/run-full | sh
 > Also verify `mpls` and `routing` packages are enabled on v6. On **RouterOS v7** (`mikrotik-7.24.8`), IPv6/MPLS/Routing/BFD are built-in.
 
 - **Host Specs:** Minimum **16 GB RAM** (with `UKSM=1`, `12–16 GB` Swap & `vm.swappiness=10`), **4+ vCPUs**, and **30–40 GB** free disk (`32 GB+` RAM recommended for zero-swap comfort).
-- **Linux VMs:** Use **CLI-only Debian 12 minimal** (no GUI) to stay within the `512 / 1024 MB` RAM profile.
+- **Linux VMs (`linux-debian-12`):** Use **CLI-only Debian 12 minimal** (no GUI) to stay within the `512 / 1024 MB` RAM profile. If using the ~433 MB Debian 12 Cloud Image (no default root password), run once while VMs are stopped:
+  ```bash
+  LIBGUESTFS_BACKEND=direct virt-customize -a /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2 --root-password password:eve
+  ```
 - **NIC Driver:** `virtio-net-pci` is pre-set on all 45 QEMU nodes for lower CPU overhead (fallback to `e1000` only if an older image lacks virtio).
 - **Running on a 16 GB Host:** Verify **UKSM** is enabled (`1`) and check swap headroom before booting in groups of **10–12**:
 
