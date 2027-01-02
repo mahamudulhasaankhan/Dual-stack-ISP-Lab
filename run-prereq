@@ -36,10 +36,40 @@ if [ "$RAM_MB" -ge 14500 ] 2>/dev/null; then
 else
   echo "  RAM        : ${RAM_MB} MB [WARN - 16 GB+ recommended]"
 fi
-if [ "$SWAP_MB" -ge 10000 ] 2>/dev/null; then
+if [ "$SWAP_MB" -ge 14500 ] 2>/dev/null; then
   echo "  Swap       : ${SWAP_MB} MB [OK]"
 else
-  echo "  Swap       : ${SWAP_MB} MB [WARN - 12-16 GB swap recommended]"
+  echo "  Swap       : ${SWAP_MB} MB [WARN - 16 GB swap recommended]"
+  ROOT_FREE_MB=$(df -m / 2>/dev/null | awk 'NR==2 {print $4}' || echo 0)
+  NEED_MB=$((16384 - SWAP_MB))
+  if [ "$NEED_MB" -lt 1024 ] 2>/dev/null; then NEED_MB=1024; fi
+  if [ "$ROOT_FREE_MB" -gt $((NEED_MB + 4096)) ] 2>/dev/null; then
+    printf "     Create /swapfile-lab (+%d MB) to reach 16 GB swap? [Y/n]: " "$NEED_MB"
+    ANS="y"
+    [ -r /dev/tty ] && read -r ANS </dev/tty || ANS="n"
+    case "$ANS" in
+      n|N|no|NO) echo "  [SKIP] Swap unchanged." ;;
+      *)
+        SWAPFILE="/swapfile-lab"
+        if [ -f "$SWAPFILE" ]; then
+          echo "  [SKIP] $SWAPFILE already exists."
+        else
+          echo "  -> Creating ${NEED_MB} MB swap at $SWAPFILE..."
+          (fallocate -l "${NEED_MB}M" "$SWAPFILE" 2>/dev/null || dd if=/dev/zero of="$SWAPFILE" bs=1M count="$NEED_MB" status=none) \
+            && chmod 600 "$SWAPFILE" \
+            && mkswap "$SWAPFILE" >/dev/null \
+            && swapon "$SWAPFILE" \
+            && (grep -q "$SWAPFILE" /etc/fstab || echo "$SWAPFILE none swap sw 0 0" >> /etc/fstab) \
+            && sysctl -w vm.swappiness=10 >/dev/null \
+            && echo "vm.swappiness=10" > /etc/sysctl.d/99-dualstack-swap.conf \
+            && echo "  [FIXED] Swap upgraded to ~16 GB (vm.swappiness=10)" \
+            || echo "  [WARN] Could not create swapfile (check root/filesystem)"
+        fi
+        ;;
+    esac
+  else
+    echo "  [WARN] Not enough free disk on / (${ROOT_FREE_MB} MB free) to auto-create swap."
+  fi
 fi
 echo "  Free (/opt): $DISK_FREE"
 echo "  swappiness : $SWAPPINESS (recommended: 10)"
