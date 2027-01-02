@@ -51,18 +51,57 @@ else
   echo "  UKSM/KSM   : not detected"
 fi
 
-# 2. Required Images Check
+# 2. Required Images Check (+ optional auto-download for official free images)
 echo "\n[2/5] Required Images Check:"
 check_path() {
   if [ -e "$1" ]; then
     echo "  [OK]      $2"
+    return 0
   else
     echo "  [MISSING] $2 -> $1"
+    return 1
   fi
 }
-check_path "/opt/unetlab/addons/qemu/mikrotik-7.24.8" "MikroTik ROSv7 (31x)"
-check_path "/opt/unetlab/addons/qemu/mikrotik-6.49.24" "MikroTik ROSv6 (8x)"
-check_path "/opt/unetlab/addons/iol/bin/i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin" "Cisco IOL L2 (7x)"
+
+install_chr() {
+  VER="$1"
+  DEST_DIR="/opt/unetlab/addons/qemu/mikrotik-$VER"
+  URL="https://download.mikrotik.com/routeros/$VER/chr-$VER.img.zip"
+  echo "  -> Downloading official MikroTik CHR $VER from download.mikrotik.com..."
+  mkdir -p "$DEST_DIR" "$TMP_DIR/chr-$VER"
+  if curl -fsSL "$URL" -o "$TMP_DIR/chr-$VER.zip"; then
+    command -v unzip >/dev/null 2>&1 || (apt-get update -qq && apt-get install -y -qq unzip >/dev/null 2>&1 || true)
+    unzip -qo "$TMP_DIR/chr-$VER.zip" -d "$TMP_DIR/chr-$VER"
+    IMG_FILE=$(find "$TMP_DIR/chr-$VER" -name "*.img" | head -n 1)
+    if [ -n "$IMG_FILE" ] && command -v qemu-img >/dev/null 2>&1; then
+      qemu-img convert -f raw -O qcow2 "$IMG_FILE" "$DEST_DIR/hda.qcow2"
+      echo "  [INSTALLED] MikroTik CHR $VER -> $DEST_DIR/hda.qcow2"
+    else
+      echo "  [WARN] qemu-img or .img not found; please convert manually into $DEST_DIR/hda.qcow2"
+    fi
+  else
+    echo "  [WARN] Could not download $URL — download CHR $VER from mikrotik.com/download manually."
+  fi
+}
+
+if ! check_path "/opt/unetlab/addons/qemu/mikrotik-7.24.8" "MikroTik ROSv7 (31x)"; then
+  printf "     Download official MikroTik CHR 7.24.8 now? [Y/n]: "
+  ANS="y"
+  [ -r /dev/tty ] && read -r ANS </dev/tty || ANS="n"
+  case "$ANS" in n|N|no|NO) ;; *) install_chr "7.24.8" ;; esac
+fi
+
+if ! check_path "/opt/unetlab/addons/qemu/mikrotik-6.49.24" "MikroTik ROSv6 (8x)"; then
+  printf "     Download official MikroTik CHR 6.49.24 now? [Y/n]: "
+  ANS="y"
+  [ -r /dev/tty ] && read -r ANS </dev/tty || ANS="n"
+  case "$ANS" in n|N|no|NO) ;; *) install_chr "6.49.24" ;; esac
+fi
+
+if ! check_path "/opt/unetlab/addons/iol/bin/i86bi_Linux-L2-AdvEnterpriseK9-M_152_May_2018.bin" "Cisco IOL L2 (7x)"; then
+  echo "     [NOTE] Proprietary image — place your own licensed binary + iourc in /opt/unetlab/addons/iol/bin/"
+fi
+
 DEB_IMG=""
 if [ -f "/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2" ]; then
   DEB_IMG="/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
@@ -74,6 +113,22 @@ if [ -n "$DEB_IMG" ]; then
   echo "  [OK]      Debian 12 Linux (7x) -> $DEB_IMG (${DEB_SIZE} MB)"
 else
   echo "  [MISSING] Debian 12 Linux (7x) -> /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
+  printf "     Download official Debian 12 Cloud Image (~433MB) now? [Y/n]: "
+  ANS="y"
+  [ -r /dev/tty ] && read -r ANS </dev/tty || ANS="n"
+  case "$ANS" in
+    n|N|no|NO) ;;
+    *)
+      mkdir -p /opt/unetlab/addons/qemu/linux-debian-12
+      echo "  -> Downloading official Debian 12 Cloud Image from cloud.debian.org..."
+      if curl -fsSL "https://cloud.debian.org/images/cloud/bookworm/latest/debian-12-genericcloud-amd64.qcow2" -o /opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2; then
+        DEB_IMG="/opt/unetlab/addons/qemu/linux-debian-12/hda.qcow2"
+        echo "  [INSTALLED] Debian 12 -> $DEB_IMG"
+      else
+        echo "  [WARN] Could not download Debian 12 image from cloud.debian.org"
+      fi
+      ;;
+  esac
 fi
 
 # 3. Debian 12 Cloud Image Root Password Prep (only if VMs are stopped)
