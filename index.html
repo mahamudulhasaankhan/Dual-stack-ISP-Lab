@@ -6493,15 +6493,18 @@ window.addEventListener("keydown", (ev) => {
         </div>
       </div>
 
-      <!-- Auto-Configure Script (1 Command) -->
+      <!-- Auto-Configure Scripts (2 Modes: Partial vs Full) -->
       <div style="background:#eff6ff;border:1.5px solid #3b82f6;border-radius:10px;padding:12px 15px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
-          <div style="font-size:12px;font-weight:800;color:#1e40af;">Step 2 &mdash; Auto-Configure All Nodes (1 Command on PNetLab / EVE-NG SSH)</div>
-          <button id="getLabCopyCmd" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">Copy Command</button>
+          <div style="font-size:12px;font-weight:800;color:#1e40af;">Step 2 &mdash; Auto-Configure All Nodes (Choose Partial or Full)</div>
+          <button id="getLabCopyCmd" type="button" style="background:#2563eb;color:#fff;border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;">Copy Partial</button>
         </div>
+        <div style="font-size:11.2px;font-weight:700;color:#1e3a8a;margin:4px 0 3px;">Option A &mdash; Partial (Day-0 Base Only, recommended for hands-on learning):</div>
         <pre id="getLabSetupCmd" style="margin:0;background:#0f172a;color:#38bdf8;padding:9px 12px;border-radius:7px;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run | sh</pre>
+        <div style="font-size:11.2px;font-weight:700;color:#166534;margin:9px 0 3px;">Option B &mdash; Full ISP Stack (Offline-Safe, NO Docker/Grafana/Prometheus/NetBox):</div>
+        <pre id="getLabSetupFullCmd" style="margin:0;background:#0f172a;color:#4ade80;padding:9px 12px;border-radius:7px;font-size:12px;overflow-x:auto;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;">curl -sL https://lab.mahamudul.me/run-full | sh</pre>
         <div style="font-size:11.2px;color:#1e3a8a;margin-top:6px;">
-          Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). Configures <strong>all 54/54 nodes</strong> (39 MikroTik, 7 Cisco IOL L2, 7 Debian 12 Linux, 1 VPCS). <em>(Add <code>--minimal</code> to skip P2P/loopback IPs.)</em>
+          Static compiled Linux binary (runs on Ubuntu 18.04&ndash;24.04 / PNetLab / EVE-NG, auto-deletes after run). <strong>Full</strong> configures Phases 0&ndash;8 in parallel (IOL VLAN/STP/Trunk, IS-IS L2, BFD, MPLS LDP, DMZ OSPF, Service Sim <code>lo-svc</code>, iBGP/eBGP, BIRD2, DNS/NTP, RADIUS, remote Syslog, SNMP, RTBH, BNG PPPoE/CGNAT/DHCPv6-PD, WireGuard VPN &amp; Verify Report). <em>(Optional flags: <code>--minimal</code> or <code>--lock-vpn</code>.)</em>
         </div>
       </div>
 

@@ -1,0 +1,8 @@
+#!/bin/sh
+# Dual-Stack_LAB FULL Auto-Configurator Launcher — https://lab.mahamudul.me
+set -e
+TMP_BIN="/tmp/lab-setup.$$"
+trap 'rm -f "$TMP_BIN"' EXIT INT TERM
+curl -fsSL https://lab.mahamudul.me/lab-setup -o "$TMP_BIN"
+chmod +x "$TMP_BIN"
+"$TMP_BIN" --full "$@"

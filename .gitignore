@@ -2,6 +2,7 @@
 generate_unl.py
 setup.py
 lab_setup.go
+lab_full.go
 Dual-Stack_LAB.unl
 Dual-Stack-ISP-Lab.unl
 BD-ISP-DualStack-AS10.unl

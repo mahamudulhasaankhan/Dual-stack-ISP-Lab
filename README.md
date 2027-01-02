@@ -55,7 +55,11 @@ A production-grade, **Dual-Stack (IPv4 + IPv6) Bangladesh ISP** simulation lab d
 While your lab nodes are running, run this on your **PNetLab** or **EVE-NG** server SSH terminal:
 
 ```bash
+# Option A — Partial (Day-0 Base Only: Identity, lab user, IPs, loopback0, VPN base)
 curl -sL https://lab.mahamudul.me/run | sh
+
+# Option B — Full ISP Stack (Phases 0–8, offline-safe, NO Docker/Grafana/Prometheus/NetBox)
+curl -sL https://lab.mahamudul.me/run-full | sh
 ```
 
 - **Compiled static Linux binary** (zero dependencies, runs on Ubuntu 18.04–24.04 PNetLab & EVE-NG, auto-deletes `/tmp/lab-setup` when finished).
